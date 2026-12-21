@@ -19,6 +19,7 @@ Ce dépôt est une copie des fichiers tels qu’ils étaient en ligne le 21 déc
 | `tout-en-0-et-1/` | **Tout en 0 et 1** : seize missions pour découvrir comment une machine code nombres, images, couleurs et lettres, en français et en allemand | [page](https://guillaumetschupp.com/outils/tout-en-0-et-1) |
 | `repere-lecture/` | **Repère lecture** : un test d’environ 15 minutes qui cherche des indices de dyslexie chez l’adulte francophone, sans poser de diagnostic | [page](https://guillaumetschupp.com/outils/repere-lecture) |
 | `vitesse-lecture/` | **Vitesse de lecture** : un test indicatif de lecture silencieuse en mots par minute | [page](https://guillaumetschupp.com/outils/vitesse-lecture) |
+| `grille-de-codage/` | **Grille de codage** : coder à la main des articles en PDF selon sa propre grille, justifier chaque oui par un passage, puis comparer les codages entre personnes ou avec une IA | [page](https://guillaumetschupp.com/outils/grille-de-codage) |
 
 ## Faire tourner un outil
 
@@ -28,7 +29,7 @@ Comment j’apprends fait exception. Les sessions et les réponses du groupe son
 
 ## Ce qui ne se trouve pas ici
 
-- Les bibliothèques reprises d’autres projets, qui gardent leur propre licence : D3 et topojson-client, Mediabunny, Astronomy Engine, qrcode-generator, html2canvas et jsPDF. Sur le site, elles sont servies depuis `/outils/<dossier>/` ou `/outils/communs/` ; récupérez-les à leur source.
+- La plupart des bibliothèques reprises d’autres projets, qui gardent leur propre licence : Mediabunny, Astronomy Engine, qrcode-generator, html2canvas et jsPDF. Sur le site, elles sont servies depuis `/outils/<dossier>/` ou `/outils/communs/` ; récupérez-les à leur source. D3 et topojson-client (licence ISC) sont inclus dans `atlas-ingerences/`, et pdf.js (licence Apache 2.0) dans `grille-de-codage/`.
 - Les polices (Atkinson Hyperlegible, Andika, Lexend, Archivo, Martian Mono, IBM Plex, Newsreader), sous licence SIL OFL.
 - Les captures d’écran, les photos d’exemple et le dossier PDF sur le biorythme.
 - Aucune donnée, aucun mot de passe, aucun jeton ni aucune clé.

@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grille de codage</title>
+<meta name="description" content="Coder à la main des articles scientifiques en PDF selon votre propre grille, puis comparer les codages entre personnes. Tout reste dans votre navigateur.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<!-- Grille de codage · Guillaume Tschupp · Co-créé avec Claude Opus 5.5 · licence MIT -->
+<style>
+:root{
+  --encre:#15191B; --papier:#F5F6F3; --surface:#FFFFFF; --texte2:#58646A; --filet:#D9DFDB;
+  --accent:#1D6871; --accent-doux:#E2EEEE; --rouille:#B8452E; --ok:#2F6E3B; --ok-doux:#E4F0E4; --non-doux:#F6E5E0;
+  --f-title:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif;
+  --f-ui:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --encre:#E6EAE8; --papier:#101315; --surface:#161B1E; --texte2:#9BA6AB; --filet:#283035;
+  --accent:#67B9C2; --accent-doux:#16292C; --rouille:#EE8467; --ok:#8BC79A; --ok-doux:#18291D; --non-doux:#33201B;
+}}
+html.grand{font-size:112.5%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font-family:var(--f-ui);font-size:1rem;line-height:1.55;letter-spacing:.01em}
+h1,h2,h3{font-family:var(--f-title);line-height:1.25;margin:0 0 .5em}
+h1{font-size:1.6rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--filet);position:sticky;top:0;z-index:20}
+.marque{display:inline-flex;color:var(--encre)}
+.marque svg{width:26px;height:26px}
+.nom-outil{font-family:var(--f-title);font-weight:600;font-size:1.15rem;margin-right:8px}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nav a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--encre)}
+.nav a[aria-current="page"]{background:var(--accent-doux);color:var(--accent);font-weight:600}
+.top .droite{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--texte2);font-size:.9rem}
+main{padding:22px 18px 60px;max-width:1180px;margin:0 auto}
+main.large{max-width:none;padding:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:1px solid var(--filet);background:var(--surface);text-decoration:none;color:var(--encre);font-size:.95rem}
+.btn:hover{border-color:var(--accent)}
+.btn.principal{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.principal{color:#101315}}
+.btn.petit{padding:4px 9px;font-size:.88rem}
+.btn.danger{color:var(--rouille)}
+.btn[disabled]{opacity:.45;cursor:default}
+.muted{color:var(--texte2)}
+.petit-texte{font-size:.88rem}
+.carte{background:var(--surface);border:1px solid var(--filet);border-radius:10px;padding:16px 18px;margin:0 0 16px}
+.intro{max-width:72ch}
+.etapes{margin:.4em 0 0;padding-left:1.3em}
+.ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.depot{border:2px dashed var(--filet);border-radius:10px;padding:18px;text-align:center;color:var(--texte2);margin:0 0 16px}
+.depot.survol{border-color:var(--accent);background:var(--accent-doux)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--filet);vertical-align:top}
+th{font-weight:600;font-size:.9rem;color:var(--texte2)}
+td input.discret{border:1px solid transparent;background:transparent;padding:3px 5px;border-radius:5px;width:100%}
+td input.discret:hover,td input.discret:focus{border-color:var(--filet);background:var(--surface)}
+.pastille{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.85rem;border:1px solid var(--filet);white-space:nowrap}
+.pastille.oui{background:var(--ok-doux);color:var(--ok);border-color:transparent}
+.pastille.non{background:var(--non-doux);color:var(--rouille);border-color:transparent}
+.pastille.vide{color:var(--texte2)}
+label.champ{display:block;margin:0 0 10px}
+label.champ>span{display:block;font-size:.88rem;color:var(--texte2);margin-bottom:3px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:7px 9px;border:1px solid var(--filet);border-radius:7px;background:var(--surface)}
+textarea{resize:vertical;min-height:2.6em}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100}
+.toast{background:var(--encre);color:var(--papier);padding:9px 16px;border-radius:8px;font-size:.95rem;max-width:80vw}
+.toast.erreur{background:var(--rouille);color:#fff}
+/* établi : lecteur et fiche */
+.etabli{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);height:calc(100vh - 54px)}
+.lecteur{overflow:auto;background:#7d878b;position:relative}
+.barre-lecteur{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--filet)}
+.barre-lecteur .titre{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pages{padding:18px 18px 18px 56px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.page{position:relative;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);--scale-round-x:1px;--scale-round-y:1px}
+.page canvas{display:block}
+.page .num{position:absolute;right:-30px;top:0;color:#fff;font-size:.85rem}
+.couche-surlignage{position:absolute;inset:0;pointer-events:none;z-index:1}
+.surligne{position:absolute;border-radius:2px;mix-blend-mode:multiply}
+.surligne.eclair{animation:eclair 1.2s ease}
+@keyframes eclair{0%,40%{outline:3px solid var(--rouille)}100%{outline:0 solid transparent}}
+.etiquette-passage{position:absolute;left:-50px;font-size:.78rem;padding:0 5px;border-radius:4px;color:#fff;cursor:pointer;z-index:3;border:0}
+.textLayer{position:absolute;text-align:initial;inset:0;overflow:clip;opacity:1;line-height:1;letter-spacing:normal;word-spacing:normal;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:2;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text}
+.textLayer > :not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
+.textLayer .markedContent{display:contents}
+.textLayer ::selection{background:rgba(29,104,113,.35);color:transparent}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;user-select:none}
+.textLayer.selection .endOfContent{top:0}
+.fiche{overflow:auto;background:var(--papier);border-left:1px solid var(--filet);padding:14px 14px 40px}
+.critere{margin:0 0 18px}
+.critere-tete{display:flex;gap:8px;align-items:baseline;justify-content:space-between;border-left:5px solid var(--ton);padding-left:9px;margin-bottom:6px}
+.critere-tete h3{margin:0}
+.regle-critere{font-size:.88rem;color:var(--texte2);margin:0 0 8px 14px}
+.element{background:var(--surface);border:1px solid var(--filet);border-left:4px solid var(--ton);border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.element.eclair{animation:eclair 1.2s ease}
+.element h4{margin:0 0 4px;font-family:var(--f-title);font-size:1rem}
+.element .regle{font-size:.92rem;margin:0 0 4px}
+.element .ou{font-size:.85rem;color:var(--texte2);margin:0 0 8px}
+.choix{display:inline-flex;border:1px solid var(--filet);border-radius:7px;overflow:hidden}
+.choix button{border:0;background:var(--surface);padding:5px 14px;border-right:1px solid var(--filet)}
+.choix button:last-child{border-right:0}
+.choix button[aria-pressed="true"].oui{background:var(--ok);color:#fff}
+.choix button[aria-pressed="true"].non{background:var(--rouille);color:#fff}
+.choix button[aria-pressed="true"].neutre{background:var(--accent);color:#fff}
+.choix button[disabled]{cursor:default;opacity:.7}
+.grille-champs{display:grid;grid-template-columns:80px 1fr;gap:8px;margin-top:8px}
+.grille-champs .plein{grid-column:1/-1}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puces button{border:1px solid var(--filet);background:var(--surface);border-radius:99px;padding:2px 10px;font-size:.85rem}
+.puces button[aria-pressed="true"]{background:var(--accent-doux);border-color:var(--accent);color:var(--accent)}
+.passages-lies{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.passage-lie{display:flex;gap:6px;align-items:flex-start;font-size:.86rem;background:var(--papier);border-radius:6px;padding:4px 6px}
+.passage-lie button{border:0;background:none;padding:0 3px;color:var(--texte2)}
+.passage-lie .voir{flex:1;text-align:left;color:var(--encre)}
+.alerte{color:var(--rouille);font-size:.86rem;margin-top:6px}
+.choisir{position:fixed;z-index:50;background:var(--surface);border:1px solid var(--filet);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;max-width:min(520px,92vw)}
+.choisir .extrait{font-size:.88rem;color:var(--texte2);margin:0 0 8px;max-height:4.8em;overflow:hidden}
+.choisir .groupe{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 6px}
+.choisir .groupe b{font-size:.85rem;min-width:34px}
+.choisir button{border:1px solid var(--filet);background:var(--surface);border-radius:6px;padding:3px 8px;font-size:.86rem}
+.choisir button:hover{border-color:var(--ton)}
+.choisir kbd{font-family:var(--f-ui);font-size:.75rem;color:var(--texte2);margin-left:4px}
+/* grille */
+.edit-critere{border-left:5px solid var(--ton)}
+.edit-elements td,.edit-elements th{padding:5px 4px}
+.edit-elements textarea{min-height:3.2em}
+.col-id{width:76px}.col-court{width:140px}.col-ou{width:150px}.col-dep{width:96px}.col-act{width:108px}
+/* comparaison */
+.accord-bas{color:var(--rouille);font-weight:600}
+.desaccord{border-top:1px solid var(--filet);padding:10px 0}
+.desaccord .deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.desaccord blockquote{margin:4px 0 0;padding:4px 8px;border-left:3px solid var(--filet);font-size:.9rem}
+pre.consigne{white-space:pre-wrap;background:var(--surface);border:1px solid var(--filet);border-radius:8px;padding:12px;max-height:320px;overflow:auto;font-family:var(--f-ui);font-size:.88rem}
+.pied{max-width:1180px;margin:0 auto;padding:0 18px 30px;color:var(--texte2);font-size:.85rem}
+@media (max-width:900px){
+  .etabli{grid-template-columns:1fr;height:auto}
+  .lecteur{height:70vh}
+  .fiche{border-left:0;border-top:1px solid var(--filet)}
+  .pages{padding-left:18px}
+  .etiquette-passage{left:2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="marque" href="https://guillaumetschupp.com/outils/grille-de-codage" aria-label="Guillaume Tschupp, présentation de l’outil" title="Guillaume Tschupp, présentation de l’outil"><svg viewBox="-1 -1 18 18" aria-hidden="true"><path fill="currentColor" d="M0,0h11v1h-11zM0,0h1v11h-1zM0,10h11v1h-11zM5,5h11v1h-11zM10,5h1v11h-1z"/></svg></a>
+  <span class="nom-outil">Grille de codage</span>
+  <nav class="nav" aria-label="Sections">
+    <a href="#/">Articles</a>
+    <a href="#/grille">Grille</a>
+    <a href="#/comparer">Comparer</a>
+    <a href="#/ia">Consigne pour l’IA</a>
+    <a href="#/sauvegarde">Sauvegarde</a>
+  </nav>
+  <div class="droite">
+    <span id="qui"></span>
+    <button class="btn petit" id="taille" aria-pressed="false">Texte plus grand</button>
+  </div>
+</header>
+<main id="app" aria-live="polite"></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script type="module">
+import * as pdfjsLib from './pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', import.meta.url).href;
+
+/* ---------- outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const TONS = ['#1D6871', '#B8452E', '#6B5AA6', '#8A6D1F', '#2F6E3B', '#A0446F'];
+const FONDS = ['rgba(29,104,113,.30)', 'rgba(184,69,46,.28)', 'rgba(107,90,166,.28)', 'rgba(170,135,40,.32)', 'rgba(47,110,59,.28)', 'rgba(160,68,111,.28)'];
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function toast(msg, erreur) {
+  const t = h(`<div class="toast${erreur ? ' erreur' : ''}">${esc(msg)}</div>`);
+  $('#toasts').append(t); setTimeout(() => t.remove(), erreur ? 6000 : 3200);
+}
+function telecharger(nom, contenu, type) {
+  const url = URL.createObjectURL(new Blob([contenu], { type }));
+  const a = h(`<a href="${url}" download="${esc(nom)}"></a>`);
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function lireFichier(accept) {
+  return new Promise((res) => {
+    const i = h(`<input type="file" accept="${accept}" hidden>`);
+    i.onchange = () => res(i.files[0] || null); document.body.append(i); i.click(); setTimeout(() => i.remove(), 60000);
+  });
+}
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+const nomFichierSur = (s) => String(s || 'export').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'export';
+
+/* ---------- stockage dans le navigateur ---------- */
+const db = await new Promise((res, rej) => {
+  const r = indexedDB.open('grille-de-codage', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('etat'); r.result.createObjectStore('pdfs'); };
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const idb = (store, mode, fn) => new Promise((res, rej) => {
+  const tx = db.transaction(store, mode); const st = tx.objectStore(store); const r = fn(st);
+  tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined); tx.onerror = () => rej(tx.error);
+});
+const pdfLire = (id) => idb('pdfs', 'readonly', (s) => s.get(id));
+const pdfEcrire = (id, blob) => idb('pdfs', 'readwrite', (s) => s.put(blob, id));
+const pdfEffacer = (id) => idb('pdfs', 'readwrite', (s) => s.delete(id));
+const pdfCles = () => idb('pdfs', 'readonly', (s) => s.getAllKeys());
+
+const EXEMPLE = {
+  titre: 'Exemple : description d’une étude empirique',
+  criteres: [
+    { id: 'C1', nom: 'Participant·es décrit·es', regle: 'tous', note: 'Pour des données secondaires, la description de la population d’origine compte.', elements: [
+      { id: 'C1a', court: 'Qui', regle: 'Le texte donne le statut des participant·es avec un âge ou un niveau.', ou: 'Méthode', depend: '' },
+      { id: 'C1b', court: 'Combien', regle: 'Le texte donne leur nombre.', ou: 'Méthode', depend: '' },
+      { id: 'C1c', court: 'Où', regle: 'Le texte dit où se trouvent les participant·es, par un type d’établissement ou un pays.', ou: 'Méthode', depend: '' },
+    ] },
+    { id: 'C2', nom: 'Méthode explicite', regle: 'tous', note: '', elements: [
+      { id: 'C2a', court: 'Question', regle: 'L’article formule sa question de recherche ou son hypothèse.', ou: 'Introduction', depend: '' },
+      { id: 'C2b', court: 'Mesure', regle: 'L’article décrit l’instrument ou la mesure utilisée (questionnaire, test, grille d’observation).', ou: 'Méthode', depend: '' },
+      { id: 'C2c', court: 'Analyse', regle: 'L’article dit comment les données ont été analysées.', ou: 'Méthode, résultats', depend: '' },
+    ] },
+    { id: 'C3', nom: 'Limites discutées', regle: 'tous', note: '', elements: [
+      { id: 'C3a', court: 'Limite', regle: 'L’article nomme au moins une limite de l’étude.', ou: 'Discussion, conclusion', depend: '' },
+      { id: 'C3b', court: 'Conséquence', regle: 'L’article dit ce que cette limite change pour l’interprétation des résultats.', ou: 'Discussion', depend: 'C3a' },
+    ] },
+  ],
+  sections: ['Résumé', 'Introduction', 'Cadre', 'Méthode', 'Résultats', 'Discussion', 'Conclusion', 'Tableaux et figures'],
+  cas: [
+    { titre: 'Plusieurs études dans un article', texte: 'Codez l’étude principale et signalez les autres dans les notes.' },
+    { titre: 'Un oui sans passage', texte: 'Un oui demande un passage du texte. Sans passage, la réponse est non.' },
+  ],
+};
+const VIDE = { titre: 'Ma grille', criteres: [{ id: 'C1', nom: 'Premier critère', regle: 'tous', note: '', elements: [{ id: 'C1a', court: 'Premier élément', regle: '', ou: '', depend: '' }] }], sections: ['Résumé', 'Introduction', 'Méthode', 'Résultats', 'Discussion', 'Conclusion'], cas: [] };
+
+let S = await idb('etat', 'readonly', (s) => s.get('etat'));
+if (!S) S = { version: 1, codeur: '', grand: false, intro: true, grille: structuredClone(EXEMPLE), articles: [], codages: {}, ia: {}, autres: [] };
+let tSauve;
+function sauver() { clearTimeout(tSauve); tSauve = setTimeout(() => idb('etat', 'readwrite', (s) => s.put(S, 'etat')).catch((e) => toast('Enregistrement impossible : ' + e.message, true)), 250); }
+window.addEventListener('pagehide', () => { clearTimeout(tSauve); try { db.transaction('etat', 'readwrite').objectStore('etat').put(S, 'etat'); } catch (e) { /* rien */ } });
+
+/* ---------- la grille ---------- */
+const G = () => S.grille;
+const elements = () => G().criteres.flatMap((c, i) => c.elements.map((e) => ({ ...e, crit: c.id, ton: i % TONS.length })));
+const elParId = () => Object.fromEntries(elements().map((e) => [e.id, e]));
+const tonCrit = (cid) => Math.max(0, G().criteres.findIndex((c) => c.id === cid)) % TONS.length;
+function cod(aid) { return (S.codages[aid] ||= { el: {}, passages: [], notes: '', termine: false, secondes: 0, consensus: {} }); }
+function rep(c, eid) { return (c.el[eid] ||= { r: null, page: null, extrait: '', pourquoi: '', sections: [], hes: null }); }
+/** réponse effective : une dépendance à « non » force le « non » */
+function reponse(map, eid, E = elParId(), vus = new Set()) {
+  const e = E[eid]; if (!e) return null;
+  if (e.depend && !vus.has(eid)) { vus.add(eid); if (reponse(map, e.depend, E, vus) === 'non') return 'non'; }
+  const v = map[eid]; return v ? (typeof v === 'string' ? v : v.r) : null;
+}
+const force = (map, eid, E = elParId()) => { const e = E[eid]; return !!(e && e.depend && reponse(map, e.depend, E) === 'non'); };
+function verdicts(map) {
+  const E = elParId(), out = {};
+  for (const c of G().criteres) {
+    const rs = c.elements.map((e) => reponse(map, e.id, E));
+    out[c.id] = rs.some((r) => r == null) ? null : (c.regle === 'un' ? rs.includes('oui') : rs.every((r) => r === 'oui')) ? 'oui' : 'non';
+  }
+  return out;
+}
+const pastille = (v, oui = 'réussi', non = 'non réussi') => v === 'oui' ? `<span class="pastille oui">${oui}</span>` : v === 'non' ? `<span class="pastille non">${non}</span>` : '<span class="pastille vide">à coder</span>';
+
+/* ---------- en-tête ---------- */
+function majEntete(vue) {
+  $$('.nav a').forEach((a) => a.toggleAttribute('aria-current', false));
+  const a = $(`.nav a[href="#/${vue}"]`); if (a) a.setAttribute('aria-current', 'page');
+  $('#qui').textContent = S.codeur ? 'Codage de ' + S.codeur : '';
+  document.documentElement.classList.toggle('grand', !!S.grand);
+  $('#taille').setAttribute('aria-pressed', String(!!S.grand));
+}
+$('#taille').onclick = () => { S.grand = !S.grand; sauver(); majEntete(); };
+
+/* ---------- vue : articles ---------- */
+function prochainCode() { let n = 1; const pris = new Set(S.articles.map((a) => a.code)); while (pris.has('A' + String(n).padStart(2, '0'))) n++; return 'A' + String(n).padStart(2, '0'); }
+async function ajouterPdfs(files) {
+  let n = 0, relies = 0;
+  for (const f of files) {
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { toast(f.name + ' n’est pas un PDF.', true); continue; }
+    let pages = null, titre = f.name.replace(/\.pdf$/i, '');
+    try {
+      const tache = pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false });
+      const doc = await tache.promise;
+      pages = doc.numPages;
+      const meta = await doc.getMetadata().catch(() => null);
+      const t = meta && meta.info && String(meta.info.Title || '').trim();
+      if (t && t.length > 8 && !/^(untitled|microsoft word|document)/i.test(t)) titre = t;
+      tache.destroy();
+    } catch (e) { toast(f.name + ' ne s’ouvre pas : ' + e.message, true); continue; }
+    const orphelin = S.articles.find((a) => a.fichier === f.name && a.sansPdf);
+    if (orphelin) { await pdfEcrire(orphelin.id, f); delete orphelin.sansPdf; orphelin.pages = orphelin.pages || pages; relies++; continue; }
+    const a = { id: uid(), code: prochainCode(), titre, fichier: f.name, pages, ajoute: aujourdhui() };
+    await pdfEcrire(a.id, f); S.articles.push(a); n++;
+  }
+  sauver();
+  if (n) toast(n > 1 ? `${n} articles ajoutés.` : 'Article ajouté.');
+  if (relies) toast(relies > 1 ? `${relies} PDF rattachés à leurs codages.` : 'PDF rattaché à ses codages.');
+  route();
+}
+function vueArticles() {
+  const app = $('#app');
+  const intro = S.intro ? `<section class="carte intro">
+    <h1>Coder des articles avec votre grille</h1>
+    <p>Cet outil sert à coder à la main des articles scientifiques en PDF, élément par élément, avec un passage du texte pour chaque oui. Il est pensé pour les revues de littérature et les études de corpus menées à plusieurs.</p>
+    <ol class="etapes">
+      <li>Préparez votre grille dans l’onglet Grille. Une grille d’exemple est chargée pour essayer.</li>
+      <li>Ajoutez vos PDF ci-dessous.</li>
+      <li>Ouvrez un article, sélectionnez un passage dans le PDF et liez-le à un élément de la grille.</li>
+      <li>Échangez vos sauvegardes avec les autres codeur·euses et comparez vos codages dans l’onglet Comparer.</li>
+    </ol>
+    <p class="petit-texte muted">Vos PDF et vos codages restent dans ce navigateur, sur cet ordinateur. Rien n’est envoyé sur internet. Pensez à télécharger une sauvegarde de temps en temps.</p>
+    <button class="btn petit" id="masquer-intro">Masquer cette présentation</button>
+  </section>` : '';
+  const lignes = S.articles.map((a) => {
+    const c = S.codages[a.id];
+    const v = c ? verdicts(Object.fromEntries(Object.entries(c.el).map(([k, x]) => [k, x.r]))) : {};
+    const etat = a.sansPdf ? '<span class="pastille non">PDF manquant</span>' : !c || !Object.values(c.el).some((x) => x.r) ? '<span class="pastille vide">pas commencé</span>' : c.termine ? '<span class="pastille oui">terminé</span>' : '<span class="pastille">en cours</span>';
+    return `<tr data-id="${a.id}">
+      <td style="width:84px"><input class="discret" data-champ="code" value="${esc(a.code)}" aria-label="Code de l’article"></td>
+      <td><input class="discret" data-champ="titre" value="${esc(a.titre)}" aria-label="Titre de l’article"><div class="petit-texte muted" style="padding-left:6px">${esc(a.fichier)}${a.pages ? ' · ' + a.pages + ' pages' : ''}</div></td>
+      <td>${etat}</td>
+      ${G().criteres.map((cr) => `<td>${pastille(v[cr.id])}</td>`).join('')}
+      <td style="white-space:nowrap">${a.sansPdf ? '' : `<a class="btn petit principal" href="#/article/${a.id}">Ouvrir</a>`} <button class="btn petit danger" data-suppr="${a.id}">Retirer</button></td>
+    </tr>`;
+  }).join('');
+  app.innerHTML = `${intro}
+    <div class="depot" id="depot"><p style="margin:0 0 8px">Glissez vos PDF ici, ou</p><button class="btn principal" id="ajout">Choisir des PDF</button><input type="file" id="fichiers" accept="application/pdf,.pdf" multiple hidden></div>
+    ${S.articles.length ? `<div class="carte" style="overflow:auto"><table>
+      <thead><tr><th>Code</th><th>Titre</th><th>État</th>${G().criteres.map((c) => `<th title="${esc(c.nom)}">${esc(c.id)}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${lignes}</tbody></table></div>` : '<p class="muted">Aucun article pour l’instant.</p>'}`;
+  const mi = $('#masquer-intro'); if (mi) mi.onclick = () => { S.intro = false; sauver(); route(); };
+  const inp = $('#fichiers');
+  $('#ajout').onclick = () => inp.click();
+  inp.onchange = () => ajouterPdfs(Array.from(inp.files));
+  const dep = $('#depot');
+  dep.ondragover = (e) => { e.preventDefault(); dep.classList.add('survol'); };
+  dep.ondragleave = () => dep.classList.remove('survol');
+  dep.ondrop = (e) => { e.preventDefault(); dep.classList.remove('survol'); ajouterPdfs(Array.from(e.dataTransfer.files)); };
+  $$('input[data-champ]', app).forEach((i) => i.onchange = () => {
+    const a = S.articles.find((x) => x.id === i.closest('tr').dataset.id); const v = i.value.trim();
+    if (i.dataset.champ === 'code' && S.articles.some((x) => x !== a && x.code === v)) { toast('Ce code est déjà pris.', true); i.value = a.code; return; }
+    if (v) a[i.dataset.champ] = v; sauver();
+  });
+  $$('[data-suppr]', app).forEach((b) => b.onclick = async () => {
+    const a = S.articles.find((x) => x.id === b.dataset.suppr);
+    if (!confirm(`Retirer « ${a.titre} » et ses codages de ce navigateur ?`)) return;
+    S.articles = S.articles.filter((x) => x !== a); delete S.codages[a.id]; delete S.ia[a.id];
+    await pdfEffacer(a.id); sauver(); route();
+  });
+}
+
+/* ---------- vue : un article ---------- */
+let nettoyer = null;
+async function vueArticle(aid) {
+  const art = S.articles.find((a) => a.id === aid);
+  const app = $('#app');
+  if (!art) { app.innerHTML = '<p>Cet article n’existe plus. <a href="#/">Retour aux articles</a></p>'; return; }
+  app.classList.add('large');
+  const E = elParId(), ELS = elements();
+  const C = cod(aid);
+  app.innerHTML = `<div class="etabli">
+    <section class="lecteur" id="lecteur" aria-label="Article">
+      <div class="barre-lecteur">
+        <a class="btn petit" href="#/">Articles</a>
+        <span class="titre">${esc(art.code)} · ${esc(art.titre)}</span>
+        <span class="petit-texte muted" id="numpage"></span>
+        <button class="btn petit" id="zmoins" aria-label="Réduire">−</button>
+        <button class="btn petit" id="zplus" aria-label="Agrandir">+</button>
+      </div>
+      <div class="pages" id="pages"><p style="color:#fff">Ouverture du PDF en cours.</p></div>
+    </section>
+    <aside class="fiche" id="fiche" aria-label="Grille de codage"></aside>
+  </div>`;
+  const lecteur = $('#lecteur'), fiche = $('#fiche');
+  const vivant = () => lecteur.isConnected;
+
+  /* lecture du PDF */
+  let pdf = null, tache = null, nbPages = 0, zoom = 1, obs = null;
+  const rendues = new Set();
+  try {
+    const blob = await pdfLire(aid);
+    if (!blob) throw new Error('le PDF n’est plus dans ce navigateur');
+    tache = pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false });
+    pdf = await tache.promise;
+    nbPages = pdf.numPages;
+  } catch (e) { $('#pages').innerHTML = `<p style="color:#fff">Le PDF ne s’ouvre pas : ${esc(e.message)}</p>`; }
+  const divPage = (n) => $(`.page[data-page="${n}"]`, lecteur);
+  async function disposer() {
+    if (!pdf || !vivant()) return;
+    const pagesEl = $('#pages'); const garde = lecteur.scrollTop / Math.max(1, lecteur.scrollHeight);
+    pagesEl.innerHTML = ''; rendues.clear(); if (obs) obs.disconnect();
+    const p1 = await pdf.getPage(1); if (!vivant()) return;
+    const vp1 = p1.getViewport({ scale: 1 });
+    const dispo = Math.max(280, lecteur.clientWidth - 110);
+    const echelle = Math.min(2.4, Math.max(0.5, dispo / vp1.width)) * zoom;
+    for (let n = 1; n <= nbPages; n++) {
+      pagesEl.append(h(`<div class="page" data-page="${n}" style="width:${vp1.width * echelle}px;height:${vp1.height * echelle}px"><canvas></canvas><div class="couche-surlignage"></div><div class="textLayer"></div><span class="num">${n}</span></div>`));
+      surligner(n);
+    }
+    obs = new IntersectionObserver((ents) => { for (const en of ents) if (en.isIntersecting) rendre(+en.target.dataset.page, echelle); }, { root: lecteur, rootMargin: '900px 0px' });
+    $$('.page', pagesEl).forEach((p) => obs.observe(p));
+    lecteur.scrollTop = garde * lecteur.scrollHeight;
+  }
+  async function rendre(n, echelle) {
+    if (rendues.has(n)) return; rendues.add(n);
+    const div = divPage(n); if (!div) return;
+    const page = await pdf.getPage(n); const vp = page.getViewport({ scale: echelle });
+    if (!vivant()) return;
+    div.style.width = vp.width + 'px'; div.style.height = vp.height + 'px';
+    const cv = $('canvas', div); const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
+    await page.render({ canvas: cv, canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+    const tl = $('.textLayer', div); tl.innerHTML = ''; tl.style.setProperty('--total-scale-factor', vp.scale);
+    try { await new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: vp }).render(); } catch (e) { /* page sans texte */ }
+    if (!$('.endOfContent', tl)) tl.append(h('<div class="endOfContent"></div>'));
+  }
+  function surligner(n) {
+    const div = divPage(n); if (!div) return;
+    const couche = $('.couche-surlignage', div); couche.innerHTML = ''; $$('.etiquette-passage', div).forEach((t) => t.remove());
+    const hauts = [];
+    for (const p of C.passages.filter((x) => x.page === n)) {
+      const e = E[p.el]; const ton = e ? e.ton : 0;
+      for (const r of p.rects) couche.append(h(`<div class="surligne" data-pid="${p.id}" style="left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%;background:${FONDS[ton]}"></div>`));
+      if (p.rects.length) {
+        const top = p.rects[0].y * 100; const dec = hauts.filter((t) => Math.abs(t - top) < 1.6).length; hauts.push(top);
+        const t = h(`<button class="etiquette-passage" style="top:calc(${top}% + ${dec * 18}px);background:${TONS[ton]}" title="Lié à ${esc(p.el)}">${esc(p.el)}</button>`);
+        t.onclick = () => montrerElement(p.el); div.append(t);
+      }
+    }
+  }
+  function allerAuPassage(p) {
+    const div = divPage(p.page); if (!div) return;
+    lecteur.scrollTo({ top: Math.max(0, div.offsetTop + (p.rects[0] ? p.rects[0].y * div.offsetHeight : 0) - 120), behavior: reduit ? 'auto' : 'smooth' });
+    setTimeout(() => $$(`.surligne[data-pid="${p.id}"]`, div).forEach((x) => { x.classList.remove('eclair'); void x.offsetWidth; x.classList.add('eclair'); }), 350);
+  }
+  function montrerElement(eid) {
+    const c = $(`#el-${CSS.escape(eid)}`, fiche); if (!c) return;
+    c.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'center' }); c.classList.remove('eclair'); void c.offsetWidth; c.classList.add('eclair');
+  }
+  $('#zplus').onclick = () => { zoom = Math.min(2.2, zoom + 0.15); disposer(); };
+  $('#zmoins').onclick = () => { zoom = Math.max(0.6, zoom - 0.15); disposer(); };
+  const surDefil = () => {
+    actif = Date.now(); const mi = lecteur.scrollTop + lecteur.clientHeight / 3; let cur = 1;
+    $$('.page', lecteur).forEach((p) => { if (p.offsetTop <= mi) cur = +p.dataset.page; });
+    $('#numpage').textContent = nbPages ? `Page ${cur} sur ${nbPages}` : '';
+  };
+  lecteur.addEventListener('scroll', surDefil, { passive: true });
+  let tRedim; const surRedim = () => { clearTimeout(tRedim); tRedim = setTimeout(disposer, 250); };
+  window.addEventListener('resize', surRedim);
+
+  /* sélection d’un passage et liaison à un élément */
+  let attente = null;
+  const choisir = h(`<div class="choisir" hidden role="dialog" aria-label="Lier le passage à un élément">
+    <p class="extrait"></p>
+    ${G().criteres.map((c, i) => `<div class="groupe" style="--ton:${TONS[i % TONS.length]}"><b style="color:${TONS[i % TONS.length]}">${esc(c.id)}</b>${c.elements.map((e) => { const k = ELS.findIndex((x) => x.id === e.id) + 1; return `<button data-lier="${esc(e.id)}" title="${esc(e.id + ' ' + e.court)}">${esc(e.court || e.id)}${k <= 9 ? `<kbd>${k}</kbd>` : ''}</button>`; }).join('')}</div>`).join('')}
+    <p class="petit-texte muted" style="margin:4px 0 0">Chiffres 1 à 9 pour aller vite, Échap pour annuler.</p>
+  </div>`);
+  document.body.append(choisir);
+  const cacher = () => { choisir.hidden = true; attente = null; };
+  function fusionner(rs) {
+    rs.sort((a, b) => (Math.abs(a.y - b.y) < 0.004 ? a.x - b.x : a.y - b.y)); const out = [];
+    for (const r of rs) {
+      const d = out[out.length - 1];
+      if (d && Math.abs(d.y - r.y) < 0.006 && Math.abs(d.h - r.h) < 0.012 && r.x <= d.x + d.w + 0.02) { const droite = Math.max(d.x + d.w, r.x + r.w); d.y = Math.min(d.y, r.y); d.h = Math.max(d.h, r.h); d.w = droite - d.x; } else out.push({ ...r });
+    }
+    return out;
+  }
+  function verifierSelection() {
+    if (C.termine) return;
+    const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return cacher();
+    const range = sel.getRangeAt(0);
+    const noeud = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+    const pg = noeud && noeud.closest ? noeud.closest('.page') : null; if (!pg || !lecteur.contains(pg)) return cacher();
+    const texte = sel.toString().replace(/\s+/g, ' ').trim(); if (texte.length < 2) return cacher();
+    const pr = pg.getBoundingClientRect();
+    const bruts = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 2 && r.top >= pr.top - 2 && r.bottom <= pr.bottom + 2);
+    if (!bruts.length) return cacher();
+    attente = { page: +pg.dataset.page, texte, rects: fusionner(bruts.map((r) => ({ x: (r.left - pr.left) / pr.width, y: (r.top - pr.top) / pr.height, w: r.width / pr.width, h: r.height / pr.height }))) };
+    $('.extrait', choisir).textContent = '« ' + (texte.length > 180 ? texte.slice(0, 180) + '…' : texte) + ' »';
+    choisir.hidden = false;
+    const der = bruts[bruts.length - 1]; const pw = choisir.offsetWidth, ph = choisir.offsetHeight;
+    let top = der.bottom + 10; if (top + ph > innerHeight - 8) top = bruts[0].top - ph - 10;
+    choisir.style.left = Math.min(Math.max(8, der.left), innerWidth - pw - 8) + 'px';
+    choisir.style.top = Math.min(Math.max(8, top), innerHeight - ph - 8) + 'px';
+  }
+  const surRelache = (e) => { $$('.textLayer.selection', lecteur).forEach((t) => t.classList.remove('selection')); if (choisir.contains(e.target)) return; setTimeout(verifierSelection, 0); };
+  const surAppui = (e) => { const tl = e.target.closest && e.target.closest('.textLayer'); if (tl) tl.classList.add('selection'); };
+  lecteur.addEventListener('mousedown', surAppui);
+  document.addEventListener('mouseup', surRelache);
+  const surDocAppui = (e) => { if (!choisir.hidden && !choisir.contains(e.target) && !lecteur.contains(e.target)) cacher(); };
+  document.addEventListener('mousedown', surDocAppui);
+  const surTouche = (e) => {
+    actif = Date.now(); if (choisir.hidden) return;
+    if (e.key === 'Escape') { cacher(); window.getSelection().removeAllRanges(); return; }
+    const k = parseInt(e.key, 10);
+    if (k >= 1 && k <= 9 && ELS[k - 1] && !e.target.closest('input, textarea')) { e.preventDefault(); lier(ELS[k - 1].id); }
+  };
+  document.addEventListener('keydown', surTouche);
+  choisir.addEventListener('mousedown', (e) => e.preventDefault());
+  choisir.addEventListener('click', (e) => { const b = e.target.closest('[data-lier]'); if (b) lier(b.dataset.lier); });
+  function lier(eid) {
+    if (!attente) return; const p = { id: uid(), el: eid, page: attente.page, texte: attente.texte, rects: attente.rects };
+    cacher(); window.getSelection().removeAllRanges();
+    C.passages.push(p); const r = rep(C, eid);
+    if (!r.extrait) r.extrait = p.texte; if (!r.page) r.page = p.page; if (!r.r && !force(repMap(), eid)) r.r = 'oui';
+    sauver(); surligner(p.page); dessinerFiche(); montrerElement(eid);
+  }
+
+  /* temps actif */
+  let actif = Date.now();
+  const surBouge = () => { actif = Date.now(); };
+  document.addEventListener('mousemove', surBouge, { passive: true });
+  const minuteur = setInterval(() => {
+    if (document.visibilityState === 'visible' && Date.now() - actif < 60000 && !C.termine) { C.secondes = (C.secondes || 0) + 5; if (!C.debut) C.debut = new Date().toISOString(); sauver(); const t = $('#temps', fiche); if (t) t.textContent = duree(C.secondes); }
+  }, 5000);
+
+  /* la fiche de codage */
+  const repMap = () => Object.fromEntries(Object.entries(C.el).map(([k, x]) => [k, x.r]));
+  function dessinerFiche() {
+    const garde = fiche.scrollTop; const M = repMap(); const V = verdicts(M);
+    const manquants = ELS.filter((e) => reponse(M, e.id, E) == null).map((e) => e.id);
+    fiche.innerHTML = `
+      <p class="petit-texte muted" style="margin:0 0 12px">Sélectionnez un passage dans le PDF pour le lier à un élément. Un oui demande un passage du texte.</p>
+      ${G().criteres.map((c, i) => `<section class="critere" style="--ton:${TONS[i % TONS.length]}">
+        <div class="critere-tete"><h3>${esc(c.id)} · ${esc(c.nom)}</h3>${pastille(V[c.id])}</div>
+        <p class="regle-critere">${c.regle === 'un' ? 'Réussi si au moins un élément est oui.' : 'Réussi si tous les éléments sont oui.'}${c.note ? ' ' + esc(c.note) : ''}</p>
+        ${c.elements.map((e) => carte(e, M)).join('')}
+      </section>`).join('')}
+      <section class="carte">
+        <label class="champ"><span>Notes sur l’article</span><textarea id="notes" rows="3">${esc(C.notes)}</textarea></label>
+        ${G().cas.length ? `<details><summary>Cas tranchés</summary><ul>${G().cas.map((x) => `<li><b>${esc(x.titre)}.</b> ${esc(x.texte)}</li>`).join('')}</ul></details>` : ''}
+        <p class="petit-texte muted">Temps actif sur cet article : <span id="temps">${duree(C.secondes)}</span></p>
+        ${C.termine ? '<p><span class="pastille oui">terminé</span></p><button class="btn" id="rouvrir">Rouvrir l’article</button>' : manquants.length ? `<p class="petit-texte">Il reste à coder ${manquants.map(esc).join(', ')}.</p><button class="btn" disabled>Terminer l’article</button>` : '<button class="btn principal" id="terminer">Terminer l’article</button>'}
+      </section>`;
+    fiche.scrollTop = garde;
+    brancherFiche();
+  }
+  function carte(e, M) {
+    const r = rep(C, e.id); const f = force(M, e.id, E); const eff = reponse(M, e.id, E);
+    const liens = C.passages.filter((p) => p.el === e.id);
+    return `<article class="element" id="el-${esc(e.id)}" data-el="${esc(e.id)}">
+      <h4>${esc(e.id)} · ${esc(e.court)}</h4>
+      ${e.regle ? `<p class="regle">${esc(e.regle)}</p>` : ''}
+      ${e.ou ? `<p class="ou">Où chercher : ${esc(e.ou)}</p>` : ''}
+      <div class="ligne">
+        <div class="choix" role="group" aria-label="Réponse pour ${esc(e.id)}">
+          <button class="oui" data-r="oui" aria-pressed="${eff === 'oui'}" ${f || C.termine ? 'disabled' : ''}>Oui</button>
+          <button class="non" data-r="non" aria-pressed="${eff === 'non'}" ${f || C.termine ? 'disabled' : ''}>Non</button>
+        </div>
+        ${f ? `<span class="petit-texte muted">Non, car ${esc(e.depend)} est non.</span>` : ''}
+      </div>
+      ${f ? '' : `<div class="grille-champs">
+        <label class="champ"><span>Page</span><input type="number" min="1" data-k="page" value="${r.page ?? ''}" ${C.termine ? 'disabled' : ''}></label>
+        <label class="champ"><span>Pourquoi</span><input type="text" data-k="pourquoi" value="${esc(r.pourquoi)}" ${C.termine ? 'disabled' : ''}></label>
+        <label class="champ plein"><span>Extrait exact</span><textarea data-k="extrait" rows="2" ${C.termine ? 'disabled' : ''}>${esc(r.extrait)}</textarea></label>
+        ${eff === 'non' ? `<div class="plein"><span class="petit-texte muted">Sections examinées</span><div class="puces" data-k="sections">${G().sections.map((s) => `<button aria-pressed="${(r.sections || []).includes(s)}" data-s="${esc(s)}" ${C.termine ? 'disabled' : ''}>${esc(s)}</button>`).join('')}</div></div>` : ''}
+        <div class="plein ligne"><span class="petit-texte muted">Hésitation</span><div class="choix" role="group" aria-label="Hésitation">${['aucune', 'un peu', 'forte'].map((l, i) => `<button class="neutre" data-h="${i}" aria-pressed="${r.hes === i}" ${C.termine ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>
+      </div>`}
+      ${eff === 'oui' && !String(r.extrait || '').trim() ? '<p class="alerte">Un oui demande un extrait du texte.</p>' : ''}
+      ${liens.length ? `<div class="passages-lies">${liens.map((p) => `<div class="passage-lie"><button class="voir" data-voir="${p.id}">p. ${p.page} · « ${esc(p.texte.length > 90 ? p.texte.slice(0, 90) + '…' : p.texte)} »</button>${C.termine ? '' : `<button data-retirer="${p.id}" aria-label="Retirer ce passage" title="Retirer ce passage">✕</button>`}</div>`).join('')}</div>` : ''}
+    </article>`;
+  }
+  function brancherFiche() {
+    $$('.element', fiche).forEach((card) => {
+      const eid = card.dataset.el; const r = rep(C, eid);
+      $$('[data-r]', card).forEach((b) => b.onclick = () => { r.r = r.r === b.dataset.r ? null : b.dataset.r; sauver(); dessinerFiche(); });
+      $$('[data-k="page"],[data-k="pourquoi"],[data-k="extrait"]', card).forEach((i) => i.oninput = () => { r[i.dataset.k] = i.dataset.k === 'page' ? (parseInt(i.value, 10) || null) : i.value; sauver(); });
+      $$('[data-k="extrait"]', card).forEach((i) => i.onchange = () => dessinerFiche());
+      $$('[data-s]', card).forEach((b) => b.onclick = () => { const s = b.dataset.s; r.sections = (r.sections || []).includes(s) ? r.sections.filter((x) => x !== s) : [...(r.sections || []), s]; b.setAttribute('aria-pressed', String(r.sections.includes(s))); sauver(); });
+      $$('[data-h]', card).forEach((b) => b.onclick = () => { const v = +b.dataset.h; r.hes = r.hes === v ? null : v; sauver(); dessinerFiche(); });
+      $$('[data-voir]', card).forEach((b) => b.onclick = () => { const p = C.passages.find((x) => x.id === b.dataset.voir); if (p) allerAuPassage(p); });
+      $$('[data-retirer]', card).forEach((b) => b.onclick = () => { const p = C.passages.find((x) => x.id === b.dataset.retirer); C.passages = C.passages.filter((x) => x !== p); sauver(); if (p) surligner(p.page); dessinerFiche(); });
+    });
+    const n = $('#notes', fiche); if (n) n.oninput = () => { C.notes = n.value; sauver(); };
+    const t = $('#terminer', fiche); if (t) t.onclick = () => { C.termine = true; C.fin = new Date().toISOString(); sauver(); toast('Article terminé.'); dessinerFiche(); };
+    const ro = $('#rouvrir', fiche); if (ro) ro.onclick = () => { C.termine = false; sauver(); dessinerFiche(); };
+  }
+  dessinerFiche();
+  await disposer(); surDefil();
+  nettoyer = () => {
+    clearInterval(minuteur); choisir.remove(); if (obs) obs.disconnect();
+    window.removeEventListener('resize', surRedim); document.removeEventListener('mouseup', surRelache);
+    document.removeEventListener('mousedown', surDocAppui); document.removeEventListener('keydown', surTouche); document.removeEventListener('mousemove', surBouge);
+    if (tache) tache.destroy();
+  };
+}
+const duree = (s) => { s = s || 0; const m = Math.round(s / 60); return m < 1 ? 'moins d’une minute' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+
+/* ---------- vue : la grille ---------- */
+function vueGrille() {
+  const app = $('#app'); const g = G();
+  const ids = elements().map((e) => e.id);
+  const dejaCode = Object.values(S.codages).some((c) => Object.keys(c.el).length);
+  app.innerHTML = `<h1>Votre grille</h1>
+    <p class="intro">Une grille réunit des critères. Chaque critère se compose d’éléments codés oui ou non. Un élément peut dépendre d’un autre : si celui-ci est non, il devient non lui aussi.</p>
+    ${dejaCode ? '<p class="petit-texte muted">Des articles sont déjà codés. Si vous renommez un élément, vos codages le suivent, mais les sauvegardes des autres personnes gardent l’ancien identifiant.</p>' : ''}
+    <div class="carte ligne">
+      <label class="champ" style="flex:1;min-width:260px;margin:0"><span>Nom de la grille</span><input type="text" id="g-titre" value="${esc(g.titre)}"></label>
+      <button class="btn" id="g-export">Télécharger la grille</button>
+      <button class="btn" id="g-import">Charger une grille</button>
+      <button class="btn" id="g-exemple">Reprendre l’exemple</button>
+      <button class="btn" id="g-vide">Grille vide</button>
+    </div>
+    ${g.criteres.map((c, ci) => `<section class="carte edit-critere" style="--ton:${TONS[ci % TONS.length]}" data-ci="${ci}">
+      <div class="ligne" style="align-items:flex-end">
+        <label class="champ" style="width:90px;margin:0"><span>Identifiant</span><input type="text" data-c="id" value="${esc(c.id)}"></label>
+        <label class="champ" style="flex:1;min-width:200px;margin:0"><span>Nom du critère</span><input type="text" data-c="nom" value="${esc(c.nom)}"></label>
+        <label class="champ" style="width:260px;margin:0"><span>Le critère est réussi si</span><select data-c="regle"><option value="tous" ${c.regle !== 'un' ? 'selected' : ''}>tous les éléments sont oui</option><option value="un" ${c.regle === 'un' ? 'selected' : ''}>au moins un élément est oui</option></select></label>
+        <button class="btn petit" data-cmonte="${ci}" ${ci === 0 ? 'disabled' : ''} aria-label="Monter le critère">↑</button>
+        <button class="btn petit danger" data-csuppr="${ci}">Retirer le critère</button>
+      </div>
+      <label class="champ" style="margin-top:8px"><span>Précision (facultative)</span><textarea data-c="note" rows="2">${esc(c.note)}</textarea></label>
+      <div style="overflow:auto"><table class="edit-elements"><thead><tr><th class="col-id">Identifiant</th><th class="col-court">Nom court</th><th>Règle</th><th class="col-ou">Où chercher</th><th class="col-dep">Dépend de</th><th class="col-act"></th></tr></thead><tbody>
+      ${c.elements.map((e, ei) => `<tr data-ei="${ei}">
+        <td><input type="text" data-e="id" value="${esc(e.id)}"></td>
+        <td><input type="text" data-e="court" value="${esc(e.court)}"></td>
+        <td><textarea data-e="regle" rows="2">${esc(e.regle)}</textarea></td>
+        <td><input type="text" data-e="ou" value="${esc(e.ou)}"></td>
+        <td><select data-e="depend"><option value="">aucun</option>${ids.filter((x) => x !== e.id).map((x) => `<option ${x === e.depend ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
+        <td style="white-space:nowrap"><button class="btn petit" data-emonte="${ei}" ${ei === 0 ? 'disabled' : ''} aria-label="Monter l’élément">↑</button> <button class="btn petit danger" data-esuppr="${ei}" aria-label="Retirer l’élément">✕</button></td>
+      </tr>`).join('')}
+      </tbody></table></div>
+      <button class="btn petit" data-eajout="${ci}">Ajouter un élément</button>
+    </section>`).join('')}
+    <p><button class="btn" id="c-ajout">Ajouter un critère</button></p>
+    <section class="carte">
+      <h2>Sections examinées</h2>
+      <p class="petit-texte muted">Elles servent à noter où vous avez cherché avant de répondre non. Séparez-les par des virgules.</p>
+      <input type="text" id="g-sections" value="${esc(g.sections.join(', '))}">
+    </section>
+    <section class="carte">
+      <h2>Cas tranchés</h2>
+      <p class="petit-texte muted">Les décisions prises en équipe pour les cas difficiles. Elles s’affichent pendant le codage et entrent dans la consigne pour l’IA.</p>
+      ${g.cas.map((x, i) => `<div class="ligne" data-cas="${i}" style="margin-bottom:8px;align-items:flex-start"><input type="text" data-x="titre" value="${esc(x.titre)}" style="width:240px" aria-label="Cas"><textarea data-x="texte" rows="2" style="flex:1;min-width:240px" aria-label="Décision">${esc(x.texte)}</textarea><button class="btn petit danger" data-xsuppr="${i}" aria-label="Retirer ce cas">✕</button></div>`).join('')}
+      <button class="btn petit" id="x-ajout">Ajouter un cas tranché</button>
+    </section>`;
+  const maj = () => { sauver(); };
+  $('#g-titre').oninput = (e) => { g.titre = e.target.value; maj(); };
+  $('#g-sections').onchange = (e) => { g.sections = e.target.value.split(',').map((s) => s.trim()).filter(Boolean); maj(); };
+  $$('[data-ci]', app).forEach((sec) => {
+    const c = g.criteres[+sec.dataset.ci];
+    $$('[data-c]', sec).forEach((i) => i.onchange = () => { const k = i.dataset.c; const v = i.value.trim(); if (k === 'id') { if (!v || g.criteres.some((x) => x !== c && x.id === v)) { toast('Identifiant vide ou déjà pris.', true); i.value = c.id; return; } } c[k] = k === 'note' ? i.value : v; maj(); if (k === 'id') route(); });
+    $$('tr[data-ei]', sec).forEach((tr) => {
+      const e = c.elements[+tr.dataset.ei];
+      $$('[data-e]', tr).forEach((i) => i.onchange = () => {
+        const k = i.dataset.e; const v = k === 'regle' ? i.value : i.value.trim();
+        if (v === e[k]) return;
+        if (k === 'id') { if (!v || ids.includes(v) && v !== e.id) { toast('Identifiant vide ou déjà pris.', true); i.value = e.id; return; } const vieux = e.id; g.criteres.forEach((cc) => cc.elements.forEach((x) => { if (x.depend === vieux) x.depend = v; })); renommerElement(vieux, v); }
+        e[k] = v; maj(); if (k === 'id') route();
+      });
+    });
+    $$('[data-eajout]', sec).forEach((b) => b.onclick = () => { let n = c.elements.length + 1, id; do { id = c.id + String.fromCharCode(96 + n++); } while (elements().some((x) => x.id === id)); c.elements.push({ id, court: '', regle: '', ou: '', depend: '' }); maj(); route(); });
+    $$('[data-esuppr]', sec).forEach((b) => b.onclick = () => { if (c.elements.length < 2) { toast('Un critère garde au moins un élément.', true); return; } const e = c.elements[+b.dataset.esuppr]; if (!confirm(`Retirer l’élément ${e.id} ?`)) return; c.elements.splice(+b.dataset.esuppr, 1); g.criteres.forEach((cc) => cc.elements.forEach((x) => { if (x.depend === e.id) x.depend = ''; })); maj(); route(); });
+    $$('[data-emonte]', sec).forEach((b) => b.onclick = () => { const i = +b.dataset.emonte; [c.elements[i - 1], c.elements[i]] = [c.elements[i], c.elements[i - 1]]; maj(); route(); });
+  });
+  $$('[data-csuppr]', app).forEach((b) => b.onclick = () => { if (g.criteres.length < 2) { toast('La grille garde au moins un critère.', true); return; } if (!confirm('Retirer ce critère et ses éléments ?')) return; g.criteres.splice(+b.dataset.csuppr, 1); maj(); route(); });
+  $$('[data-cmonte]', app).forEach((b) => b.onclick = () => { const i = +b.dataset.cmonte; [g.criteres[i - 1], g.criteres[i]] = [g.criteres[i], g.criteres[i - 1]]; maj(); route(); });
+  $('#c-ajout').onclick = () => { let n = g.criteres.length + 1; while (g.criteres.some((c) => c.id === 'C' + n)) n++; g.criteres.push({ id: 'C' + n, nom: '', regle: 'tous', note: '', elements: [{ id: 'C' + n + 'a', court: '', regle: '', ou: '', depend: '' }] }); maj(); route(); };
+  $$('[data-cas]', app).forEach((d) => { const x = g.cas[+d.dataset.cas]; $$('[data-x]', d).forEach((i) => i.oninput = () => { x[i.dataset.x] = i.value; maj(); }); });
+  $$('[data-xsuppr]', app).forEach((b) => b.onclick = () => { g.cas.splice(+b.dataset.xsuppr, 1); maj(); route(); });
+  $('#x-ajout').onclick = () => { g.cas.push({ titre: '', texte: '' }); maj(); route(); };
+  $('#g-export').onclick = () => telecharger(`grille-${nomFichierSur(g.titre)}.json`, JSON.stringify({ type: 'grille-de-codage/grille', grille: g }, null, 2), 'application/json');
+  $('#g-import').onclick = async () => {
+    const f = await lireFichier('application/json,.json'); if (!f) return;
+    try { const d = JSON.parse(await f.text()); const ng = d.grille || d; validerGrille(ng); if (!confirm('Remplacer la grille actuelle par celle de ce fichier ?')) return; S.grille = ng; maj(); route(); toast('Grille chargée.'); } catch (e) { toast('Ce fichier ne contient pas de grille lisible : ' + e.message, true); }
+  };
+  $('#g-exemple').onclick = () => { if (!confirm('Remplacer la grille actuelle par l’exemple ?')) return; S.grille = structuredClone(EXEMPLE); maj(); route(); };
+  $('#g-vide').onclick = () => { if (!confirm('Repartir d’une grille vide ?')) return; S.grille = structuredClone(VIDE); maj(); route(); };
+}
+function renommerElement(vieux, neuf) {
+  if (vieux === neuf) return;
+  const deplacer = (o) => { if (o && o[vieux] !== undefined) { o[neuf] = o[vieux]; delete o[vieux]; } };
+  for (const c of Object.values(S.codages)) { deplacer(c.el); deplacer(c.consensus); (c.passages || []).forEach((p) => { if (p.el === vieux) p.el = neuf; }); }
+  for (const runs of Object.values(S.ia)) for (const x of runs) deplacer(x.el);
+}
+function validerGrille(g) {
+  if (!g || !Array.isArray(g.criteres) || !g.criteres.length) throw new Error('aucun critère');
+  const vus = new Set();
+  for (const c of g.criteres) {
+    if (!c.id || !Array.isArray(c.elements) || !c.elements.length) throw new Error('critère incomplet');
+    c.nom ||= ''; c.regle = c.regle === 'un' ? 'un' : 'tous'; c.note ||= '';
+    for (const e of c.elements) { if (!e.id || vus.has(e.id)) throw new Error('identifiant d’élément manquant ou en double'); vus.add(e.id); e.court ||= ''; e.regle ||= ''; e.ou ||= ''; e.depend ||= ''; }
+  }
+  g.titre ||= 'Grille'; g.sections = Array.isArray(g.sections) ? g.sections : []; g.cas = Array.isArray(g.cas) ? g.cas : [];
+}
+
+/* ---------- consigne pour l’IA ---------- */
+function consigne() {
+  const g = G(); const ids = elements().map((e) => e.id);
+  const L = [`Tu vas coder un article scientifique joint en PDF selon la grille « ${g.titre} ». Travaille uniquement à partir du texte de l'article : n'utilise aucune connaissance extérieure sur l'article, ses auteur·es ou le domaine, et ne fais aucune recherche.`, '', 'RÈGLES GÉNÉRALES',
+    '- Chaque élément se code oui ou non. Il n\'y a pas de réponse intermédiaire.',
+    '- Un oui exige un passage du texte qui le justifie. Copie ce passage mot pour mot, dans la langue de l\'article, sans traduire ni corriger, 30 mots au plus. Indique la page du PDF (1 = première page du fichier) et dis en une phrase pourquoi ce passage remplit la règle.',
+    '- Si aucun passage ne justifie un oui, la réponse est non. Indique alors les sections où tu as cherché.',
+    '- Les sections citées sont des indications. Cherche dans tout le texte, tableaux et légendes compris. La bibliographie ne compte pas.',
+    '- Pour chaque élément, indique ton hésitation : 0 aucune, 1 un peu, 2 forte.'];
+  for (const c of g.criteres) {
+    L.push('', `${c.id}. ${(c.nom || '').toUpperCase()}`);
+    for (const e of c.elements) L.push(`- ${e.id} ${e.court} : ${e.regle || '(règle à préciser)'}${e.ou ? ` (où chercher : ${e.ou})` : ''}`);
+    if (c.note) L.push(c.note);
+    for (const e of c.elements) if (e.depend) L.push(`Si ${e.depend} est non, ${e.id} est non.`);
+    L.push(`${c.id} est réussi si ${c.regle === 'un' ? 'au moins un de ses éléments est oui' : `${c.elements.map((e) => e.id).join(', ')} sont oui`}.`);
+  }
+  if (g.cas.length) { L.push('', 'CAS TRANCHÉS'); for (const x of g.cas) L.push(`- ${x.titre} : ${x.texte}`); }
+  L.push('', 'FORMAT DE RÉPONSE', 'Réponds uniquement avec les deux tableaux suivants, sans commentaire avant ni après.', '',
+    `Tableau 1 : éléments (une ligne par élément : ${ids.join(', ')})`,
+    '| Élément | Réponse | Page | Extrait exact | Pourquoi (une phrase) | Si non : sections examinées | Hésitation |', '',
+    'Tableau 2 : bilan', `| ${g.criteres.map((c) => c.id).join(' | ')} | Tous réussis |`);
+  return L.join('\n');
+}
+function lireReponseIA(texte) {
+  const ids = new Set(elements().map((e) => e.id)); const out = {};
+  for (const ligne of texte.split(/\r?\n/)) {
+    if (!ligne.includes('|')) continue;
+    const cel = ligne.split('|').map((x) => x.trim()); if (cel[0] === '') cel.shift(); if (cel[cel.length - 1] === '') cel.pop();
+    if (cel.length < 2) continue;
+    const id = cel[0].replace(/[*`]/g, '').split(/\s/)[0]; const vrai = Array.from(ids).find((x) => x.toLowerCase() === id.toLowerCase());
+    if (!vrai) continue;
+    const r = /^\W*oui/i.test(cel[1]) || /^\W*yes/i.test(cel[1]) ? 'oui' : /^\W*(non|no)\b/i.test(cel[1]) ? 'non' : null; if (!r) continue;
+    const page = parseInt((cel[2] || '').match(/\d+/)?.[0], 10) || null;
+    const hes = parseInt((cel[6] || '').match(/[0-2]/)?.[0], 10);
+    out[vrai] = { r, page, extrait: (cel[3] || '').replace(/^[«"“\s]+|[»"”\s]+$/g, ''), pourquoi: cel[4] || '', sections: (cel[5] || '').split(/[,;]/).map((s) => s.trim()).filter((s) => s && s !== '-' && s !== '—'), hes: Number.isNaN(hes) ? null : hes };
+  }
+  return out;
+}
+function vueIA() {
+  const app = $('#app');
+  const opts = S.articles.map((a) => `<option value="${a.id}">${esc(a.code)} · ${esc(a.titre.slice(0, 80))}</option>`).join('');
+  const essais = S.articles.flatMap((a) => (S.ia[a.id] || []).map((x) => ({ a, x })));
+  app.innerHTML = `<h1>Consigne pour l’IA</h1>
+    <p class="intro">Vous pouvez faire coder un article par un modèle d’IA avec la même grille, puis comparer sa réponse à la vôtre. Cet outil n’envoie rien à aucune IA. Copiez la consigne, donnez-la avec le PDF à l’outil d’IA de votre choix, puis collez sa réponse ci-dessous. Vérifiez chaque extrait dans le PDF avant de vous fier à un codage de l’IA.</p>
+    <section class="carte"><div class="ligne" style="justify-content:space-between"><h2 style="margin:0">La consigne, tirée de votre grille</h2><button class="btn principal" id="copier">Copier la consigne</button></div><pre class="consigne" id="txt"></pre></section>
+    <section class="carte">
+      <h2>Coller une réponse</h2>
+      ${S.articles.length ? `<div class="ligne" style="align-items:flex-end">
+        <label class="champ" style="flex:2;min-width:240px;margin:0"><span>Article</span><select id="ia-art">${opts}</select></label>
+        <label class="champ" style="flex:1;min-width:180px;margin:0"><span>Modèle utilisé</span><input type="text" id="ia-modele" placeholder="Par exemple Claude Opus 5.5" value="${esc(S.dernierModele || '')}"></label>
+      </div>
+      <label class="champ" style="margin-top:10px"><span>Réponse de l’IA (les deux tableaux)</span><textarea id="ia-texte" rows="8"></textarea></label>
+      <div class="ligne"><button class="btn" id="ia-lire">Lire la réponse</button><button class="btn principal" id="ia-garder" disabled>Enregistrer ce codage</button></div>
+      <div id="ia-apercu"></div>` : '<p class="muted">Ajoutez d’abord des articles.</p>'}
+    </section>
+    ${essais.length ? `<section class="carte"><h2>Codages de l’IA enregistrés</h2><table><thead><tr><th>Article</th><th>Modèle</th><th>Date</th><th>Éléments lus</th><th></th></tr></thead><tbody>
+      ${essais.map(({ a, x }) => `<tr><td>${esc(a.code)}</td><td>${esc(x.modele)}</td><td>${esc(x.date)}</td><td>${Object.keys(x.el).length}</td><td><button class="btn petit danger" data-iasuppr="${a.id}|${x.id}">Retirer</button></td></tr>`).join('')}
+      </tbody></table></section>` : ''}`;
+  $('#txt').textContent = consigne();
+  $('#copier').onclick = async () => { try { await navigator.clipboard.writeText(consigne()); toast('Consigne copiée.'); } catch (e) { toast('Copie impossible. Sélectionnez le texte à la main.', true); } };
+  let lu = null;
+  const lire = $('#ia-lire');
+  if (lire) {
+    lire.onclick = () => {
+      lu = lireReponseIA($('#ia-texte').value); const n = Object.keys(lu).length; const tot = elements().length;
+      $('#ia-apercu').innerHTML = n ? `<p>${n} élément${n > 1 ? 's' : ''} sur ${tot} lu${n > 1 ? 's' : ''}.</p><table><thead><tr><th>Élément</th><th>Réponse</th><th>Page</th><th>Extrait</th></tr></thead><tbody>${Object.entries(lu).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${pastille(v.r, 'oui', 'non')}</td><td>${v.page ?? ''}</td><td class="petit-texte">${esc(v.extrait)}</td></tr>`).join('')}</tbody></table>` : '<p class="alerte">Aucune ligne du tableau 1 n’a été reconnue. Vérifiez que la réponse contient le tableau avec les identifiants des éléments.</p>';
+      $('#ia-garder').disabled = !n;
+    };
+    $('#ia-garder').onclick = () => {
+      const aid = $('#ia-art').value; const modele = $('#ia-modele').value.trim() || 'IA';
+      S.dernierModele = modele; (S.ia[aid] ||= []).push({ id: uid(), modele, date: aujourdhui(), el: lu }); sauver(); toast('Codage de l’IA enregistré.'); route();
+    };
+  }
+  $$('[data-iasuppr]', app).forEach((b) => b.onclick = () => { const [aid, id] = b.dataset.iasuppr.split('|'); S.ia[aid] = (S.ia[aid] || []).filter((x) => x.id !== id); sauver(); route(); });
+}
+
+/* ---------- export, import, comparaison ---------- */
+function exportJSON() {
+  return { type: 'grille-de-codage/codages', version: 1, exporte: new Date().toISOString(), codeur: S.codeur || '', grille: G(),
+    articles: S.articles.map((a) => { const c = S.codages[a.id] || { el: {}, passages: [] };
+      return { code: a.code, titre: a.titre, fichier: a.fichier, pages: a.pages, termine: !!c.termine, secondes: c.secondes || 0, notes: c.notes || '', el: c.el, passages: c.passages, consensus: c.consensus || {}, ia: S.ia[a.id] || [] }; }) };
+}
+const csvCel = (v) => { const s = String(v ?? ''); return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function exportCSV() {
+  const E = elParId(); const L = [['codeur', 'code', 'titre', 'fichier', 'critere', 'element', 'reponse', 'page', 'extrait', 'pourquoi', 'sections_examinees', 'hesitation', 'consensus', 'termine'].join(';')];
+  for (const a of S.articles) {
+    const c = S.codages[a.id] || { el: {}, consensus: {} }; const M = Object.fromEntries(Object.entries(c.el).map(([k, x]) => [k, x.r]));
+    for (const e of elements()) { const r = c.el[e.id] || {}; L.push([S.codeur, a.code, a.titre, a.fichier, e.crit, e.id, reponse(M, e.id, E) || '', r.page ?? '', r.extrait || '', r.pourquoi || '', (r.sections || []).join(', '), r.hes ?? '', (c.consensus || {})[e.id] || '', c.termine ? 'oui' : 'non'].map(csvCel).join(';')); }
+  }
+  return '\ufeff' + L.join('\r\n');
+}
+function vueSauvegarde() {
+  const app = $('#app');
+  app.innerHTML = `<h1>Sauvegarde et partage</h1>
+    <section class="carte">
+      <label class="champ" style="max-width:360px"><span>Votre nom ou vos initiales, pour reconnaître vos codages</span><input type="text" id="codeur" value="${esc(S.codeur)}"></label>
+    </section>
+    <section class="carte">
+      <h2>Télécharger</h2>
+      <p class="intro">La sauvegarde contient votre grille et vos codages, sans les PDF. Elle sert aussi à partager vos codages avec les autres codeur·euses, qui l’ajoutent dans l’onglet Comparer. Le tableau s’ouvre dans un tableur, une ligne par article et par élément.</p>
+      <div class="ligne"><button class="btn principal" id="dl-json">Télécharger la sauvegarde</button><button class="btn" id="dl-csv">Télécharger le tableau</button></div>
+    </section>
+    <section class="carte">
+      <h2>Restaurer</h2>
+      <p class="intro">Restaurer une sauvegarde remplace la grille et les codages de ce navigateur. Les articles dont le PDF manque apparaissent dans la liste. Ajoutez ensuite les mêmes fichiers PDF : ils sont rattachés à leurs codages par leur nom de fichier.</p>
+      <button class="btn" id="restaurer">Restaurer une sauvegarde</button>
+    </section>
+    <section class="carte">
+      <h2>Tout effacer</h2>
+      <p class="intro">Efface la grille, les articles, les PDF et les codages de ce navigateur.</p>
+      <button class="btn danger" id="effacer">Tout effacer</button>
+    </section>`;
+  $('#codeur').oninput = (e) => { S.codeur = e.target.value.trim(); sauver(); majEntete('sauvegarde'); };
+  $('#dl-json').onclick = () => telecharger(`codages-${nomFichierSur(S.codeur || 'sans-nom')}-${aujourdhui()}.json`, JSON.stringify(exportJSON(), null, 1), 'application/json');
+  $('#dl-csv').onclick = () => telecharger(`codages-${nomFichierSur(S.codeur || 'sans-nom')}-${aujourdhui()}.csv`, exportCSV(), 'text/csv;charset=utf-8');
+  $('#restaurer').onclick = async () => {
+    const f = await lireFichier('application/json,.json'); if (!f) return;
+    let d; try { d = JSON.parse(await f.text()); if (d.type !== 'grille-de-codage/codages') throw new Error('ce n’est pas une sauvegarde de cet outil'); validerGrille(d.grille); } catch (e) { toast('Fichier illisible : ' + e.message, true); return; }
+    if (!confirm('Remplacer la grille et les codages de ce navigateur par cette sauvegarde ?')) return;
+    const cles = new Set(await pdfCles()); const anciens = S.articles;
+    S.grille = d.grille; if (d.codeur) S.codeur = d.codeur; S.articles = []; S.codages = {}; S.ia = {};
+    for (const x of d.articles || []) {
+      const ancien = anciens.find((a) => a.fichier === x.fichier && cles.has(a.id));
+      const a = { id: ancien ? ancien.id : uid(), code: x.code, titre: x.titre, fichier: x.fichier, pages: x.pages, ajoute: aujourdhui() };
+      if (!ancien) a.sansPdf = true;
+      S.articles.push(a); S.codages[a.id] = { el: x.el || {}, passages: x.passages || [], notes: x.notes || '', termine: !!x.termine, secondes: x.secondes || 0, consensus: x.consensus || {} };
+      if (x.ia && x.ia.length) S.ia[a.id] = x.ia;
+    }
+    for (const a of anciens) if (!S.articles.some((x) => x.id === a.id)) await pdfEffacer(a.id);
+    sauver(); toast('Sauvegarde restaurée.'); location.hash = '#/';
+  };
+  $('#effacer').onclick = async () => {
+    if (!confirm('Tout effacer de ce navigateur ? Cette action ne peut pas être annulée.')) return;
+    for (const k of await pdfCles()) await pdfEffacer(k);
+    S = { version: 1, codeur: '', grand: S.grand, intro: true, grille: structuredClone(EXEMPLE), articles: [], codages: {}, ia: {}, autres: [] };
+    sauver(); location.hash = '#/'; route();
+  };
+}
+/* sources comparables : vous, les autres personnes, les codages de l’IA par modèle, le consensus */
+function sources() {
+  const out = [{ cle: 'moi', nom: S.codeur ? S.codeur + ' (vous)' : 'Vous', art: Object.fromEntries(S.articles.map((a) => [a.id, Object.fromEntries(Object.entries((S.codages[a.id] || { el: {} }).el).map(([k, x]) => [k, x]))])) }];
+  const parFichier = (x) => S.articles.find((a) => a.code === x.code && a.fichier === x.fichier) || S.articles.find((a) => a.fichier === x.fichier) || S.articles.find((a) => a.code === x.code);
+  S.autres.forEach((o, i) => {
+    const art = {}; for (const x of o.articles) { const a = parFichier(x); if (a) art[a.id] = x.el || {}; }
+    out.push({ cle: 'autre' + i, nom: o.codeur || 'Sans nom ' + (i + 1), art, importe: o });
+  });
+  const modeles = {}; for (const a of S.articles) for (const x of S.ia[a.id] || []) { (modeles[x.modele] ||= {})[a.id] = x.el; }
+  for (const [m, art] of Object.entries(modeles)) out.push({ cle: 'ia:' + m, nom: 'IA : ' + m, art });
+  const cons = {}; for (const a of S.articles) { const c = (S.codages[a.id] || {}).consensus || {}; if (Object.keys(c).length) cons[a.id] = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, { r: v }])); }
+  if (Object.keys(cons).length) out.push({ cle: 'consensus', nom: 'Consensus', art: cons });
+  return out;
+}
+const effectives = (map) => { const M = Object.fromEntries(Object.entries(map || {}).map(([k, x]) => [k, x && typeof x === 'object' ? x.r : x])); return M; };
+function kappa(paires) {
+  const n = paires.length; if (!n) return null;
+  const po = paires.filter(([a, b]) => a === b).length / n;
+  const pa = paires.filter(([a]) => a === 'oui').length / n, pb = paires.filter(([, b]) => b === 'oui').length / n;
+  const pe = pa * pb + (1 - pa) * (1 - pb);
+  return { n, po, k: pe >= 1 ? null : (po - pe) / (1 - pe) };
+}
+const pct = (x) => Math.round(x * 100) + ' %';
+const fk = (k) => (k == null ? '<span class="muted">non calculé</span>' : k.toFixed(2).replace('.', ','));
+function vueComparer() {
+  const app = $('#app'); const SRC = sources(); const E = elParId();
+  S.comparaison ||= { a: 'moi', b: SRC[1] ? SRC[1].cle : 'moi' };
+  if (!SRC.some((s) => s.cle === S.comparaison.a)) S.comparaison.a = 'moi';
+  if (!SRC.some((s) => s.cle === S.comparaison.b)) S.comparaison.b = SRC[1] ? SRC[1].cle : 'moi';
+  const A = SRC.find((s) => s.cle === S.comparaison.a), B = SRC.find((s) => s.cle === S.comparaison.b);
+  const opt = (sel) => SRC.map((s) => `<option value="${esc(s.cle)}" ${s.cle === sel ? 'selected' : ''}>${esc(s.nom)}</option>`).join('');
+  const parEl = {}; const toutes = []; const desacc = [];
+  if (A && B && A !== B) {
+    for (const a of S.articles) {
+      if (!A.art[a.id] || !B.art[a.id]) continue;
+      const MA = effectives(A.art[a.id]), MB = effectives(B.art[a.id]);
+      for (const e of elements()) {
+        const ra = reponse(MA, e.id, E), rb = reponse(MB, e.id, E); if (!ra || !rb) continue;
+        (parEl[e.id] ||= []).push([ra, rb]); toutes.push([ra, rb]);
+        if (ra !== rb) desacc.push({ a, e, ra, rb, xa: A.art[a.id][e.id], xb: B.art[a.id][e.id] });
+      }
+    }
+  }
+  const tot = kappa(toutes);
+  app.innerHTML = `<h1>Comparer les codages</h1>
+    <section class="carte">
+      <h2>Codages des autres personnes</h2>
+      <p class="intro">Ajoutez la sauvegarde d’un·e autre codeur·euse. Ses articles sont reconnus par leur nom de fichier PDF, puis par leur code : utilisez les mêmes fichiers et les mêmes codes dans l’équipe.</p>
+      ${S.autres.length ? `<ul>${S.autres.map((o, i) => `<li>${esc(o.codeur || 'Sans nom')} · ${o.articles.length} articles · ajouté le ${esc(o.ajoute)}${o.grilleTitre !== G().titre ? ` · <span class="alerte">grille « ${esc(o.grilleTitre)} »</span>` : ''} <button class="btn petit danger" data-osuppr="${i}">Retirer</button></li>`).join('')}</ul>` : ''}
+      <button class="btn" id="o-ajout">Ajouter une sauvegarde</button>
+    </section>
+    <section class="carte">
+      <div class="ligne" style="align-items:flex-end">
+        <label class="champ" style="flex:1;min-width:200px;margin:0"><span>Comparer</span><select id="sa">${opt(S.comparaison.a)}</select></label>
+        <label class="champ" style="flex:1;min-width:200px;margin:0"><span>avec</span><select id="sb">${opt(S.comparaison.b)}</select></label>
+        <button class="btn" id="dl-comp" ${desacc.length || toutes.length ? '' : 'disabled'}>Télécharger la comparaison</button>
+      </div>
+      ${A === B ? '<p class="muted">Choisissez deux sources différentes.</p>' : !toutes.length ? '<p class="muted">Aucun élément codé des deux côtés pour l’instant.</p>' : `
+      <p style="margin-top:12px">Sur ${tot.n} éléments codés des deux côtés, l’accord est de <b>${pct(tot.po)}</b> et le kappa de Cohen vaut <b>${fk(tot.k)}</b>.</p>
+      <div style="overflow:auto"><table><thead><tr><th>Élément</th><th>Codés des deux côtés</th><th>Accord</th><th>Kappa</th></tr></thead><tbody>
+      ${elements().filter((e) => parEl[e.id]).map((e) => { const k = kappa(parEl[e.id]); return `<tr><td>${esc(e.id)} · ${esc(e.court)}</td><td>${k.n}</td><td class="${k.po < 0.8 ? 'accord-bas' : ''}">${pct(k.po)}</td><td>${k.n < 5 ? '<span class="muted">trop peu d’articles</span>' : fk(k.k)}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="petit-texte muted">Le kappa de Cohen tient compte de l’accord dû au hasard. Il n’est pas calculé quand les deux sources répondent toujours la même chose, et il ne s’affiche par élément qu’à partir de cinq articles codés des deux côtés. Un accord sous 80 % est marqué en couleur.</p>`}
+    </section>
+    ${desacc.length ? `<section class="carte"><h2>Désaccords (${desacc.length})</h2>
+      <p class="petit-texte muted">Le consensus que vous choisissez est gardé dans vos codages et apparaît comme une source à part.</p>
+      ${desacc.map((d, i) => `<div class="desaccord">
+        <div class="ligne" style="justify-content:space-between"><b>${esc(d.a.code)} · ${esc(d.e.id)} ${esc(d.e.court)}</b>
+          <label class="petit-texte">Consensus <select data-cons="${i}"><option value="">à décider</option><option value="oui" ${(S.codages[d.a.id]?.consensus || {})[d.e.id] === 'oui' ? 'selected' : ''}>oui</option><option value="non" ${(S.codages[d.a.id]?.consensus || {})[d.e.id] === 'non' ? 'selected' : ''}>non</option></select></label></div>
+        <div class="deux">
+          <div>${esc(A.nom)} : ${pastille(d.ra, 'oui', 'non')}${d.xa && d.xa.extrait ? `<blockquote>p. ${esc(d.xa.page ?? '?')} « ${esc(d.xa.extrait)} »${d.xa.pourquoi ? '<br>' + esc(d.xa.pourquoi) : ''}</blockquote>` : ''}</div>
+          <div>${esc(B.nom)} : ${pastille(d.rb, 'oui', 'non')}${d.xb && d.xb.extrait ? `<blockquote>p. ${esc(d.xb.page ?? '?')} « ${esc(d.xb.extrait)} »${d.xb.pourquoi ? '<br>' + esc(d.xb.pourquoi) : ''}</blockquote>` : ''}</div>
+        </div>
+        <a class="petit-texte" href="#/article/${d.a.id}">Ouvrir l’article</a>
+      </div>`).join('')}</section>` : ''}`;
+  $('#sa').onchange = (e) => { S.comparaison.a = e.target.value; sauver(); route(); };
+  $('#sb').onchange = (e) => { S.comparaison.b = e.target.value; sauver(); route(); };
+  $$('[data-cons]', app).forEach((s) => s.onchange = () => { const d = desacc[+s.dataset.cons]; const c = cod(d.a.id); c.consensus ||= {}; if (s.value) c.consensus[d.e.id] = s.value; else delete c.consensus[d.e.id]; sauver(); });
+  $$('[data-osuppr]', app).forEach((b) => b.onclick = () => { S.autres.splice(+b.dataset.osuppr, 1); sauver(); route(); });
+  $('#o-ajout').onclick = async () => {
+    const f = await lireFichier('application/json,.json'); if (!f) return;
+    try {
+      const d = JSON.parse(await f.text()); if (d.type !== 'grille-de-codage/codages') throw new Error('ce n’est pas une sauvegarde de cet outil');
+      const reconnus = (d.articles || []).filter((x) => S.articles.some((a) => a.fichier === x.fichier || a.code === x.code)).length;
+      S.autres.push({ codeur: d.codeur || '', ajoute: aujourdhui(), grilleTitre: d.grille?.titre || '', articles: (d.articles || []).map((x) => ({ code: x.code, fichier: x.fichier, titre: x.titre, el: x.el || {} })) });
+      S.comparaison = { a: 'moi', b: 'autre' + (S.autres.length - 1) };
+      sauver(); toast(`${reconnus} article${reconnus > 1 ? 's' : ''} reconnu${reconnus > 1 ? 's' : ''} sur ${(d.articles || []).length}.`); route();
+    } catch (e) { toast('Fichier illisible : ' + e.message, true); }
+  };
+  const dl = $('#dl-comp');
+  if (dl) dl.onclick = () => {
+    const L = [['code', 'titre', 'element', A.nom, B.nom, 'accord', 'consensus'].join(';')];
+    for (const a of S.articles) { if (!A.art[a.id] || !B.art[a.id]) continue; const MA = effectives(A.art[a.id]), MB = effectives(B.art[a.id]);
+      for (const e of elements()) { const ra = reponse(MA, e.id, E), rb = reponse(MB, e.id, E); if (!ra && !rb) continue; L.push([a.code, a.titre, e.id, ra || '', rb || '', ra && rb ? (ra === rb ? 'oui' : 'non') : '', ((S.codages[a.id] || {}).consensus || {})[e.id] || ''].map(csvCel).join(';')); } }
+    telecharger(`comparaison-${nomFichierSur(A.nom)}-${nomFichierSur(B.nom)}.csv`, '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8');
+  };
+}
+
+/* ---------- routage ---------- */
+function route() {
+  if (nettoyer) { nettoyer(); nettoyer = null; }
+  const app = $('#app'); app.classList.remove('large');
+  const hsh = location.hash.replace(/^#\/?/, '');
+  const [vue, arg] = hsh.split('/');
+  majEntete(vue === 'article' ? '' : vue || '');
+  window.scrollTo(0, 0);
+  if (vue === 'article' && arg) return vueArticle(arg);
+  if (vue === 'grille') return vueGrille();
+  if (vue === 'ia') return vueIA();
+  if (vue === 'comparer') return vueComparer();
+  if (vue === 'sauvegarde') return vueSauvegarde();
+  majEntete(''); $('.nav a[href="#/"]').setAttribute('aria-current', 'page');
+  return vueArticles();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+<footer class="pied">Grille de codage, un prototype de <a href="https://guillaumetschupp.com">Guillaume Tschupp</a>. Code libre sous licence MIT. Lecture des PDF avec pdf.js (Mozilla, licence Apache 2.0). Co-créé avec Claude Opus 5.5.</footer>
+</body>
+</html>
