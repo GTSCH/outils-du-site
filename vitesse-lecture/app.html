@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitesse de lecture · combien de mots lisez-vous par minute ?</title>
+<!--
+  Vitesse de lecture : test indicatif de vitesse de lecture silencieuse, en mots par minute,
+  sur trois textes courts suivis de questions de compréhension.
+  Tout se calcule dans le navigateur ; aucune réponse n’est envoyée ni enregistrée.
+  Guillaume Tschupp, décembre 2026. Co-créé avec Claude Opus 5.5.
+-->
+<meta name="description" content="Test indicatif de vitesse de lecture silencieuse en français, avec questions de compréhension. Les réponses restent dans le navigateur.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<style>
+:root{
+  --ink:#15191B; --paper:#F5F6F3; --surface:#FFFFFF; --muted:#58646A; --line:#D9DFDB;
+  --accent:#1D6871; --accent-ink:#FFFFFF; --accent-soft:#E2EEEE; --rust:#B8452E; --rust-soft:#F6E5E0;
+  --f-title:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif;
+  --f-ui:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --ink:#E6EAE8; --paper:#101315; --surface:#161B1E; --muted:#9BA6AB; --line:#283035;
+    --accent:#67B9C2; --accent-ink:#101315; --accent-soft:#16292C; --rust:#EE8467; --rust-soft:#2E1C17; }
+}
+*{box-sizing:border-box}
+html{font-size:17px; -webkit-text-size-adjust:100%}
+html.grand{font-size:20px}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--f-ui);
+  line-height:1.6; letter-spacing:.01em; word-spacing:.04em; min-height:100vh; display:flex; flex-direction:column}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--f-title); line-height:1.25; letter-spacing:0; word-spacing:0; margin:0 0 .6em}
+h1{font-size:2rem; font-weight:600}
+h2{font-size:1.45rem; font-weight:600}
+p{margin:0 0 1em}
+ul{margin:0 0 1em; padding-left:1.3em}
+li{margin:.25em 0}
+button,input{font:inherit; color:inherit; letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+.haut{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 22px; border-bottom:1px solid var(--line); background:var(--surface)}
+.marque{display:inline-flex; color:var(--ink)}
+.marque svg{width:30px; height:30px; display:block}
+.nom{font-family:var(--f-title); font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.nom a{color:var(--ink); text-decoration:none}
+.pastille{font-family:var(--f-ui); font-weight:400; font-size:.8rem; padding:2px 10px; border-radius:99px; background:var(--accent-soft); color:var(--ink); border:1px solid var(--line)}
+.outils{margin-left:auto; display:flex; gap:8px}
+.petit-btn{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:.88rem}
+.petit-btn[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+
+main{flex:1; width:100%; max-width:760px; margin:0 auto; padding:34px 22px 50px; outline:none}
+main:focus, main:focus-visible{outline:none}
+.chapo{font-size:1.12rem}
+.encadre{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:0 0 1.4em}
+.encadre.avis{border-left:5px solid var(--accent)}
+.encadre.alerte{border-left:5px solid var(--rust)}
+.etape{color:var(--muted); font-size:.9rem; margin-bottom:.3em}
+.muted{color:var(--muted)}
+.btn{display:inline-block; border:2px solid var(--accent); background:var(--accent); color:var(--accent-ink); border-radius:10px;
+  padding:11px 22px; font-weight:600; cursor:pointer; text-decoration:none; font-size:1rem}
+.btn.second{background:transparent; color:var(--accent)}
+.actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:1.4em}
+
+/* texte à lire */
+.lecture{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:28px 30px 22px; margin-bottom:1.4em}
+.lecture h2{font-size:1.5rem; margin-bottom:.8em}
+.lecture p{font-size:1.15rem; line-height:1.7; letter-spacing:.015em; word-spacing:.05em; max-width:62ch; margin-bottom:1em}
+.fin{display:flex; justify-content:center; margin:1.2em 0 0}
+.fin .btn{font-size:1.1rem; padding:14px 34px}
+
+/* questions */
+.question{border:0; margin:0; padding:16px 0; border-top:1px solid var(--line)}
+.question:first-of-type{border-top:0}
+.question legend{font-weight:600; padding:0; margin-bottom:.6em}
+.choix{display:flex; flex-direction:column; gap:8px}
+.choix label{display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); background:var(--surface); border-radius:9px; padding:9px 13px; cursor:pointer; line-height:1.4}
+.choix input{accent-color:var(--accent); width:1.05em; height:1.05em; margin:.2em 0 0; flex:none}
+.choix label:has(input:checked){border-color:var(--accent); background:var(--accent-soft)}
+.manque{outline:2px solid var(--rust); outline-offset:6px; border-radius:6px}
+.erreur{color:var(--rust); font-weight:600}
+
+/* résultat */
+.grand-nombre{font-family:var(--f-title); font-size:3.2rem; font-weight:600; line-height:1.1; margin:.1em 0 .1em}
+.grand-nombre small{font-size:1.1rem; font-weight:500; color:var(--muted); margin-left:.3em}
+.echelle{position:relative; height:62px; margin:1.6em 0 2.2em}
+.echelle .piste{position:absolute; left:0; right:0; top:22px; height:10px; border-radius:6px; background:var(--line)}
+.echelle .zone{position:absolute; top:22px; height:10px; background:var(--accent); opacity:.45; border-radius:2px}
+.echelle .repere{position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center}
+.echelle .repere span{font-weight:700; font-size:.86rem; white-space:nowrap}
+.echelle .repere i{display:block; width:4px; height:18px; background:var(--ink); border-radius:2px; margin-top:1px}
+.echelle .grad{position:absolute; top:42px; transform:translateX(-50%); font-size:.8rem; color:var(--muted)}
+.legende{font-size:.88rem; color:var(--muted)}
+.carte-chiffres{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:0 0 1.4em}
+.carte-chiffres div{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 14px}
+.carte-chiffres strong{display:block; font-family:var(--f-title); font-size:1.5rem}
+.carte-chiffres span{font-size:.88rem; color:var(--muted)}
+table{border-collapse:collapse; width:100%; font-size:.92rem; margin:.6em 0 1em}
+th,td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right; white-space:nowrap}
+details{margin:1em 0}
+summary{cursor:pointer; font-weight:600; color:var(--accent)}
+.corrige li{margin:.4em 0}
+.ok{color:var(--accent); font-weight:600}
+.non{color:var(--rust); font-weight:600}
+
+footer{border-top:1px solid var(--line); padding:18px 22px 26px; font-size:.86rem; color:var(--muted); text-align:center}
+footer p{margin:.3em auto; max-width:56em}
+.cocree{font-size:.8rem; opacity:.85}
+@media (max-width:520px){
+  main{padding:24px 16px 40px}
+  .lecture{padding:20px 18px 16px}
+  .grand-nombre{font-size:2.6rem}
+  .haut{gap:10px; padding:12px 16px}
+  .nom{font-size:1rem; gap:8px}
+  .marque svg{width:26px; height:26px}
+}
+</style>
+</head>
+<body>
+<header class="haut">
+  <a class="marque" href="https://guillaumetschupp.com" target="_blank" rel="noopener" title="Guillaume Tschupp, accueil du site" aria-label="Guillaume Tschupp, accueil du site">
+    <svg viewBox="-1 -1 22 22" aria-hidden="true"><path fill="currentColor" d="M0,0h14v2h-14zM0,0h2v14h-2zM0,12h14v2h-14zM6,6h14v2h-14zM12,6h2v14h-2z"/></svg>
+  </a>
+  <div class="nom"><a href="/outils/vitesse-lecture" target="_blank" rel="noopener">Vitesse de lecture</a> <span class="pastille">Prototype en test</span></div>
+  <div class="outils"><button class="petit-btn" id="grand" type="button" aria-pressed="false">Texte plus grand</button></div>
+</header>
+
+<main id="app" tabindex="-1">
+  <noscript><p>Ce test a besoin de JavaScript pour fonctionner.</p></noscript>
+</main>
+
+<footer>
+  <p>Vitesse de lecture est un prototype de Guillaume Tschupp. Le résultat est indicatif.</p>
+  <p>Vos réponses et les calculs restent dans votre navigateur. Ils ne sont ni envoyés ni enregistrés, et disparaissent quand vous fermez la page.</p>
+  <p><a href="/outils/vitesse-lecture" target="_blank" rel="noopener">Méthode et sources</a> · <a href="/outils/repere-lecture" target="_blank" rel="noopener">Repère lecture</a> · <a href="https://guillaumetschupp.com" target="_blank" rel="noopener">guillaumetschupp.com</a></p>
+  <p class="cocree">Co-créé avec Claude Opus 5.5</p>
+</footer>
+
+<script>
+'use strict';
+
+/* Textes et questions rédigés pour ce test. Dans chaque question, la première réponse est la bonne ;
+   l’ordre d’affichage est mélangé une fois pour toutes. */
+const TEXTES = [{"titre": "Le dernier car", "genre": "récit", "paragraphes": ["Il était sept heures passées quand Léa sortit de l’hôpital. Sa garde aurait dû finir à six heures, mais une patiente était arrivée au dernier moment et elle n’avait pas voulu la confier à sa collègue de nuit. En traversant le parking, elle vit le car jaune tourner au bout de la rue. C’était le dernier de la journée vers son village, perché à une demi-heure de route au-dessus de la vallée.", "Elle s’assit sur le banc de l’arrêt et appela sa sœur. Personne ne répondit. Il faisait déjà nuit et la neige commençait à tomber en gros flocons.", "Une vieille camionnette bleue s’arrêta devant elle. Un homme aux cheveux blancs baissa la vitre. « Vous montez à Saint-Jean ? Je vous ai vue courir derrière le car. » Léa hésita, puis reconnut son visage. C’était Monsieur Rey, qui habitait la maison près de la fontaine.", "Pendant le trajet, il conduisit lentement, les deux mains sur le volant. Il connaissait chaque virage et annonçait les plaques de glace avant même qu’on les voie. Léa finit par lui demander comment il faisait. « J’ai conduit ce car pendant trente et un ans, répondit-il en souriant. Le matin à six heures, le soir à sept heures. Je pourrais faire la route les yeux fermés, mais je ne vous le conseille pas. »", "Il lui raconta les hivers où la route restait fermée plusieurs jours, et les écoliers qui dormaient alors chez des familles de la vallée. Quand ils arrivèrent sur la place du village, Léa voulut lui donner de l’argent pour l’essence. Il refusa. « Venez plutôt boire un café un de ces dimanches. Ma femme fait les meilleures tartes aux pommes du village. »", "Léa promit de passer le dimanche suivant."], "questions": [["Pourquoi Léa a-t-elle manqué le dernier car ?", ["Sa garde s’est prolongée à cause d’une patiente arrivée tard.", "Elle avait oublié l’horaire du car.", "La neige avait bloqué la route.", "Elle attendait que sa sœur vienne la chercher."]], ["Comment Monsieur Rey connaît-il si bien la route ?", ["Il a conduit le car de la vallée pendant trente et un ans.", "Il y travaille pour déneiger en hiver.", "Il descend chaque jour à l’hôpital.", "Il a longtemps été le voisin de Léa."]], ["Que propose Monsieur Rey à la place de l’argent ?", ["Que Léa vienne boire un café un dimanche.", "Que Léa l’accompagne un jour à l’hôpital.", "Que Léa paie l’essence la prochaine fois.", "Que Léa remercie plutôt sa femme."]]]}, {"titre": "Le pain au levain", "genre": "documentaire", "paragraphes": ["Pendant des siècles, la plupart des pains levés ont été des pains au levain. Le principe est simple. On mélange de la farine et de l’eau, puis on laisse reposer ce mélange à température ambiante. Au bout de quelques jours, il se met à faire des bulles et dégage une odeur aigrelette. Des levures sauvages et des bactéries, présentes dans la farine et dans l’air, s’y sont installées et s’y multiplient.", "Ces deux sortes de micro-organismes n’ont pas le même rôle. Les levures se nourrissent des sucres de la farine et rejettent du gaz carbonique. Retenu dans le réseau élastique que forme le gluten, ce gaz gonfle la pâte comme de petits ballons et la fait lever. Les bactéries, elles, produisent surtout des acides. Ce sont eux qui donnent au pain au levain son goût légèrement acidulé et qui l’aident à se conserver plus longtemps qu’un pain ordinaire.", "Un levain peut rester vivant pendant des années, à condition de le nourrir. Avant chaque fournée, le boulanger prélève une partie de son levain pour la pâte et ajoute au reste de la farine et de l’eau fraîches. On dit qu’il le rafraîchit. Certaines boulangeries entretiennent ainsi le même levain depuis plusieurs générations.", "À partir du XIX<sup>e</sup> siècle, la levure de boulanger, produite en grande quantité, remplace peu à peu le levain dans de nombreux fournils. Elle fait lever la pâte en une ou deux heures, alors qu’un pain au levain demande souvent une demi-journée, voire une nuit entière. Ce gain de temps a profondément changé le métier. Depuis quelques années pourtant, de nombreux boulangers et amateurs reviennent au levain, attirés par son goût et par une fabrication plus lente."], "questions": [["Qu’est-ce qui fait lever la pâte ?", ["Le gaz rejeté par les levures.", "Les acides produits par les bactéries.", "L’eau tiède ajoutée à la farine.", "Le sel mélangé à la pâte."]], ["D’où vient le goût légèrement acidulé du pain au levain ?", ["Des acides produits par les bactéries.", "Du gluten de la farine.", "D’une cuisson plus longue.", "De la levure de boulanger."]], ["Que fait le boulanger quand il rafraîchit son levain ?", ["Il ajoute de la farine et de l’eau fraîches au reste du levain.", "Il le met au réfrigérateur pour la nuit.", "Il le remplace par de la levure de boulanger.", "Il le jette et en prépare un nouveau."]]]}, {"titre": "La naissance du vélo", "genre": "documentaire", "paragraphes": ["En 1817, l’Allemand Karl Drais présente à Mannheim une drôle de machine. Elle est faite de bois et possède deux roues alignées et un guidon, mais aucune pédale. Pour avancer, on pousse le sol avec les pieds, comme sur une trottinette, puis on se laisse rouler. La draisienne amuse quelque temps plusieurs villes d’Europe, puis tombe dans l’oubli.", "Dans les années 1860, à Paris, des artisans ont l’idée de fixer des pédales directement sur la roue avant. Le vélocipède est né. Il a pourtant un défaut. Comme les pédales sont attachées à la roue, un tour de pédale ne fait avancer que d’un tour de roue. Pour aller plus vite, les constructeurs agrandissent donc la roue avant, jusqu’à lui donner près d’un mètre cinquante de diamètre. C’est le grand-bi. Il est rapide mais dangereux, car le cycliste, assis très haut, tombe en avant au moindre obstacle.", "La solution vient d’Angleterre dans les années 1880. Sur la bicyclette dite de sécurité, les deux roues ont à peu près la même taille, et une chaîne transmet le mouvement des pédales à la roue arrière. Grâce aux roues dentées, un tour de pédale peut faire tourner la roue plusieurs fois. On peut donc aller vite sans être perché en hauteur.", "Reste le confort. Les premières roues sont cerclées de fer ou de caoutchouc plein, et chaque pavé se fait sentir. En 1888, le vétérinaire écossais John Boyd Dunlop met au point un pneu rempli d’air pour le tricycle de son fils. Ce pneu absorbe les secousses et rend la bicyclette bien plus agréable. En quelques années, elle devient un moyen de transport populaire, bon marché et accessible à un large public."], "questions": [["Comment avançait-on sur la draisienne ?", ["En poussant le sol avec les pieds.", "Avec des pédales fixées sur la roue avant.", "Grâce à une chaîne reliée à la roue arrière.", "En tirant sur le guidon."]], ["Pourquoi la roue avant du grand-bi était-elle si grande ?", ["Pour avancer davantage à chaque tour de pédale.", "Pour mieux franchir les pavés.", "Pour que le cycliste voie plus loin.", "Pour pouvoir transporter des bagages."]], ["Qu’a apporté le pneu de Dunlop ?", ["Il a absorbé les secousses et rendu la bicyclette plus confortable.", "Il a rendu la bicyclette plus légère.", "Il a permis de supprimer la chaîne.", "Il a doublé la vitesse des cyclistes."]]]}];
+
+/* Repères indicatifs (Brysbaert, 2019) : la plupart des adultes lisent en silence un texte documentaire
+   en anglais entre 175 et 300 mots par minute ; les études en français relevées vont de 187 à 266 en moyenne. */
+const ZONE = [175, 300];
+const ECHELLE_MAX = 600;
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+const prochaineImage = () => new Promise(r => requestAnimationFrame(() => r()));
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const compter = txt => txt.split(/\s+/).filter(t => /[0-9A-Za-zÀ-ÿœŒ]/.test(t)).length;
+const mediane = a => { if(!a.length) return null; const s = a.slice().sort((x,y)=>x-y), m = s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const entier = x => Math.round(x).toLocaleString('fr-CH');
+const duree = s => { const m = Math.floor(s/60), r = Math.round(s - m*60); return m ? `${m} min ${String(r).padStart(2,'0')} s` : `${r} s`; };
+
+// Ordre des réponses, fixe pour tout le monde
+const r0 = rng(1204);
+TEXTES.forEach(t => {
+  t.mots = t.paragraphes.reduce((n,p) => n + compter(p), 0);
+  t.questions = t.questions.map(([q, reps]) => {
+    const ordre = reps.map((r,i) => ({r, juste: i===0}));
+    for(let i=ordre.length-1;i>0;i--){ const j = Math.floor(r0()*(i+1)); [ordre[i],ordre[j]] = [ordre[j],ordre[i]]; }
+    return { q, reps: ordre };
+  });
+});
+
+const S = { lectures: [] };
+let enLecture = false, cache = false, enCours = false;
+document.addEventListener('visibilitychange', () => { if(document.hidden && enLecture) cache = true; });
+window.addEventListener('beforeunload', e => { if(enCours){ e.preventDefault(); e.returnValue = ''; } });
+$('#grand').addEventListener('click', e => { const on = document.documentElement.classList.toggle('grand'); e.currentTarget.setAttribute('aria-pressed', on); });
+
+function ecran(html){ app.innerHTML = html; window.scrollTo(0,0); app.focus({preventScroll:true}); }
+const clic = sel => new Promise(r => $(sel).addEventListener('click', r, {once:true}));
+
+async function accueil(){
+  ecran(`
+  <h1>Vitesse de lecture</h1>
+  <p class="chapo">Combien de mots lisez-vous par minute ? Ce petit test mesure votre vitesse de lecture silencieuse sur trois textes courts, en vérifiant que vous les avez compris.</p>
+  <h2>Comment ça se passe</h2>
+  <ul>
+    <li>Vous lisez trois textes d’environ 280 mots, un récit et deux textes documentaires.</li>
+    <li>Le chronomètre démarre quand le texte s’affiche et s’arrête quand vous cliquez sur « J’ai fini ».</li>
+    <li>Après chaque texte, trois questions vérifient la compréhension. Le texte n’est alors plus visible.</li>
+    <li>Le test dure environ 6 minutes.</li>
+  </ul>
+  <div class="encadre avis">
+    <p><strong>Lisez comme d’habitude, pour comprendre.</strong> Inutile d’accélérer, car le résultat tient compte des réponses aux questions.</p>
+    <p style="margin:0">Le résultat est indicatif. La vitesse dépend du texte, de la fatigue et de ce que l’on cherche en lisant. Ce test ne dit rien d’une éventuelle dyslexie ; pour cela, voyez <a href="/outils/repere-lecture" target="_blank" rel="noopener">Repère lecture</a>.</p>
+  </div>
+  <p>Vos réponses et les calculs ne sont ni envoyés ni enregistrés. Ils restent dans votre navigateur et disparaissent quand vous fermez la page.</p>
+  <div class="actions"><button class="btn" id="go">Commencer</button></div>`);
+  await clic('#go');
+}
+
+async function lire(i){
+  const t = TEXTES[i];
+  ecran(`
+  <p class="etape">Texte ${i+1} sur ${TEXTES.length}</p>
+  <h2>Prêt·e pour le texte ${i+1} ?</h2>
+  <p>Le chronomètre démarre dès que le texte s’affiche. Lisez-le une fois, à votre rythme habituel, puis cliquez sur « J’ai fini » en bas du texte.</p>
+  <div class="actions"><button class="btn" id="go">Afficher le texte</button></div>`);
+  await clic('#go');
+
+  ecran(`
+  <p class="etape">Texte ${i+1} sur ${TEXTES.length}</p>
+  <article class="lecture"><h2>${t.titre}</h2>${t.paragraphes.map(p => `<p>${p}</p>`).join('')}</article>
+  <div class="fin"><button class="btn" id="fini">J’ai fini</button></div>`);
+  await prochaineImage(); await prochaineImage();
+  const debut = performance.now();
+  cache = false; enLecture = true;
+  await clic('#fini');
+  const secondes = (performance.now() - debut) / 1000;
+  enLecture = false;
+  const mpm = t.mots / (secondes / 60);
+  const lecture = { titre: t.titre, mots: t.mots, secondes, mpm, cache, survol: secondes < 15 || mpm > 1000, justes: 0, reponses: [] };
+
+  ecran(`
+  <p class="etape">Texte ${i+1} sur ${TEXTES.length} · questions</p>
+  <h2>${t.titre}</h2>
+  <p>Répondez sans revenir au texte. Si vous ne savez pas, choisissez la réponse qui vous semble la plus probable.</p>
+  <form id="f" novalidate>
+    ${t.questions.map((q,k) => `<fieldset class="question" id="q${k}"><legend>${k+1}. ${q.q}</legend><div class="choix">
+      ${q.reps.map((r,m) => `<label><input type="radio" name="q${k}" value="${m}"> ${r.r}</label>`).join('')}</div></fieldset>`).join('')}
+    <p id="msg" class="erreur" role="alert"></p>
+    <div class="actions"><button class="btn" type="submit">${i < TEXTES.length-1 ? 'Texte suivant' : 'Voir mon résultat'}</button></div>
+  </form>`);
+  await new Promise(resolve => $('#f').addEventListener('submit', e => {
+    e.preventDefault();
+    $$('.manque').forEach(x => x.classList.remove('manque'));
+    const manquent = t.questions.map((q,k) => k).filter(k => !$(`input[name=q${k}]:checked`));
+    if(manquent.length){ manquent.forEach(k => $('#q'+k).classList.add('manque')); $('#msg').textContent = 'Merci de répondre aux questions encadrées.'; return; }
+    t.questions.forEach((q,k) => { const m = +$(`input[name=q${k}]:checked`).value; const juste = q.reps[m].juste;
+      lecture.reponses.push({ q: q.q, choisie: q.reps[m].r, bonne: q.reps.find(r => r.juste).r, juste }); if(juste) lecture.justes++; });
+    resolve();
+  }));
+  S.lectures.push(lecture);
+}
+
+function position(v){
+  if(v < 120) return 'Votre vitesse est nettement plus lente que celle de la plupart des adultes.';
+  if(v < ZONE[0]) return 'Votre vitesse est un peu plus lente que celle de la plupart des adultes.';
+  if(v <= ZONE[1]) return 'Votre vitesse se situe dans la zone où lisent la plupart des adultes.';
+  if(v <= 450) return 'Vous lisez plus vite que la plupart des adultes.';
+  return 'Votre vitesse est très élevée. Même sur un texte facile, 500 mots par minute est déjà une lecture très rapide, et la compréhension baisse souvent au-delà.';
+}
+
+function resultat(){
+  enCours = false;
+  const L = S.lectures;
+  const valides = L.filter(l => !l.cache && !l.survol);
+  const v = mediane(valides.map(l => l.mpm));
+  const justes = L.reduce((n,l) => n + l.justes, 0), total = L.length * 3;
+  const comp = justes / total;
+  const utile = v === null ? null : v * comp;
+  window.__resultat = { v, comp, utile, L };
+
+  const notes = [];
+  if(L.some(l => l.cache)) notes.push('Vous avez changé d’onglet ou d’application pendant la lecture d’un texte. Ce texte n’est pas compté dans la vitesse.');
+  if(L.some(l => l.survol)) notes.push('Un texte a été lu en moins de 15 secondes ou à plus de 1000 mots par minute, ce qui correspond à un survol. Il n’est pas compté dans la vitesse.');
+  if(comp < 2/3) notes.push('Vous avez répondu juste à moins de deux questions sur trois. Votre vitesse a peut-être été obtenue au détriment de la compréhension ; la vitesse utile en tient compte.');
+  if(v !== null && v < ZONE[0]) notes.push('Une lecture lente n’est pas en soi un problème. Si lire vous demande beaucoup d’efforts depuis l’enfance, <a href="/outils/repere-lecture" target="_blank" rel="noopener">Repère lecture</a> cherche des indices de dyslexie et indique à qui s’adresser.');
+
+  const pos = x => Math.max(0, Math.min(100, x / ECHELLE_MAX * 100));
+  const echelle = v === null ? '' : `
+    <div class="echelle" role="img" aria-label="Votre vitesse, ${entier(v)} mots par minute, sur une échelle de 0 à ${ECHELLE_MAX}. La zone habituelle va de ${ZONE[0]} à ${ZONE[1]}.">
+      <div class="piste"></div>
+      <div class="zone" style="left:${pos(ZONE[0])}%; width:${pos(ZONE[1]) - pos(ZONE[0])}%"></div>
+      <div class="repere" style="left:${pos(v)}%"><span>vous</span><i></i></div>
+      ${[0,100,200,300,400,500,600].map(g => `<div class="grad" style="left:${pos(g)}%${g===0 ? '; transform:none' : g===ECHELLE_MAX ? '; transform:translateX(-100%)' : ''}">${g}</div>`).join('')}
+    </div>
+    <p class="legende">La bande colorée montre la zone où lisent la plupart des adultes, de ${ZONE[0]} à ${ZONE[1]} mots par minute pour un texte documentaire.</p>`;
+
+  ecran(`
+  <p class="etape">Résultat</p>
+  <h1>Votre vitesse de lecture</h1>
+  ${v === null ? `<div class="encadre alerte"><p style="margin:0">Aucun texte n’a pu être compté, parce que chacun a été interrompu ou survolé. Vous pouvez refaire le test au calme.</p></div>` : `
+  <p class="grand-nombre">${entier(v)}<small>mots par minute</small></p>
+  <p>${position(v)}</p>
+  ${echelle}`}
+  <div class="carte-chiffres">
+    <div><strong>${justes} sur ${total}</strong><span>questions de compréhension justes</span></div>
+    <div><strong>${utile === null ? 'n.d.' : entier(utile)}</strong><span>vitesse utile, en mots compris par minute</span></div>
+  </div>
+  ${notes.length ? `<h2>À noter</h2><ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : ''}
+  <details><summary>Voir le détail par texte</summary>
+    <table><thead><tr><th>Texte</th><th class="n">Mots</th><th class="n">Temps</th><th class="n">Mots par minute</th><th class="n">Questions</th></tr></thead><tbody>
+    ${L.map(l => `<tr><td>${l.titre}${l.cache ? ' (interrompu)' : l.survol ? ' (survolé)' : ''}</td><td class="n">${l.mots}</td><td class="n">${duree(l.secondes)}</td><td class="n">${entier(l.mpm)}</td><td class="n">${l.justes} sur 3</td></tr>`).join('')}
+    </tbody></table>
+    <p class="muted">La vitesse retenue est la médiane des textes comptés. La vitesse utile la multiplie par la part de bonnes réponses.</p>
+  </details>
+  <details><summary>Voir les réponses aux questions</summary>
+    <ul class="corrige">${L.map(l => l.reponses.map(r => `<li>${r.q} ${r.juste ? '<span class="ok">Juste.</span>' : `<span class="non">La bonne réponse était « ${r.bonne} »</span>`}</li>`).join('')).join('')}</ul>
+  </details>
+  <h2>Comment lire ce résultat</h2>
+  <p>Une méta-analyse de 190 études estime qu’en lecture silencieuse, la plupart des adultes lisent un texte documentaire en anglais entre 175 et 300 mots par minute. Les études menées en français trouvent des moyennes de 187 à 266 mots par minute selon les textes (Brysbaert, 2019). Ces repères viennent d’autres textes et d’autres conditions que ce test ; votre chiffre donne donc un ordre de grandeur.</p>
+  <p>La vitesse varie selon le texte, le moment de la journée et le but de la lecture. Elle ne mesure ni l’intelligence ni la qualité d’un lecteur ou d’une lectrice. Les méthodes qui promettent de lire plusieurs milliers de mots par minute en comprenant tout ne tiennent pas face aux études, qui montrent que la compréhension baisse au-delà de quelques centaines de mots par minute.</p>
+  <div class="actions">
+    <button class="btn second" id="refaire">Recommencer</button>
+    <a class="btn second" href="/outils/vitesse-lecture" target="_blank" rel="noopener">Méthode et sources</a>
+  </div>
+  <p class="muted" style="margin-top:1em">Si vous recommencez, les textes seront les mêmes et vous les lirez sans doute plus vite.</p>`);
+  $('#refaire').addEventListener('click', () => location.reload());
+}
+
+(async function deroule(){
+  await accueil();
+  enCours = true;
+  for(let i=0; i<TEXTES.length; i++) await lire(i);
+  resultat();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Comment j’apprends</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F5F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/medias/gt-favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/medias/gt-apple-touch-icon.png">
+<link rel="preload" href="/polices/atkinson-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/polices/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/polices/polices.css">
+<style>
+/* Comment j'apprends : questionnaire court tiré du MSLQ. Charte GT (Atkinson Hyperlegible Next, Schibsted Grotesk). */
+:root{
+  --papier:#F5F6F3;--encre:#15191B;--surface:#FFFFFF;--muted:#58646A;--filet:#D9DFDB;
+  --accent:#1D6871;--accent-ink:#FFFFFF;--accent-doux:#E2EEEE;--rouille:#B8452E;
+  --f-title:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif;
+  --f-ui:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;
+  --largeur:760px;color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--papier:#101315;--encre:#E6EAE8;--surface:#161B1E;--muted:#9BA6AB;--filet:#283035;--accent:#67B9C2;--accent-ink:#101315;--accent-doux:#16292C;--rouille:#EE8467}}
+html{font-size:106.25%;-webkit-text-size-adjust:100%}
+html.grand{font-size:125%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font-family:var(--f-ui);line-height:1.6;letter-spacing:.01em;word-spacing:.04em;overscroll-behavior-y:contain}
+body.large{--largeur:1180px}
+a{color:var(--accent);text-underline-offset:.15em}
+h1,h2,h3{font-family:var(--f-title);line-height:1.2;letter-spacing:0;word-spacing:0}
+h1{font-size:1.85rem;margin:.5em 0 .4em}
+h2{font-size:1.25rem;margin:1.3em 0 .5em}
+h3{font-size:1rem;margin:1em 0 .3em}
+p{margin:.6em 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1:focus{outline:none}
+.visuellement-cache{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.barre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:var(--largeur);margin:0 auto;padding:14px 16px 6px}
+.marque{color:var(--encre);display:inline-flex;padding:4px;margin:-4px}
+.marque svg{width:30px;height:30px;display:block}
+.nom-outil{font-family:var(--f-title);font-weight:600;font-size:1.05rem;color:var(--encre);text-decoration:none}
+.pastille{font-size:.8rem;border:1px solid var(--filet);border-radius:99px;padding:1px 9px;color:var(--muted);white-space:nowrap}
+.espace{flex:1}
+.petit-btn{font:inherit;font-size:.85rem;font-weight:600;background:var(--surface);border:1px solid var(--filet);color:var(--encre);border-radius:7px;padding:6px 11px;min-height:40px;min-width:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+main{max-width:var(--largeur);margin:0 auto;padding:4px 16px 40px}
+.pied{max-width:var(--largeur);margin:0 auto;padding:18px 16px 32px;border-top:1px solid var(--filet);font-size:.85rem;color:var(--muted)}
+.pied a{color:var(--muted)}
+.sur-titre{font-size:.95rem;color:var(--muted);margin:1.2em 0 0}
+.chapo{font-size:1.08rem}
+.discret{color:var(--muted);font-size:.92rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:1rem;background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--accent);border-radius:8px;padding:10px 20px;min-height:48px;cursor:pointer;text-decoration:none;line-height:1.25}
+.btn.second{background:var(--surface);color:var(--encre);border-color:var(--filet)}
+.btn.danger{background:var(--surface);color:var(--rouille);border-color:var(--filet)}
+.btn:disabled{opacity:.6;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.carte{background:var(--surface);border:1px solid var(--filet);border-radius:12px;padding:16px 20px;margin:18px 0}
+.carte h2{margin-top:.2em}
+.message{background:var(--accent-doux);border-radius:8px;padding:10px 14px;margin:14px 0}
+.message.alerte{border-left:4px solid var(--rouille)}
+.reperes{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0}
+.reperes li{background:var(--accent-doux);border-radius:99px;padding:4px 14px;font-weight:600}
+.contexte{font-size:1.15rem;border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin:16px 0}
+/* formulaire */
+form label.champ{display:block;margin:18px 0 6px;font-weight:600}
+input[type=text],textarea{width:100%;font:inherit;color:var(--encre);background:var(--surface);border:1.5px solid var(--filet);border-radius:8px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+fieldset.choix{border:0;padding:0;margin:20px 0 0}
+fieldset.choix legend{font-weight:600;padding:0;margin-bottom:6px}
+.case{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.case input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.aide{font-size:.9rem;color:var(--muted);margin:4px 0 0}
+/* questionnaire */
+.prog{position:sticky;top:0;z-index:3;background:var(--papier);padding:10px 0 8px;margin:0 -2px}
+.prog-barre{height:8px;background:var(--filet);border-radius:99px;overflow:hidden}
+.prog-barre span{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.prog p{margin:6px 0 0;font-size:.9rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+.consigne{font-size:.95rem;color:var(--muted)}
+fieldset.item{border:0;border-top:1px solid var(--filet);margin:0;padding:20px 0 18px;min-width:0}
+fieldset.item legend{float:left;width:100%;padding:0;margin:0 0 12px;font-size:1.08rem}
+.likert{clear:both;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.likert label{position:relative;display:block}
+.likert input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.likert span{display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px solid var(--filet);border-radius:9px;background:var(--surface);font-weight:700;font-size:1.1rem;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.likert input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.likert input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.bornes{display:flex;justify-content:space-between;gap:16px;font-size:.84rem;color:var(--muted);margin-top:6px;line-height:1.3}
+.bornes span:last-child{text-align:right}
+.item .signal{display:none;color:var(--rouille);font-weight:600;font-size:.9rem;margin-top:6px}
+.item.manque .signal{display:block}
+.item.manque .likert span{border-color:var(--rouille)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin:24px 0 8px}
+.nav .btn:last-child{margin-left:auto}
+/* profil */
+.legende{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.92rem;color:var(--muted);margin:10px 0}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+.puce-moi{width:16px;height:16px;border-radius:50%;background:var(--accent);display:inline-block}
+.puce-groupe{width:4px;height:18px;border-radius:2px;background:var(--encre);display:inline-block}
+.echelle-profil{border-top:1px solid var(--filet);padding:6px 0 10px}
+.echelle-profil h2{margin:.9em 0 .2em}
+.valeurs{margin:2px 0;font-size:.98rem}
+.valeurs strong{font-family:var(--f-title);font-size:1.6rem;margin-right:4px}
+.valeurs .sep{color:var(--muted);margin:0 6px}
+.jauge{position:relative;height:34px;margin:16px 10px 4px}
+.jauge .piste{position:absolute;left:0;right:0;top:11px;height:12px;background:var(--filet);border-radius:99px}
+.jauge .rempli{position:absolute;left:0;top:11px;height:12px;background:var(--accent);border-radius:99px}
+.jauge .moi{position:absolute;top:3px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--accent);border:4px solid var(--surface);box-shadow:0 0 0 1.5px var(--accent)}
+.jauge .groupe{position:absolute;z-index:1;top:-4px;height:42px;width:5px;margin-left:-2.5px;background:var(--encre);border-radius:3px;box-shadow:0 0 0 2px var(--surface)}
+.graduations{position:relative;height:22px;margin:0 10px 6px;font-size:.82rem;color:var(--muted)}
+.graduations span{position:absolute;transform:translateX(-50%)}
+.sens{margin:8px 0}
+.pistes{margin:4px 0 8px;padding-left:1.2em}
+.pistes li{margin:4px 0}
+.rappel{font-family:var(--f-title);font-size:1.2rem;font-weight:600;border-left:4px solid var(--accent);padding:6px 0 6px 14px;margin:26px 0 8px}
+/* résultats */
+.etat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:6px 0 4px}
+.etat .n{font-family:var(--f-title);font-size:1.7rem;font-weight:700}
+.etat .ferme{color:var(--rouille);font-weight:600}
+.grille-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin:18px 0}
+.res{background:var(--surface);border:1px solid var(--filet);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;min-width:0}
+.res h2{font-size:1.12rem;margin:0 0 4px}
+.res .corps{display:flex;flex-direction:column;flex:1;min-height:0}
+.res .moy{font-family:var(--f-title);font-size:3.2rem;font-weight:700;line-height:1;margin:6px 0 2px}
+.res .moy small{font-size:.4em;font-weight:500;color:var(--muted);margin-left:6px}
+.res .sous{font-size:.88rem;color:var(--muted);margin:0 0 6px}
+.histo-bloc{display:flex;flex-direction:column;flex:1;min-height:0}
+.histo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:150px;margin-top:10px;font-size:.85rem}
+.histo .col{position:relative;min-height:0}
+.histo .b{position:absolute;left:0;right:0;bottom:0;height:calc((100% - 1.5em) * var(--r));background:var(--accent);border-radius:4px 4px 0 0}
+.histo .nb{position:absolute;left:0;right:0;bottom:calc((100% - 1.5em) * var(--r));text-align:center;color:var(--muted);line-height:1.4}
+.axe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:.85rem;color:var(--muted);border-top:1.5px solid var(--filet);padding-top:2px}
+.lien-grand{font-size:1.15rem;font-weight:600;word-break:break-all}
+.code-grand{font-family:var(--f-title);font-size:2rem;font-weight:700;letter-spacing:.08em}
+.qr-boite{max-width:280px;margin:12px 0}
+svg.qr{display:block;width:100%;height:auto;border-radius:6px}
+.liste-sessions{list-style:none;padding:0;margin:0}
+.liste-sessions li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 0;border-top:1px solid var(--filet)}
+.liste-sessions .t{flex:1 1 220px;font-weight:600}
+.liste-sessions .t small{display:block;font-weight:400;color:var(--muted)}
+.lien-texte{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
+/* QR plein écran */
+.voile{position:fixed;inset:0;z-index:50;background:var(--papier);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh 3vw;text-align:center}
+.voile .qr-boite{width:min(62vh,80vw);max-width:none;margin:0}
+.voile .gros{font-family:var(--f-title);font-size:clamp(28px,3.4vw,64px);font-weight:700;margin:0;overflow-wrap:anywhere;line-height:1.15}
+.voile .moyen{font-size:clamp(22px,2.3vw,44px);margin:0}
+.voile .fermer-voile{position:absolute;top:2vh;right:2vw;font-size:clamp(18px,1.6vw,32px)}
+/* projection : texte courant de 44 px au moins */
+body.projection{--largeur:none;overflow:hidden}
+body.projection .barre,body.projection .pied,body.projection .hors-proj{display:none!important}
+body.projection main{max-width:none;height:100vh;padding:22px 36px;display:flex;flex-direction:column}
+.proj-seul{display:none}
+body.projection .proj-seul{display:flex}
+.proj-tete{align-items:baseline;justify-content:space-between;gap:30px;margin:0 0 18px}
+.proj-tete .titre-proj{font-family:var(--f-title);font-weight:700;font-size:56px;line-height:1.2;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.proj-tete .droite{display:flex;align-items:baseline;gap:24px;flex:none}
+.proj-tete .n-proj{font-size:44px;font-weight:700;white-space:nowrap}
+.proj-tete .petit-btn{font-size:44px;padding:4px 20px;min-height:0;border-radius:12px}
+body.projection .grille-res{flex:1;min-height:0;margin:0;gap:22px;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+body.projection .res{padding:16px 26px;border-radius:16px}
+body.projection .res h2{font-size:44px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.projection .res .corps{flex-direction:row;gap:34px;align-items:stretch}
+body.projection .res .moy{font-size:150px;margin:auto 0;flex:none}
+body.projection .res .moy small{font-size:44px}
+body.projection .res .sous{display:none}
+body.projection .histo{height:auto;flex:1;gap:12px;margin-top:0;font-size:44px}
+body.projection .axe{font-size:44px;line-height:1.1}
+body.projection .axe{gap:12px}
+body.projection .petit-groupe,body.projection .pas-encore{display:none}
+.attente-proj{display:none}
+body.projection.attente .attente-proj{display:flex;flex:1;align-items:center;justify-content:center;gap:5vw}
+body.projection.attente .grille-res{display:none}
+.attente-proj .qr-boite{width:min(60vh,40vw);max-width:none;margin:0}
+.attente-proj p{font-size:44px;margin:0 0 24px;max-width:22ch}
+.attente-proj .gros{font-family:var(--f-title);font-size:56px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;max-width:none}
+@media (max-width:520px){
+  h1{font-size:1.6rem}
+  .likert{gap:5px}
+  .likert span{min-height:50px;font-size:1.05rem}
+  .btn{padding:10px 16px}
+  .nav .btn{flex:1}
+}
+@media print{.barre,.pied,.actions,.nav{display:none}}
+</style>
+</head>
+<body>
+<header class="barre">
+  <a class="marque" href="/" aria-label="Guillaume Tschupp"><svg viewBox="-1.6 -1.6 23.2 23.2" aria-hidden="true" focusable="false"><path d="M0,0h14v2h-14zM0,0h2v14h-2zM0,12h14v2h-14zM6,6h14v2h-14zM12,6h2v14h-2z" fill="currentColor"/></svg></a>
+  <a class="nom-outil" id="nom-outil" href="/outils/comment-j-apprends">Comment j’apprends</a>
+  <span class="pastille" id="pastille">Prototype</span>
+  <span class="espace"></span>
+  <a class="petit-btn" id="btn-langue" href="#" hidden>EN</a>
+  <button class="petit-btn" id="btn-taille" type="button" aria-pressed="false">A+</button>
+</header>
+<main id="vue" aria-live="polite"></main>
+<footer class="pied" id="pied"></footer>
+<script type="module">
+// ---------------------------------------------------------------------------------------------------------------
+// Contenu : quatre échelles du MSLQ (Pintrich et al., 1991), traduction de travail de Guillaume Tschupp, non validée.
+// Les items marqués dans « inverses » sont inversés : score = 8 moins la réponse. Score d'une échelle = moyenne de 1 à 7.
+// Même calcul côté serveur (worker.js, MSLQ) : garder les deux identiques.
+// ---------------------------------------------------------------------------------------------------------------
+const ORDRE = ["meta", "temps", "effort", "elab"];
+const ECHELLES = {
+  meta: { items: [33, 36, 41, 44, 54, 55, 56, 57, 61, 76, 78, 79], inverses: [33, 57] },
+  temps: { items: [35, 43, 52, 65, 70, 73, 77, 80], inverses: [52, 77, 80] },
+  effort: { items: [37, 48, 60, 74], inverses: [37, 60] },
+  elab: { items: [53, 62, 64, 67, 69, 81], inverses: [] }
+};
+const ITEMS = {
+  33: { fr: "En cours ou en séance, je manque souvent des points importants parce que je pense à autre chose.", en: "During class or team sessions, I often miss important points because I’m thinking of other things." },
+  36: { fr: "Quand je lis pour mes études, je formule des questions pour mieux cibler ma lecture.", en: "When reading for my studies, I make up questions to help focus my reading." },
+  41: { fr: "Quand quelque chose que je lis me paraît confus, je reviens en arrière et j’essaie de le comprendre.", en: "When I become confused about something I’m reading for my studies, I go back and try to figure it out." },
+  44: { fr: "Si une lecture est difficile à comprendre, je change ma façon de la lire.", en: "If readings are difficult to understand, I change the way I read the material." },
+  54: { fr: "Avant d’étudier en détail une nouvelle matière, je la parcours souvent pour voir comment elle est organisée.", en: "Before I study new material thoroughly, I often skim it to see how it is organized." },
+  55: { fr: "Je me pose des questions pour m’assurer que je comprends ce que j’ai étudié.", en: "I ask myself questions to make sure I understand the material I have been studying." },
+  56: { fr: "J’essaie d’adapter ma façon d’étudier aux exigences de la formation et à la façon de travailler des intervenant·es.", en: "I try to change the way I study in order to fit the requirements of my programme and the teaching style of the people who teach me." },
+  57: { fr: "Il m’arrive souvent d’avoir lu quelque chose pour mes études sans savoir de quoi il s’agissait.", en: "I often find that I have been reading for my studies but don’t know what it was all about." },
+  61: { fr: "Quand j’étudie, j’essaie de réfléchir à un sujet et de décider ce que je dois en apprendre, plutôt que de simplement le relire.", en: "I try to think through a topic and decide what I am supposed to learn from it rather than just reading it over when studying." },
+  76: { fr: "Quand j’étudie, j’essaie de repérer les notions que je ne comprends pas bien.", en: "When studying, I try to determine which concepts I don’t understand well." },
+  78: { fr: "Quand j’étudie, je me fixe des objectifs pour orienter mon travail à chaque séance d’étude.", en: "When I study, I set goals for myself in order to direct my activities in each study period." },
+  79: { fr: "Si je m’embrouille en prenant des notes, je m’assure de tirer les choses au clair ensuite.", en: "If I get confused taking notes, I make sure I sort it out afterwards." },
+  35: { fr: "J’étudie généralement dans un endroit où je peux me concentrer.", en: "I usually study in a place where I can concentrate on my work." },
+  43: { fr: "J’utilise bien mon temps d’étude.", en: "I make good use of my study time." },
+  52: { fr: "J’ai du mal à m’en tenir à un horaire d’étude.", en: "I find it hard to stick to a study schedule." },
+  65: { fr: "J’ai un endroit réservé à l’étude.", en: "I have a regular place set aside for studying." },
+  70: { fr: "Je veille à suivre le rythme des lectures et des travaux de chaque semaine.", en: "I make sure that I keep up with the weekly readings and assignments." },
+  73: { fr: "Je participe régulièrement aux moments prévus (cours, séances d’équipe).", en: "I regularly attend the scheduled sessions (classes, team sessions)." },
+  77: { fr: "Je constate souvent que je consacre peu de temps à mes études à cause d’autres activités.", en: "I often find that I don’t spend very much time on my studies because of other activities." },
+  80: { fr: "Je trouve rarement le temps de revoir mes notes ou mes lectures avant une échéance.", en: "I rarely find time to review my notes or readings before a deadline." },
+  37: { fr: "Quand j’étudie, j’ai souvent si peu d’envie ou je m’ennuie tellement que j’arrête avant d’avoir fini ce que j’avais prévu.", en: "I often feel so lazy or bored when I study that I quit before I finish what I planned to do." },
+  48: { fr: "Je travaille dur pour réussir, même quand ce que nous faisons ne me plaît pas.", en: "I work hard to do well even if I don’t like what we are doing." },
+  60: { fr: "Quand le travail est difficile, soit j’abandonne, soit je n’étudie que les parties faciles.", en: "When the work is difficult, I either give up or only study the easy parts." },
+  74: { fr: "Même quand la matière est ennuyeuse, j’arrive à continuer jusqu’à la fin.", en: "Even when the material is dull and uninteresting, I manage to keep working until I finish." },
+  53: { fr: "Quand j’étudie, je rassemble des informations venant de différentes sources (cours, lectures, discussions).", en: "When I study, I pull together information from different sources, such as lectures, readings, and discussions." },
+  62: { fr: "J’essaie de relier les idées d’un domaine à celles d’autres cours ou modules dès que possible.", en: "I try to relate ideas in one subject to those in other courses whenever possible." },
+  64: { fr: "Quand je lis pour mes études, j’essaie de relier ce que je lis à ce que je sais déjà.", en: "When reading for my studies, I try to relate the material to what I already know." },
+  67: { fr: "Quand j’étudie, je rédige de courts résumés des idées principales de mes lectures et de mes notes.", en: "When I study, I write brief summaries of the main ideas from the readings and my notes." },
+  69: { fr: "J’essaie de comprendre la matière en faisant des liens entre les lectures et les notions vues en cours.", en: "I try to understand the material by making connections between the readings and the concepts from class." },
+  81: { fr: "J’essaie d’appliquer les idées de mes lectures dans d’autres activités (cours, discussions, projets).", en: "I try to apply ideas from readings in other activities such as classes, discussions and projects." }
+};
+const PROFIL = {
+  fr: {
+    meta: { nom: "Autorégulation métacognitive", sens: "Se fixer un but, vérifier en cours de route qu’on comprend, et changer de méthode quand ça ne marche pas.", pistes: ["Avant de lire, écrire en une phrase ce que vous voulez en retirer.", "Après, vous interroger sans regarder vos notes."] },
+    temps: { nom: "Gestion du temps et de l’environnement", sens: "Organiser quand et où l’on étudie, et s’y tenir.", pistes: ["Bloquer des moments courts et réguliers plutôt qu’une longue séance la veille.", "Étudier dans un lieu sans notifications."] },
+    effort: { nom: "Régulation de l’effort", sens: "Continuer quand c’est difficile ou ennuyeux.", pistes: ["Découper le travail en étapes de 25 minutes avec un objectif chacune.", "Commencer par la partie difficile tant que l’énergie est là."] },
+    elab: { nom: "Élaboration", sens: "Relier ce qu’on apprend à ce qu’on sait déjà, reformuler, appliquer.", pistes: ["Expliquer l’idée à quelqu’un dans vos mots.", "Chercher un exemple tiré de votre projet d’équipe."] }
+  },
+  en: {
+    meta: { nom: "Metacognitive self-regulation", sens: "Setting yourself a goal, checking along the way that you understand, and changing method when it isn’t working.", pistes: ["Before reading, write in one sentence what you want to get out of it.", "Afterwards, test yourself without looking at your notes."] },
+    temps: { nom: "Time and study environment", sens: "Organising when and where you study, and sticking to it.", pistes: ["Block out short, regular slots rather than one long session the night before.", "Study somewhere without notifications."] },
+    effort: { nom: "Effort regulation", sens: "Keeping going when it is difficult or boring.", pistes: ["Break the work into 25-minute steps, each with its own goal.", "Start with the hard part while you still have the energy."] },
+    elab: { nom: "Elaboration", sens: "Linking what you learn to what you already know, rephrasing it, applying it.", pistes: ["Explain the idea to someone in your own words.", "Find an example from your team project."] }
+  }
+};
+const T = {
+  fr: {
+    outil: "Comment j’apprends", pastille: "Prototype", texteGrand: "Texte plus grand",
+    pied: (b) => `Prototype, non validé. Questionnaire tiré du MSLQ (Pintrich et al., 1991), en traduction de travail. <a href="${b}">À propos de cet outil</a> · <a href="/protection-des-donnees">Protection des données</a> · <a href="/">guillaumetschupp.com</a>`,
+    creerTitre: "Créer une session",
+    creerChapo: "Une session réunit les réponses d’un groupe. Pas de compte : vous recevez un lien pour les participant·es et un lien secret pour voir les résultats anonymes.",
+    champTitre: "Titre de la session", exTitre: "Team Academy, 19 novembre",
+    champEchelles: "Échelles", items: (n) => `${n} items`,
+    champCtxFr: "Phrase de contexte en français", exCtxFr: "Pensez à vos lectures individuelles à la Team Academy.",
+    champCtxEn: "Phrase de contexte en anglais", exCtxEn: "Think about your individual reading at the Team Academy.",
+    aideCtx: "Affichée en tête du questionnaire : elle précise à quoi penser en répondant. Facultative.",
+    champLangue: "Langue du questionnaire", langues: { fr: "Français", en: "Anglais", choix: "Au choix de la personne" },
+    duree: (n, m) => `${n} items, environ ${m} minutes.`,
+    creerBtn: "Créer la session", creation: "Création…",
+    erreurChamps: "Donnez un titre et cochez au moins une échelle.",
+    erreurReseau: "La connexion a échoué. Vérifiez le réseau, puis réessayez.",
+    erreurTrop: "Trop de sessions créées aujourd’hui. Réessayez demain.",
+    creeeTitre: "Session créée",
+    lienPart: "Lien pour les participant·es", lienPartAide: "À projeter ou à envoyer. Le QR code ouvre le même lien.",
+    copier: "Copier le lien", copie: "Lien copié", projeterQr: "Projeter le QR code", fermer: "Fermer",
+    lienRes: "Lien des résultats, à garder pour vous",
+    lienResAide: "Ce lien contient une clé secrète : toute personne qui l’a peut voir les résultats anonymes, fermer la session et la supprimer. Il est aussi gardé dans ce navigateur, dans la liste ci-dessous.",
+    ouvrirRes: "Ouvrir les résultats",
+    mesSessions: "Sessions créées sur cet appareil", mesSessionsAide: "Gardées seulement dans ce navigateur, avec leur lien des résultats.",
+    resultatsLien: "Résultats", retirer: "Retirer de la liste",
+    chargement: "Chargement…", introuvable: "Session introuvable. Vérifiez le lien ou le code.",
+    fermeeTitre: "Session fermée", fermee: "Cette session n’accepte plus de réponses.",
+    fermeeLibre: "Vous pouvez faire le questionnaire pour vous, sans rien envoyer :", libreLien: "Faire le questionnaire pour moi",
+    reperes: (m) => [`Environ ${m} minutes`, "Anonyme", "Pas de bonne réponse"],
+    consigneAccueil: "Pour chaque phrase, indiquez à quel point elle vous correspond, de 1 à 7. Répondez selon ce que vous faites vraiment, pas selon ce qu’il faudrait faire.",
+    donneesAccueil: "Rien qui vous identifie n’est enregistré : ni nom, ni adresse e-mail, ni adresse IP. Vos réponses sont gardées sans votre nom, avec le jour seulement, pour les résultats du groupe.",
+    donneesLibre: "Rien n’est envoyé : vos réponses restent dans ce navigateur.",
+    contexteLibre: "Pensez à la façon dont vous étudiez d’habitude, pour vos cours ou votre formation.",
+    langueQ: "Langue du questionnaire", commencer: "Commencer", reessayer: "Réessayer",
+    partie: (i, n) => `Partie ${i} sur ${n}`, repondues: (a, n) => `${a} sur ${n}`,
+    consigne: "1 : ne me correspond pas du tout · 7 : me correspond tout à fait",
+    borneMin: "Ne me correspond pas du tout", borneMax: "Me correspond tout à fait",
+    precedent: "Précédent", suivant: "Suivant", voirProfil: "Voir mon profil",
+    manque: (k) => k === 1 ? "Il manque une réponse sur cette page." : `Il manque ${k} réponses sur cette page.`,
+    reponseManquante: "Réponse manquante",
+    envoi: "Envoi…",
+    erreurEnvoi: "L’envoi n’a pas abouti. Vérifiez la connexion, puis réessayez : vos réponses sont gardées.",
+    erreurDebit: "Beaucoup d’envois en même temps : réessayez dans une minute.",
+    fermeeEntreTemps: "La session a été fermée entre-temps : vos réponses n’ont pas été enregistrées. Voici quand même votre profil.",
+    profilTitre: "Votre profil",
+    profilChapo: "Pour chaque échelle, la moyenne de vos réponses, de 1 à 7. Ce n’est pas une note : il n’y a ni bon ni mauvais score, seulement un point de départ pour réfléchir.",
+    vous: "vous", groupeLeg: (n) => `moyenne du groupe (${n} réponses)`,
+    groupeAttente: (n) => `La moyenne du groupe s’affichera dès 5 réponses (${n} pour l’instant).`,
+    surSept: "sur 7", groupe: "groupe", derniereFois: (d) => `la dernière fois (${d})`,
+    aEssayer: "À essayer",
+    rappel: "Ce questionnaire mesure ce que vous dites faire. La journée vous montrera ce que vous faites.",
+    rappelLibre: "Ce questionnaire mesure ce que vous dites faire. Ce que vous faites vraiment, en situation, peut être différent.",
+    garder: "Garder mon profil", garde: "Profil gardé dans ce navigateur", gardeImpossible: "Ce navigateur ne permet pas de garder le profil.",
+    garderAide: "« Garder mon profil » l’enregistre seulement dans ce navigateur, pour comparer si vous refaites le questionnaire plus tard.",
+    telecharger: "Télécharger en image", recommencer: "Recommencer",
+    ariaJauge: (v, g) => `Votre moyenne : ${v} sur 7.` + (g ? ` Moyenne du groupe : ${g}.` : ""),
+    imgSous: "Mon profil",
+    resTitre: "Résultats", code: "Code",
+    sansCleTitre: "Clé manquante",
+    sansCle: "Cette page ne s’ouvre qu’avec le lien complet des résultats, qui contient la clé secrète reçue à la création de la session.",
+    nRep: (n) => n <= 1 ? `${n} réponse` : `${n} réponses`,
+    ouverte: "session ouverte", fermeeEtat: "session fermée",
+    majA: (h) => `mis à jour à ${h}, toutes les 10 secondes`, horsLigne: "connexion perdue, nouvel essai dans 10 secondes",
+    projeter: "Projeter", quitter: "Quitter", lienQr: "Lien et QR code",
+    fermerSession: "Fermer la session", rouvrir: "Rouvrir la session", exporter: "Exporter (CSV)", supprimer: "Supprimer la session",
+    confirmerSuppr: (t, n) => `Supprimer définitivement la session « ${t} » et ses ${n} réponses ? Cela ne peut pas être annulé.`,
+    supprimee: "Session supprimée, avec toutes ses réponses.", nouvelle: "Créer une nouvelle session",
+    moyenneGroupe: "moyenne du groupe", repartition: "Répartition des moyennes individuelles, arrondies de 1 à 7",
+    petitGroupe: "Moins de 5 réponses : les chiffres permettent encore de reconnaître des personnes. En projection, ils s’affichent dès 5 réponses.",
+    attenteProj: "Les résultats s’affichent dès 5 réponses.", pasEncore: "Pas encore de réponse.",
+    csvAide: "L’export contient, pour chaque réponse, le jour, le score de chaque échelle et les réponses brutes aux items (1 à 7, avant inversion des items notés _inv). Ni nom, ni heure.",
+    pourMoiTitre: "Le questionnaire pour moi"
+  },
+  en: {
+    outil: "How I learn", pastille: "Prototype", texteGrand: "Larger text",
+    pied: (b) => `Prototype, not validated. Questionnaire drawn from the MSLQ (Pintrich et al., 1991), adapted. <a href="${b}">About this tool</a> · <a href="/en/privacy">Privacy</a> · <a href="/en">guillaumetschupp.com</a>`,
+    creerTitre: "Create a session",
+    creerChapo: "A session gathers the answers of a group. No account: you get a link for participants and a secret link to see the anonymous results.",
+    champTitre: "Session title", exTitre: "Team Academy, 19 November",
+    champEchelles: "Scales", items: (n) => `${n} items`,
+    champCtxFr: "Context sentence in French", exCtxFr: "Pensez à vos lectures individuelles à la Team Academy.",
+    champCtxEn: "Context sentence in English", exCtxEn: "Think about your individual reading at the Team Academy.",
+    aideCtx: "Shown at the top of the questionnaire: it says what to think about when answering. Optional.",
+    champLangue: "Questionnaire language", langues: { fr: "French", en: "English", choix: "Each person chooses" },
+    duree: (n, m) => `${n} items, about ${m} minutes.`,
+    creerBtn: "Create the session", creation: "Creating…",
+    erreurChamps: "Give a title and tick at least one scale.",
+    erreurReseau: "The connection failed. Check the network, then try again.",
+    erreurTrop: "Too many sessions created today. Please try again tomorrow.",
+    creeeTitre: "Session created",
+    lienPart: "Link for participants", lienPartAide: "To project or send. The QR code opens the same link.",
+    copier: "Copy the link", copie: "Link copied", projeterQr: "Project the QR code", fermer: "Close",
+    lienRes: "Results link, keep it to yourself",
+    lienResAide: "This link contains a secret key: anyone who has it can see the anonymous results, close the session and delete it. It is also kept in this browser, in the list below.",
+    ouvrirRes: "Open the results",
+    mesSessions: "Sessions created on this device", mesSessionsAide: "Kept only in this browser, with their results link.",
+    resultatsLien: "Results", retirer: "Remove from the list",
+    chargement: "Loading…", introuvable: "Session not found. Check the link or the code.",
+    fermeeTitre: "Session closed", fermee: "This session no longer accepts answers.",
+    fermeeLibre: "You can take the questionnaire for yourself, without sending anything:", libreLien: "Take the questionnaire for myself",
+    reperes: (m) => [`About ${m} minutes`, "Anonymous", "No right answer"],
+    consigneAccueil: "For each statement, say how true it is of you, from 1 to 7. Answer according to what you actually do, not what you think you should do.",
+    donneesAccueil: "Nothing that identifies you is recorded: no name, no email address, no IP address. Your answers are kept without your name, with the day only, for the group results.",
+    donneesLibre: "Nothing is sent: your answers stay in this browser.",
+    contexteLibre: "Think about the way you usually study, for your classes or your programme.",
+    langueQ: "Questionnaire language", commencer: "Start", reessayer: "Try again",
+    partie: (i, n) => `Part ${i} of ${n}`, repondues: (a, n) => `${a} of ${n}`,
+    consigne: "1: not at all true of me · 7: very true of me",
+    borneMin: "Not at all true of me", borneMax: "Very true of me",
+    precedent: "Back", suivant: "Next", voirProfil: "See my profile",
+    manque: (k) => k === 1 ? "One answer is missing on this page." : `${k} answers are missing on this page.`,
+    reponseManquante: "Answer missing",
+    envoi: "Sending…",
+    erreurEnvoi: "Sending failed. Check the connection, then try again: your answers are kept.",
+    erreurDebit: "Many answers are arriving at once: please try again in a minute.",
+    fermeeEntreTemps: "The session was closed in the meantime: your answers were not recorded. Here is your profile anyway.",
+    profilTitre: "Your profile",
+    profilChapo: "For each scale, the average of your answers, from 1 to 7. It is not a grade: there is no good or bad score, only a starting point for reflection.",
+    vous: "you", groupeLeg: (n) => `group average (${n} answers)`,
+    groupeAttente: (n) => `The group average will appear once there are 5 answers (${n} so far).`,
+    surSept: "out of 7", groupe: "group", derniereFois: (d) => `last time (${d})`,
+    aEssayer: "Things to try",
+    rappel: "This questionnaire measures what you say you do. The day will show you what you actually do.",
+    rappelLibre: "This questionnaire measures what you say you do. What you actually do, in real situations, may be different.",
+    garder: "Keep my profile", garde: "Profile kept in this browser", gardeImpossible: "This browser does not allow the profile to be kept.",
+    garderAide: "“Keep my profile” saves it only in this browser, so you can compare if you take the questionnaire again later.",
+    telecharger: "Download as an image", recommencer: "Start again",
+    ariaJauge: (v, g) => `Your average: ${v} out of 7.` + (g ? ` Group average: ${g}.` : ""),
+    imgSous: "My profile",
+    resTitre: "Results", code: "Code",
+    sansCleTitre: "Key missing",
+    sansCle: "This page only opens with the full results link, which contains the secret key received when the session was created.",
+    nRep: (n) => n === 1 ? "1 answer" : `${n} answers`,
+    ouverte: "session open", fermeeEtat: "session closed",
+    majA: (h) => `updated at ${h}, every 10 seconds`, horsLigne: "connection lost, trying again in 10 seconds",
+    projeter: "Project", quitter: "Exit", lienQr: "Link and QR code",
+    fermerSession: "Close the session", rouvrir: "Reopen the session", exporter: "Export (CSV)", supprimer: "Delete the session",
+    confirmerSuppr: (t, n) => `Permanently delete the session “${t}” and its ${n} answers? This cannot be undone.`,
+    supprimee: "Session deleted, with all its answers.", nouvelle: "Create a new session",
+    moyenneGroupe: "group average", repartition: "Spread of individual averages, rounded from 1 to 7",
+    petitGroupe: "Fewer than 5 answers: the figures could still identify people. In projection mode, they appear once there are 5 answers.",
+    attenteProj: "Results appear once there are 5 answers.", pasEncore: "No answers yet.",
+    csvAide: "The export contains, for each answer, the day, the score for each scale and the raw item answers (1 to 7, before reversing the items marked _inv). No name, no time.",
+    pourMoiTitre: "The questionnaire for myself"
+  }
+};
+const BASE = { fr: "/outils/comment-j-apprends", en: "/en/tools/comment-j-apprends" };
+const SEG = { fr: { creer: "nouvelle-session", libre: "pour-moi", res: "resultats" }, en: { creer: "new-session", libre: "for-me", res: "results" } };
+const MARQUE = "M0,0h11v1h-11zM0,0h1v11h-1zM0,10h11v1h-11zM5,5h11v1h-11zM10,5h1v11h-1z";
+
+// --- outils ----------------------------------------------------------------------------------------------------
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const stock = (zone) => ({
+  lire(k, def) { try { const v = window[zone].getItem(k); return v == null ? def : JSON.parse(v); } catch { return def; } },
+  ecrire(k, v) { try { window[zone].setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  effacer(k) { try { window[zone].removeItem(k); } catch {} }
+});
+const local = stock("localStorage"), onglet = stock("sessionStorage");
+const chiffre = (x, lang) => x == null ? "-" : (Math.round(x * 10) / 10).toFixed(1).replace(".", lang === "fr" ? "," : ".");
+const jourIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const jourLisible = (iso, lang) => { const [a, m, j] = String(iso || "").split("-"); return a ? (lang === "fr" ? `${j}.${m}.${a}` : `${j}/${m}/${a}`) : ""; };
+const nbItems = (ech) => ech.reduce((s, e) => s + ECHELLES[e].items.length, 0);
+const minutes = (ech) => Math.max(2, Math.round(nbItems(ech) * 14 / 60));
+function calculer(echelles, rep) {
+  const s = {};
+  for (const e of echelles) {
+    const { items, inverses } = ECHELLES[e];
+    let somme = 0;
+    for (const n of items) { const v = rep[n]; if (!Number.isInteger(v) || v < 1 || v > 7) return null; somme += inverses.includes(n) ? 8 - v : v; }
+    s[e] = Math.round(somme / items.length * 1000) / 1000;
+  }
+  return s;
+}
+async function api(chemin, opts = {}) {
+  const r = await fetch("/api/mslq" + chemin, { cache: "no-store", ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
+  let j = null;
+  try { j = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, j };
+}
+async function qrSvg(texte) {
+  const { default: qrcode } = await import("/outils/comment-j-apprends/qrcode.js");
+  const q = qrcode(0, "M");
+  q.addData(texte);
+  q.make();
+  const n = q.getModuleCount(), m = 4;
+  let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m},${r + m}h1v1h-1z`;
+  return `<svg class="qr" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="QR code : ${esc(texte)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#FFFFFF"/><path d="${d}" fill="#15191B"/></svg>`;
+}
+async function copier(texte, bouton, lang) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(texte); ok = true; } catch {
+    const z = document.createElement("textarea"); z.value = texte; document.body.appendChild(z); z.select();
+    try { ok = document.execCommand("copy"); } catch {}
+    z.remove();
+  }
+  if (ok && bouton) { const avant = bouton.textContent; bouton.textContent = T[lang].copie; setTimeout(() => (bouton.textContent = avant), 2000); }
+}
+function afficher(html, titre) {
+  const v = $("#vue");
+  v.innerHTML = html;
+  document.title = titre ? `${titre} · ${T[E.lang].outil}` : T[E.lang].outil;
+  window.scrollTo(0, 0);
+  const h = $("h1", v);
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+
+// --- état et adresse ---------------------------------------------------------------------------------------------
+const chemin = location.pathname.replace(/\/+$/, "");
+const E = { lang: chemin.startsWith("/en/") ? "en" : "fr", mode: "libre", code: null };
+{
+  let m = chemin.match(/\/s\/([A-Za-z0-9]{5})$/);
+  if (m) { E.mode = "participant"; E.code = m[1].toUpperCase(); }
+  else if ((m = chemin.match(/\/(?:resultats|results)\/([A-Za-z0-9]{5})$/))) { E.mode = "resultats"; E.code = m[1].toUpperCase(); }
+  else if (/\/(?:nouvelle-session|new-session)$/.test(chemin)) E.mode = "creer";
+}
+const cleOnglet = () => "cja-en-cours-" + (E.mode === "participant" ? E.code : "libre");
+
+function entete() {
+  const t = T[E.lang], autre = E.lang === "fr" ? "en" : "fr";
+  document.documentElement.lang = E.lang;
+  $("#nom-outil").textContent = t.outil;
+  $("#nom-outil").href = BASE[E.lang];
+  $("#pastille").textContent = t.pastille;
+  $(".marque").href = E.lang === "fr" ? "/" : "/en";
+  $("#pied").innerHTML = t.pied(BASE[E.lang]);
+  const b = $("#btn-taille");
+  b.setAttribute("aria-label", t.texteGrand); b.title = t.texteGrand;
+  const l = $("#btn-langue");
+  l.textContent = autre.toUpperCase(); l.lang = autre;
+  l.title = autre === "en" ? "English" : "Français";
+  if (E.mode === "participant") {
+    l.hidden = !(E.session && E.session.langue === "choix");
+    l.href = "#";
+  } else {
+    l.hidden = false;
+    const seg = E.mode === "creer" ? SEG[autre].creer : E.mode === "resultats" ? `${SEG[autre].res}/${E.code}` : SEG[autre].libre;
+    l.href = `${BASE[autre]}/${seg}${location.hash}`;
+  }
+}
+$("#btn-langue").addEventListener("click", (ev) => {
+  if (E.mode !== "participant") return;
+  ev.preventDefault();
+  E.lang = E.lang === "fr" ? "en" : "fr";
+  sauverProgression();
+  entete();
+  rendreEcranCourant();
+});
+{
+  const b = $("#btn-taille");
+  const appliquer = (on) => { document.documentElement.classList.toggle("grand", on); b.setAttribute("aria-pressed", on ? "true" : "false"); };
+  appliquer(!!local.lire("cja-texte-grand", false));
+  b.addEventListener("click", () => { const on = !document.documentElement.classList.contains("grand"); appliquer(on); local.ecrire("cja-texte-grand", on); });
+}
+
+// --- liste des sessions créées sur cet appareil -----------------------------------------------------------------
+const mesSessions = () => local.lire("cja-sessions", []);
+function memoriserSession(s) {
+  const l = mesSessions().filter((x) => x.code !== s.code);
+  l.unshift(s);
+  local.ecrire("cja-sessions", l.slice(0, 50));
+}
+const lienParticipant = (code, langue) => `${location.origin}${BASE[langue === "en" ? "en" : "fr"]}/s/${code}`;
+const lienResultats = (code, cle, lang) => `${location.origin}${BASE[lang]}/${SEG[lang].res}/${code}#${cle}`;
+const sansProtocole = (u) => u.replace(/^https?:\/\//, "");
+const lienCoupable = (u) => esc(sansProtocole(u)).replace(/\//g, "/<wbr>");
+
+async function projeterQr(code, langue) {
+  const t = T[E.lang], lien = lienParticipant(code, langue);
+  const v = document.createElement("div");
+  v.className = "voile";
+  v.setAttribute("role", "dialog");
+  v.setAttribute("aria-label", t.projeterQr);
+  v.innerHTML = `<button class="petit-btn fermer-voile" type="button">${t.fermer}</button><div class="qr-boite">${await qrSvg(lien)}</div><p class="gros">${lienCoupable(lien)}</p><p class="moyen">${t.code} : <strong>${esc(code)}</strong></p>`;
+  document.body.appendChild(v);
+  const fermer = () => { v.remove(); document.removeEventListener("keydown", touche); };
+  const touche = (e) => { if (e.key === "Escape") fermer(); };
+  $(".fermer-voile", v).addEventListener("click", fermer);
+  document.addEventListener("keydown", touche);
+  $(".fermer-voile", v).focus();
+}
+
+// --- créer une session -------------------------------------------------------------------------------------------
+function vueCreer() {
+  const t = T[E.lang], p = PROFIL[E.lang];
+  afficher(`
+<h1>${t.creerTitre}</h1>
+<p class="chapo">${t.creerChapo}</p>
+<form id="f" novalidate>
+  <label class="champ" for="titre">${t.champTitre}</label>
+  <input type="text" id="titre" name="titre" maxlength="120" required placeholder="${esc(t.exTitre)}" autocomplete="off">
+  <fieldset class="choix"><legend>${t.champEchelles}</legend>
+    ${ORDRE.map((e) => `<label class="case"><input type="checkbox" name="echelles" value="${e}" checked><span>${esc(p[e].nom)} <span class="discret">(${t.items(ECHELLES[e].items.length)})</span></span></label>`).join("")}
+    <p class="aide" id="duree"></p>
+  </fieldset>
+  <label class="champ" for="ctx-fr">${t.champCtxFr}</label>
+  <textarea id="ctx-fr" name="contexte_fr" maxlength="400" lang="fr" placeholder="${esc(t.exCtxFr)}"></textarea>
+  <label class="champ" for="ctx-en">${t.champCtxEn}</label>
+  <textarea id="ctx-en" name="contexte_en" maxlength="400" lang="en" placeholder="${esc(t.exCtxEn)}"></textarea>
+  <p class="aide">${t.aideCtx}</p>
+  <fieldset class="choix"><legend>${t.champLangue}</legend>
+    ${["fr", "en", "choix"].map((l) => `<label class="case"><input type="radio" name="langue" value="${l}"${l === "choix" ? " checked" : ""}><span>${t.langues[l]}</span></label>`).join("")}
+  </fieldset>
+  <p class="message alerte" id="f-erreur" hidden></p>
+  <div class="actions"><button class="btn" type="submit" id="f-ok">${t.creerBtn}</button></div>
+</form>
+<section id="sessions"></section>`, t.creerTitre);
+  const f = $("#f");
+  const duree = () => { const ech = $$("input[name=echelles]:checked", f).map((x) => x.value); $("#duree").textContent = ech.length ? t.duree(nbItems(ech), minutes(ech)) : ""; };
+  f.addEventListener("change", duree);
+  duree();
+  listeSessions();
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const err = $("#f-erreur"), ok = $("#f-ok");
+    const corps = {
+      titre: $("#titre").value.trim(),
+      echelles: $$("input[name=echelles]:checked", f).map((x) => x.value),
+      contexte_fr: $("#ctx-fr").value.trim(),
+      contexte_en: $("#ctx-en").value.trim(),
+      langue: ($("input[name=langue]:checked", f) || {}).value || "choix"
+    };
+    err.hidden = true;
+    if (!corps.titre || !corps.echelles.length) { err.textContent = t.erreurChamps; err.hidden = false; return; }
+    ok.disabled = true; ok.textContent = t.creation;
+    let r;
+    try { r = await api("/sessions", { method: "POST", body: JSON.stringify(corps) }); } catch { r = { ok: false, status: 0 }; }
+    ok.disabled = false; ok.textContent = t.creerBtn;
+    if (!r.ok) { err.textContent = r.status === 429 ? t.erreurTrop : r.status === 400 ? t.erreurChamps : t.erreurReseau; err.hidden = false; return; }
+    const s = { code: r.j.code, cle: r.j.cle, titre: corps.titre, langue: corps.langue, cree: jourIso() };
+    memoriserSession(s);
+    vueCreee(s);
+  });
+}
+function listeSessions() {
+  const t = T[E.lang], l = mesSessions(), z = $("#sessions");
+  if (!z) return;
+  if (!l.length) { z.innerHTML = ""; return; }
+  z.innerHTML = `<h2>${t.mesSessions}</h2><p class="aide">${t.mesSessionsAide}</p><ul class="liste-sessions">${l.map((s) => `<li><span class="t">${esc(s.titre)}<small>${t.code} ${esc(s.code)} · ${jourLisible(s.cree, E.lang)}</small></span><a class="btn second" href="${esc(lienResultats(s.code, s.cle, E.lang))}">${t.resultatsLien}</a><button class="lien-texte" type="button" data-retirer="${esc(s.code)}">${t.retirer}</button></li>`).join("")}</ul>`;
+  $$("[data-retirer]", z).forEach((b) => b.addEventListener("click", () => { local.ecrire("cja-sessions", mesSessions().filter((x) => x.code !== b.dataset.retirer)); listeSessions(); }));
+}
+async function vueCreee(s) {
+  const t = T[E.lang], lp = lienParticipant(s.code, s.langue), lr = lienResultats(s.code, s.cle, E.lang);
+  afficher(`
+<p class="sur-titre">${esc(s.titre)}</p>
+<h1>${t.creeeTitre}</h1>
+<section class="carte">
+  <h2>${t.lienPart}</h2>
+  <p class="aide">${t.lienPartAide}</p>
+  <p class="lien-grand"><a href="${esc(lp)}">${esc(sansProtocole(lp))}</a></p>
+  <p>${t.code} : <span class="code-grand">${esc(s.code)}</span></p>
+  <div class="qr-boite" id="qr"></div>
+  <div class="actions"><button class="btn" type="button" id="proj">${t.projeterQr}</button><button class="btn second" type="button" id="cp">${t.copier}</button></div>
+</section>
+<section class="carte">
+  <h2>${t.lienRes}</h2>
+  <p class="aide">${t.lienResAide}</p>
+  <input type="text" readonly value="${esc(lr)}" id="lr" aria-label="${esc(t.lienRes)}">
+  <div class="actions"><a class="btn" href="${esc(lr)}">${t.ouvrirRes}</a><button class="btn second" type="button" id="cr">${t.copier}</button></div>
+</section>
+<p><a href="${BASE[E.lang]}/${SEG[E.lang].creer}">${t.nouvelle}</a></p>`, t.creeeTitre);
+  $("#qr").innerHTML = await qrSvg(lp);
+  $("#proj").addEventListener("click", () => projeterQr(s.code, s.langue));
+  $("#cp").addEventListener("click", (e) => copier(lp, e.currentTarget, E.lang));
+  $("#cr").addEventListener("click", (e) => copier(lr, e.currentTarget, E.lang));
+  $("#lr").addEventListener("focus", (e) => e.target.select());
+}
+
+// --- répondre (session ou pour soi) ------------------------------------------------------------------------------
+function sauverProgression() {
+  if (E.mode !== "participant" && E.mode !== "libre") return;
+  onglet.ecrire(cleOnglet(), { lang: E.lang, ecran: E.ecran, etape: E.etape, reponses: E.reponses, scores: E.scores || null, groupe: E.groupe || null, nonEnregistre: !!E.nonEnregistre });
+}
+async function vueParticipant() {
+  const t = T[E.lang];
+  afficher(`<p class="discret">${t.chargement}</p>`);
+  let r;
+  try { r = await api(`/s/${E.code}`); } catch { r = { ok: false, status: 0 }; }
+  if (!r.ok) {
+    const tt = T[E.lang];
+    afficher(r.status === 404
+      ? `<h1>${tt.introuvable}</h1><p>${tt.fermeeLibre}</p><p><a class="btn second" href="${BASE[E.lang]}/${SEG[E.lang].libre}">${tt.libreLien}</a></p>`
+      : `<h1>${tt.erreurReseau}</h1><div class="actions"><button class="btn" type="button" onclick="location.reload()">${tt.reessayer}</button></div>`);
+    return;
+  }
+  E.session = r.j;
+  E.echelles = E.session.echelles.filter((e) => ECHELLES[e]);
+  const sauve = onglet.lire(cleOnglet(), null);
+  if (E.session.langue !== "choix") E.lang = E.session.langue;
+  else if (sauve && sauve.lang) E.lang = sauve.lang;
+  else if (!chemin.startsWith("/en/")) E.lang = (navigator.language || "fr").toLowerCase().startsWith("en") ? "en" : "fr";
+  entete();
+  if (sauve && sauve.ecran === "profil" && sauve.scores) { Object.assign(E, { reponses: sauve.reponses || {}, scores: sauve.scores, groupe: sauve.groupe, nonEnregistre: sauve.nonEnregistre, ecran: "profil" }); return rendreEcranCourant(); }
+  if (!E.session.ouverte) {
+    const tt = T[E.lang];
+    afficher(`<p class="sur-titre">${esc(E.session.titre)}</p><h1>${tt.fermeeTitre}</h1><p>${tt.fermee}</p><p>${tt.fermeeLibre}</p><p><a class="btn second" href="${BASE[E.lang]}/${SEG[E.lang].libre}">${tt.libreLien}</a></p>`, tt.fermeeTitre);
+    return;
+  }
+  E.reponses = (sauve && sauve.reponses) || {};
+  E.ecran = sauve && sauve.ecran === "items" ? "items" : "accueil";
+  E.etape = (sauve && sauve.etape) || 0;
+  rendreEcranCourant();
+}
+function vueLibre() {
+  E.session = null;
+  E.echelles = ORDRE.slice();
+  const sauve = onglet.lire(cleOnglet(), null);
+  E.reponses = (sauve && sauve.reponses) || {};
+  E.ecran = sauve && sauve.ecran ? sauve.ecran : "accueil";
+  E.etape = (sauve && sauve.etape) || 0;
+  E.scores = sauve && sauve.scores;
+  if (E.ecran === "profil" && !E.scores) E.ecran = "accueil";
+  entete();
+  rendreEcranCourant();
+}
+function rendreEcranCourant() {
+  if (E.ecran === "items") return ecranItems();
+  if (E.ecran === "profil") return ecranProfil();
+  return ecranAccueil();
+}
+function ecranAccueil() {
+  const t = T[E.lang], s = E.session;
+  E.ecran = "accueil";
+  const ctx = s ? (E.lang === "en" ? s.contexte_en || s.contexte_fr : s.contexte_fr || s.contexte_en) : t.contexteLibre;
+  const choix = s && s.langue === "choix";
+  afficher(`
+${s ? `<p class="sur-titre">${esc(s.titre)}</p>` : `<p class="sur-titre">${t.pourMoiTitre}</p>`}
+<h1>${t.outil}</h1>
+${ctx ? `<p class="contexte">${esc(ctx)}</p>` : ""}
+<ul class="reperes">${t.reperes(minutes(E.echelles)).map((x) => `<li>${x}</li>`).join("")}</ul>
+<p>${t.consigneAccueil}</p>
+<p class="discret">${s ? t.donneesAccueil : t.donneesLibre}</p>
+${choix ? `<fieldset class="choix"><legend>${t.langueQ}</legend><label class="case"><input type="radio" name="lq" value="fr"${E.lang === "fr" ? " checked" : ""}><span lang="fr">Français</span></label><label class="case"><input type="radio" name="lq" value="en"${E.lang === "en" ? " checked" : ""}><span lang="en">English</span></label></fieldset>` : ""}
+<div class="actions"><button class="btn" type="button" id="go">${t.commencer}</button></div>`, t.outil);
+  $$("input[name=lq]").forEach((x) => x.addEventListener("change", () => { E.lang = x.value; sauverProgression(); entete(); ecranAccueil(); }));
+  $("#go").addEventListener("click", () => { E.ecran = "items"; E.etape = 0; sauverProgression(); ecranItems(); });
+  sauverProgression();
+}
+function ecranItems() {
+  const t = T[E.lang], ech = E.echelles, e = ech[E.etape], items = ECHELLES[e].items;
+  const total = nbItems(ech);
+  const fait = () => Object.keys(E.reponses).filter((k) => ech.some((x) => ECHELLES[x].items.includes(+k))).length;
+  const dernier = E.etape === ech.length - 1;
+  afficher(`
+<div class="prog"><div class="prog-barre"><span id="pb"></span></div><p><span>${t.partie(E.etape + 1, ech.length)}</span><span id="pn"></span></p></div>
+<h1 class="visuellement-cache">${t.partie(E.etape + 1, ech.length)}</h1>
+<p class="consigne">${t.consigne}</p>
+${items.map((n, i) => `<fieldset class="item" id="q${n}"><legend>${esc(ITEMS[n][E.lang])}</legend>
+  <div class="likert">${[1, 2, 3, 4, 5, 6, 7].map((v) => `<label><input type="radio" name="r${n}" value="${v}"${E.reponses[n] === v ? " checked" : ""} aria-label="${v}${v === 1 ? ", " + t.borneMin : v === 7 ? ", " + t.borneMax : ""}"><span aria-hidden="true">${v}</span></label>`).join("")}</div>
+  <div class="bornes" aria-hidden="true"><span>${t.borneMin}</span><span>${t.borneMax}</span></div>
+  <p class="signal">${t.reponseManquante}</p>
+</fieldset>`).join("")}
+<p class="message alerte" id="manque" hidden></p>
+<p class="message alerte" id="envoi-err" hidden></p>
+<div class="nav">${E.etape > 0 ? `<button class="btn second" type="button" id="prec">${t.precedent}</button>` : ""}<button class="btn" type="button" id="suiv">${dernier ? t.voirProfil : t.suivant}</button></div>`, t.partie(E.etape + 1, ech.length));
+  const maj = () => { const a = fait(); $("#pb").style.width = `${Math.round(a / total * 100)}%`; $("#pn").textContent = t.repondues(a, total); };
+  maj();
+  $$(".likert input").forEach((x) => x.addEventListener("change", () => {
+    const n = +x.name.slice(1), etaitVide = !(n in E.reponses);
+    E.reponses[n] = +x.value;
+    x.closest(".item").classList.remove("manque");
+    maj();
+    sauverProgression();
+    if (etaitVide) {
+      const suivant = items.slice(items.indexOf(n) + 1).find((k) => !(k in E.reponses));
+      if (suivant) setTimeout(() => { const el = $("#q" + suivant); const b = el.getBoundingClientRect(); if (b.top > innerHeight * 0.55) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 180);
+    }
+  }));
+  if ($("#prec")) $("#prec").addEventListener("click", () => { E.etape--; sauverProgression(); ecranItems(); });
+  $("#suiv").addEventListener("click", async () => {
+    const manquants = items.filter((n) => !(n in E.reponses));
+    if (manquants.length) {
+      manquants.forEach((n) => $("#q" + n).classList.add("manque"));
+      const m = $("#manque"); m.textContent = t.manque(manquants.length); m.hidden = false;
+      $("#q" + manquants[0]).scrollIntoView({ behavior: "smooth", block: "center" });
+      $(`#q${manquants[0]} input`).focus({ preventScroll: true });
+      return;
+    }
+    if (!dernier) { E.etape++; sauverProgression(); return ecranItems(); }
+    await terminer($("#suiv"));
+  });
+}
+async function terminer(bouton) {
+  const t = T[E.lang];
+  const scores = calculer(E.echelles, E.reponses);
+  if (!scores) return;
+  if (E.mode === "libre") {
+    // Mode « pour moi » : aucun appel réseau, tout est calculé ici.
+    E.scores = scores; E.groupe = null; E.ecran = "profil";
+    sauverProgression();
+    return ecranProfil();
+  }
+  bouton.disabled = true; bouton.textContent = t.envoi;
+  const rep = {};
+  for (const e of E.echelles) for (const n of ECHELLES[e].items) rep[n] = E.reponses[n];
+  let r;
+  try { r = await api(`/s/${E.code}/reponses`, { method: "POST", body: JSON.stringify({ reponses: rep }) }); } catch { r = { ok: false, status: 0 }; }
+  bouton.disabled = false; bouton.textContent = t.voirProfil;
+  if (r.ok) {
+    E.scores = r.j.scores; E.groupe = { n: r.j.n, moyennes: r.j.moyennes }; E.nonEnregistre = false;
+  } else if (r.status === 403) {
+    E.scores = scores; E.groupe = null; E.nonEnregistre = true;
+  } else {
+    const m = $("#envoi-err"); m.textContent = r.status === 429 ? t.erreurDebit : t.erreurEnvoi; m.hidden = false;
+    m.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  E.ecran = "profil";
+  sauverProgression();
+  ecranProfil();
+}
+function ecranProfil() {
+  const t = T[E.lang], p = PROFIL[E.lang], g = E.groupe;
+  E.ecran = "profil";
+  const gardes = local.lire("cja-profils", []);
+  if (E.precedent === undefined) E.precedent = gardes.length ? gardes[gardes.length - 1] : null;
+  const prec = E.precedent;
+  const pos = (v) => `${((Math.min(7, Math.max(1, v)) - 1) / 6 * 100).toFixed(2)}%`;
+  const gm = g && g.moyennes;
+  afficher(`
+${E.session ? `<p class="sur-titre">${esc(E.session.titre)}</p>` : `<p class="sur-titre">${t.pourMoiTitre}</p>`}
+<h1>${t.profilTitre}</h1>
+${E.nonEnregistre ? `<p class="message alerte">${t.fermeeEntreTemps}</p>` : ""}
+<p>${t.profilChapo}</p>
+<div class="legende"><span><i class="puce-moi" aria-hidden="true"></i>${t.vous}</span>${gm ? `<span><i class="puce-groupe" aria-hidden="true"></i>${t.groupeLeg(g.n)}</span>` : ""}</div>
+${E.session && !E.nonEnregistre && !gm ? `<p class="discret" id="attente-groupe">${t.groupeAttente(g ? g.n : 0)}</p>` : ""}
+${E.echelles.map((e) => {
+    const v = E.scores[e], gv = gm ? gm[e] : null, pv = prec && prec.scores ? prec.scores[e] : null;
+    return `<section class="echelle-profil">
+  <h2>${esc(p[e].nom)}</h2>
+  <p class="valeurs"><strong>${chiffre(v, E.lang)}</strong> ${t.surSept}${gv != null ? `<span class="sep">·</span>${t.groupe} ${chiffre(gv, E.lang)}` : ""}${pv != null ? `<span class="sep">·</span>${t.derniereFois(jourLisible(prec.jour, E.lang))} ${chiffre(pv, E.lang)}` : ""}</p>
+  <div class="jauge" role="img" aria-label="${esc(t.ariaJauge(chiffre(v, E.lang), gv != null ? chiffre(gv, E.lang) : null))}"><span class="piste"></span><span class="rempli" style="width:${pos(v)}"></span><span class="moi" style="left:${pos(v)}"></span>${gv != null ? `<span class="groupe" style="left:${pos(gv)}"></span>` : ""}</div>
+  <div class="graduations" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7].map((k) => `<span style="left:${pos(k)}">${k}</span>`).join("")}</div>
+  <p class="sens">${esc(p[e].sens)}</p>
+  <h3>${t.aEssayer}</h3>
+  <ul class="pistes">${p[e].pistes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+</section>`;
+  }).join("")}
+<p class="rappel">${E.session ? t.rappel : t.rappelLibre}</p>
+<div class="actions"><button class="btn" type="button" id="garder">${t.garder}</button><button class="btn second" type="button" id="image">${t.telecharger}</button>${E.mode === "libre" ? `<button class="btn second" type="button" id="encore">${t.recommencer}</button>` : ""}</div>
+<p class="aide" id="garder-aide">${t.garderAide}</p>`, t.profilTitre);
+  $("#garder").addEventListener("click", (ev) => {
+    const l = local.lire("cja-profils", []);
+    l.push({ jour: jourIso(), scores: E.scores });
+    const ok = local.ecrire("cja-profils", l.slice(-20));
+    ev.currentTarget.textContent = ok ? t.garde : t.gardeImpossible;
+    ev.currentTarget.disabled = true;
+  });
+  $("#image").addEventListener("click", telechargerImage);
+  if ($("#encore")) $("#encore").addEventListener("click", () => { onglet.effacer(cleOnglet()); E.reponses = {}; E.scores = null; E.etape = 0; E.precedent = undefined; ecranAccueil(); });
+  if (E.mode === "participant" && !E.nonEnregistre) suivreGroupe();
+}
+function suivreGroupe() {
+  // La moyenne du groupe apparaît dès 5 réponses, puis suit les nouvelles réponses pendant 20 minutes.
+  if (E.suivi) return;
+  const debut = Date.now();
+  E.suivi = setInterval(async () => {
+    if (Date.now() - debut > 20 * 60e3 || E.ecran !== "profil") { clearInterval(E.suivi); E.suivi = null; return; }
+    let r;
+    try { r = await api(`/s/${E.code}/groupe`); } catch { return; }
+    if (!r.ok) return;
+    const avant = E.groupe || {};
+    if (r.j.n === avant.n) return;
+    E.groupe = r.j;
+    sauverProgression();
+    const y = window.scrollY;
+    const focus = document.activeElement && document.activeElement.id;
+    ecranProfil();
+    window.scrollTo(0, y);
+    if (focus && $("#" + focus)) $("#" + focus).focus({ preventScroll: true });
+  }, 15e3);
+}
+async function telechargerImage() {
+  const t = T[E.lang], p = PROFIL[E.lang], ech = E.echelles, gm = E.groupe && E.groupe.moyennes;
+  try { await Promise.all(['600 48px "Schibsted Grotesk"', '400 28px "Atkinson Hyperlegible Next"', '700 28px "Atkinson Hyperlegible Next"'].map((f) => document.fonts.load(f))); } catch {}
+  const W = 1080, H = 330 + ech.length * 200 + 200;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const C = { papier: "#F5F6F3", encre: "#15191B", muted: "#58646A", filet: "#D9DFDB", accent: "#1D6871" };
+  const ui = (w, s) => `${w} ${s}px "Atkinson Hyperlegible Next", Verdana, sans-serif`;
+  x.fillStyle = C.papier; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(64, 60); x.scale(56 / 16, 56 / 16); x.fillStyle = C.encre; x.fill(new Path2D(MARQUE)); x.restore();
+  x.fillStyle = C.encre; x.font = '600 48px "Schibsted Grotesk", Verdana, sans-serif'; x.textBaseline = "alphabetic";
+  x.fillText(t.outil, 148, 106);
+  x.fillStyle = C.muted; x.font = ui(400, 28);
+  const sous = [t.imgSous, jourLisible(jourIso(), E.lang), E.session ? E.session.titre : ""].filter(Boolean).join(" · ");
+  x.fillText(sous.length > 60 ? sous.slice(0, 59) + "…" : sous, 64, 180);
+  const gauche = 64, droite = W - 64, larg = droite - gauche;
+  const px = (v) => gauche + (Math.min(7, Math.max(1, v)) - 1) / 6 * larg;
+  let y = 270;
+  for (const e of ech) {
+    const v = E.scores[e], gv = gm ? gm[e] : null;
+    x.fillStyle = C.encre; x.font = '600 34px "Schibsted Grotesk", Verdana, sans-serif'; x.textAlign = "left";
+    x.fillText(p[e].nom, gauche, y);
+    x.textAlign = "right"; x.font = ui(700, 34);
+    x.fillText(`${chiffre(v, E.lang)} / 7`, droite, y);
+    x.textAlign = "left";
+    const yb = y + 46;
+    x.fillStyle = C.filet; x.beginPath(); x.roundRect(gauche, yb, larg, 16, 8); x.fill();
+    x.fillStyle = C.accent; x.beginPath(); x.roundRect(gauche, yb, Math.max(16, px(v) - gauche), 16, 8); x.fill();
+    x.beginPath(); x.arc(px(v), yb + 8, 17, 0, Math.PI * 2); x.fillStyle = C.papier; x.fill();
+    x.beginPath(); x.arc(px(v), yb + 8, 13, 0, Math.PI * 2); x.fillStyle = C.accent; x.fill();
+    if (gv != null) { x.fillStyle = C.encre; x.fillRect(px(gv) - 3, yb - 14, 6, 44); }
+    x.fillStyle = C.muted; x.font = ui(400, 24); x.textAlign = "center";
+    for (let k = 1; k <= 7; k++) x.fillText(String(k), px(k), yb + 62);
+    x.textAlign = "left";
+    if (gv != null) { x.font = ui(400, 24); x.fillText(`${t.groupe} : ${chiffre(gv, E.lang)}`, gauche, yb + 100); }
+    y += 200;
+  }
+  x.fillStyle = C.encre; x.font = ui(700, 30);
+  const mots = (E.session ? t.rappel : t.rappelLibre).split(" ");
+  let ligne = "", yy = y + 10;
+  for (const m of mots) { const essai = ligne ? ligne + " " + m : m; if (x.measureText(essai).width > larg) { x.fillText(ligne, gauche, yy); ligne = m; yy += 42; } else ligne = essai; }
+  if (ligne) x.fillText(ligne, gauche, yy);
+  x.fillStyle = C.muted; x.font = ui(400, 22);
+  x.fillText("guillaumetschupp.com · MSLQ (Pintrich et al., 1991), " + (E.lang === "fr" ? "traduction de travail" : "adapted"), gauche, H - 44);
+  c.toBlob((b) => {
+    if (!b) return;
+    const u = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = u; a.download = E.lang === "fr" ? "mon-profil-comment-j-apprends.png" : "my-profile-how-i-learn.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 10e3);
+  }, "image/png");
+}
+
+// --- résultats ---------------------------------------------------------------------------------------------------
+async function vueResultats() {
+  const t = T[E.lang];
+  let cle = "";
+  try { cle = decodeURIComponent(location.hash.slice(1)); } catch {}
+  document.body.classList.add("large");
+  if (!cle) return sansCle();
+  E.cle = cle;
+  afficher(`<p class="discret">${t.chargement}</p>`, t.resTitre);
+  const ok = await chargerResultats(true);
+  if (ok) E.minuteur = setInterval(() => chargerResultats(false), 10e3);
+}
+function sansCle() {
+  const t = T[E.lang];
+  clearInterval(E.minuteur);
+  afficher(`<h1>${t.sansCleTitre}</h1><p>${t.sansCle}</p><p><a href="${BASE[E.lang]}/${SEG[E.lang].creer}">${t.creerTitre}</a></p>`, t.sansCleTitre);
+}
+async function chargerResultats(premier) {
+  let r;
+  try { r = await api(`/r/${E.code}`, { headers: { "x-cle": E.cle } }); } catch { r = { ok: false, status: 0 }; }
+  if (r.status === 403) { sansCle(); return false; }
+  if (!r.ok) { if (premier) afficher(`<h1>${T[E.lang].erreurReseau}</h1>`); else etatConnexion(false); return !premier; }
+  E.res = r.j;
+  E.majA = new Date();
+  if (premier) {
+    const deja = mesSessions().find((s) => s.code === E.code);
+    memoriserSession({ code: E.code, cle: E.cle, titre: r.j.titre, langue: r.j.langue, cree: (deja && deja.cree) || r.j.cree_le });
+    structureResultats();
+  }
+  majResultats();
+  return true;
+}
+function structureResultats() {
+  const t = T[E.lang], s = E.res, n = s.echelles.length;
+  afficher(`
+<div class="proj-seul proj-tete"><p class="titre-proj">${esc(s.titre)}</p><div class="droite"><span class="n-proj" id="n-proj"></span><button class="petit-btn" type="button" id="p-qr">QR</button><button class="petit-btn" type="button" id="p-quitter">${t.quitter}</button></div></div>
+<div class="hors-proj">
+  <p class="sur-titre">${t.resTitre} · ${t.code} ${esc(s.code)}</p>
+  <h1>${esc(s.titre)}</h1>
+  <p class="etat"><span class="n" id="n"></span><span id="etat-session"></span><span class="discret" id="maj"></span></p>
+  <div class="actions">
+    <button class="btn" type="button" id="projeter">${t.projeter}</button>
+    <button class="btn second" type="button" id="b-lien" aria-expanded="false">${t.lienQr}</button>
+    <button class="btn second" type="button" id="b-ouvrir"></button>
+    <button class="btn second" type="button" id="b-csv">${t.exporter}</button>
+    <button class="btn danger" type="button" id="b-suppr">${t.supprimer}</button>
+  </div>
+  <section class="carte" id="panneau-lien" hidden></section>
+  <p class="message alerte petit-groupe" id="petit-groupe" hidden>${t.petitGroupe}</p>
+  <p class="discret pas-encore" id="pas-encore" hidden>${t.pasEncore}</p>
+</div>
+<div class="attente-proj" id="attente-proj"></div>
+<div class="grille-res" id="grille" style="--cols:${Math.min(n, 2)}">
+  ${s.echelles.map((e) => `<section class="res" id="res-${e}"><h2>${esc(PROFIL[E.lang][e].nom)}</h2><div class="corps"><p class="moy" id="moy-${e}"></p><p class="sous">${t.moyenneGroupe}</p><div class="histo-bloc"><div class="histo" id="h-${e}" role="img"></div><div class="axe" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7].map((k) => `<span>${k}</span>`).join("")}</div></div></div></section>`).join("")}
+</div>
+<p class="aide hors-proj">${t.repartition}. ${t.csvAide}</p>`, s.titre);
+  $("#projeter").addEventListener("click", entrerProjection);
+  $("#p-quitter").addEventListener("click", sortirProjection);
+  $("#p-qr").addEventListener("click", () => projeterQr(E.res.code, E.res.langue));
+  $("#b-lien").addEventListener("click", basculerLien);
+  $("#b-ouvrir").addEventListener("click", async (ev) => {
+    const b = ev.currentTarget; b.disabled = true;
+    try { const r = await api(`/r/${E.code}`, { method: "POST", headers: { "x-cle": E.cle }, body: JSON.stringify({ ouverte: !E.res.ouverte }) }); if (r.ok) E.res.ouverte = r.j.ouverte; } catch {}
+    b.disabled = false; majResultats();
+  });
+  $("#b-csv").addEventListener("click", exporterCsv);
+  $("#b-suppr").addEventListener("click", supprimerSession);
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("projection"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("projection") && !$(".voile")) sortirProjection(); });
+}
+function etatConnexion(ok) {
+  const t = T[E.lang], m = $("#maj");
+  if (!m) return;
+  m.textContent = ok ? t.majA(E.majA.toLocaleTimeString(E.lang === "fr" ? "fr-CH" : "en-GB")) : t.horsLigne;
+}
+function majResultats() {
+  const t = T[E.lang], s = E.res, petit = s.n < 5;
+  $("#n").textContent = t.nRep(s.n);
+  $("#n-proj").textContent = t.nRep(s.n);
+  const es = $("#etat-session");
+  es.textContent = s.ouverte ? t.ouverte : t.fermeeEtat;
+  es.className = s.ouverte ? "" : "ferme";
+  $("#b-ouvrir").textContent = s.ouverte ? t.fermerSession : t.rouvrir;
+  etatConnexion(true);
+  $("#petit-groupe").hidden = !(s.n > 0 && petit);
+  $("#pas-encore").hidden = s.n > 0;
+  document.body.classList.toggle("attente", petit);
+  for (const e of s.echelles) {
+    const r = s.resultats[e] || { moyenne: null, histo: [0, 0, 0, 0, 0, 0, 0] };
+    $("#moy-" + e).innerHTML = r.moyenne == null ? "-" : `${chiffre(r.moyenne, E.lang)}<small>/7</small>`;
+    const max = Math.max(1, ...r.histo);
+    const h = $("#h-" + e);
+    h.setAttribute("aria-label", `${t.repartition} : ${r.histo.map((c, i) => `${i + 1} : ${c}`).join(", ")}`);
+    h.innerHTML = r.histo.map((c) => `<div class="col" style="--r:${(c / max).toFixed(3)}"><span class="nb">${c || ""}</span><span class="b"></span></div>`).join("");
+  }
+  if (petit && document.body.classList.contains("projection")) majAttente();
+}
+async function majAttente() {
+  const t = T[E.lang], z = $("#attente-proj"), lien = lienParticipant(E.res.code, E.res.langue);
+  if (z.dataset.pret !== "1") {
+    z.innerHTML = `<div class="qr-boite">${await qrSvg(lien)}</div><div><p>${t.attenteProj}</p><p class="gros">${lienCoupable(lien)}</p></div>`;
+    z.dataset.pret = "1";
+  }
+}
+async function basculerLien() {
+  const t = T[E.lang], z = $("#panneau-lien"), b = $("#b-lien");
+  if (!z.hidden) { z.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
+  const lp = lienParticipant(E.res.code, E.res.langue);
+  z.innerHTML = `<h2>${t.lienPart}</h2><p class="lien-grand"><a href="${esc(lp)}">${esc(sansProtocole(lp))}</a></p><p>${t.code} : <span class="code-grand">${esc(E.res.code)}</span></p><div class="qr-boite">${await qrSvg(lp)}</div><div class="actions"><button class="btn" type="button" id="z-proj">${t.projeterQr}</button><button class="btn second" type="button" id="z-cp">${t.copier}</button></div>`;
+  z.hidden = false; b.setAttribute("aria-expanded", "true");
+  $("#z-proj").addEventListener("click", () => projeterQr(E.res.code, E.res.langue));
+  $("#z-cp").addEventListener("click", (e) => copier(lp, e.currentTarget, E.lang));
+}
+async function entrerProjection() {
+  document.body.classList.add("projection");
+  if (E.res.n < 5) await majAttente();
+  try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch {}
+}
+function sortirProjection() {
+  document.body.classList.remove("projection");
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
+}
+async function exporterCsv() {
+  let r;
+  try { r = await fetch(`/api/mslq/r/${E.code}/csv?lang=${E.lang}`, { headers: { "x-cle": E.cle }, cache: "no-store" }); } catch { return; }
+  if (!r.ok) return;
+  const u = URL.createObjectURL(await r.blob()), a = document.createElement("a");
+  a.href = u; a.download = `comment-j-apprends-${E.code}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10e3);
+}
+async function supprimerSession() {
+  const t = T[E.lang];
+  if (!confirm(t.confirmerSuppr(E.res.titre, E.res.n))) return;
+  let r;
+  try { r = await api(`/r/${E.code}`, { method: "DELETE", headers: { "x-cle": E.cle } }); } catch { return; }
+  if (!r.ok) return;
+  clearInterval(E.minuteur);
+  local.ecrire("cja-sessions", mesSessions().filter((x) => x.code !== E.code));
+  document.body.classList.remove("attente");
+  afficher(`<h1>${t.supprimee}</h1><p><a class="btn" href="${BASE[E.lang]}/${SEG[E.lang].creer}">${t.nouvelle}</a></p>`, t.supprimee);
+}
+
+// --- démarrage ---------------------------------------------------------------------------------------------------
+entete();
+if (E.mode === "creer") vueCreer();
+else if (E.mode === "resultats") vueResultats();
+else if (E.mode === "participant") vueParticipant();
+else vueLibre();
+</script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entraînement avant Scratch</title>
+<meta name="description" content="Un entraînement à l’écran de Scratch : six missions courtes avant d’ouvrir le vrai Scratch.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<!-- Co-créé avec Claude Opus 5.5 -->
+<style>
+:root{--acc:#1d6b73;--ink:#1f2933;--mut:#5b6670;--bg:#f4f6f8;--line:#d9dee3}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;font-weight:600}
+.btn.sec{background:#fff;color:var(--acc);border:2px solid var(--acc);padding:7px 14px}
+.ecran{max-width:760px;margin:0 auto;padding:28px 20px;line-height:1.5}
+.ecran h1{font-size:26px;margin:0 0 12px}
+.ecran li{margin:6px 0}
+.carte{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:14px 0}
+.schema{display:grid;grid-template-columns:1fr 1.4fr 1.2fr;gap:8px;margin:12px 0}
+.schema div{border-radius:8px;padding:10px;text-align:center;font-weight:600;font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1;min-width:220px}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--acc)}
+.dot.cur{outline:3px solid var(--acc);outline-offset:1px}
+.consigne{margin:6px 0 0;line-height:1.45;font-size:15px}
+.consigne p{margin:4px 0}
+.consigne ol{margin:4px 0 0 20px;padding:0}
+main{display:grid;grid-template-columns:250px 1fr 420px;min-height:540px}
+@media (max-width:1100px){main{grid-template-columns:230px 1fr}.scene{grid-column:1/-1;order:-1;border-left:0;border-bottom:1px solid var(--line)}}
+@media (max-width:620px){main{grid-template-columns:1fr}}
+#palette{background:#fff;border-right:1px solid var(--line);padding:10px 10px 80px;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.cat{font-size:13px;font-weight:700;color:var(--mut);margin:8px 0 0;display:flex;align-items:center;gap:6px}
+.cat i{width:14px;height:14px;border-radius:50%;display:inline-block}
+#extbtn{position:absolute;left:10px;bottom:10px;width:56px;height:56px;border-radius:10px;border:0;background:#4C97FF;color:#fff;font-size:30px;line-height:1}
+#extbtn small{display:block;font-size:10px;line-height:1;margin-top:2px}
+#script{position:relative;background-color:#f9f9fb;background-image:radial-gradient(#d9dde3 1px,transparent 1px);background-size:20px 20px;padding:24px;overflow:auto;min-height:420px}
+#stack{display:flex;flex-direction:column;align-items:flex-start;min-height:40px}
+.vide{color:var(--mut);font-size:14px;border:2px dashed var(--line);border-radius:8px;padding:14px 18px;background:rgba(255,255,255,.7)}
+#marker{position:absolute;display:none;width:150px;height:6px;border-radius:3px;background:#575e75;opacity:.55;pointer-events:none}
+.scene{padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff;border-left:1px solid var(--line)}
+.barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.drapeau,.arret{background:#fff;border:2px solid var(--line);border-radius:8px;width:46px;height:40px;font-size:22px;line-height:1}
+.drapeau{color:#4CBF56}.arret{color:#EC5959}
+.drapeau:hover,.arret:hover{background:#eef6ff}
+.stage{position:relative;width:100%;max-width:480px;aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.info{font-size:13px;color:var(--mut)}
+.msg{border-radius:8px;padding:10px 12px;background:#eef2f5;line-height:1.45;min-height:46px;font-size:15px}
+.msg.ok{background:#e3f4ec;color:#0b5e3f}
+.msg.ko{background:#fdeeee;color:#7d1d1d}
+.msg .btn{margin-top:8px;display:block}
+.blk{display:inline-flex;align-items:center;gap:5px;color:#fff;font-size:14px;font-weight:600;padding:8px 10px;border-radius:6px;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none;white-space:nowrap;border:1px solid rgba(0,0,0,.2);min-height:38px}
+.blk input{width:48px;border:0;border-radius:14px;padding:3px 6px;font:inherit;font-weight:600;color:#575e75;text-align:center;background:#fff}
+.blk input:read-only{cursor:grab}
+.hat{border-radius:20px 20px 6px 6px;padding-top:13px}
+.flagic{color:#4CBF56;background:#fff;border-radius:4px;padding:0 3px;font-size:15px}
+.cwrap{display:flex;flex-direction:column;align-items:flex-start}
+.chead{border-radius:6px 6px 0 6px}
+.cinner{border-left:18px solid;min-height:30px;min-width:130px;display:flex;flex-direction:column;align-items:flex-start}
+.cfoot{width:130px;height:18px;border-radius:0 0 6px 6px}
+.glow{box-shadow:0 0 0 2px #fff,0 0 12px 5px #ffd84a}
+.ghost{position:fixed;z-index:1000;pointer-events:none;opacity:.88;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.ghost .stackg{display:flex;flex-direction:column;align-items:flex-start}
+#menu{position:fixed;z-index:1100;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:4px;display:flex;flex-direction:column}
+#menu button{border:0;background:#fff;text-align:left;padding:8px 14px;border-radius:6px}
+#menu button:hover{background:#eef2f5}
+#modal{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:center;justify-content:center;z-index:1200;padding:16px}
+#modal .boite{background:#fff;border-radius:12px;padding:18px;max-width:640px;width:100%}
+.exts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.exts button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:14px 8px;text-align:center}
+.exts button b{display:block;font-size:15px;margin-top:6px}
+.exts button span{font-size:30px}
+.exts button:disabled{opacity:.45;cursor:not-allowed}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:1300}
+.pied{font-size:12px;color:var(--mut);text-align:right;padding:6px 12px}
+
+/* Site guillaumetschupp.com : charte GT */
+:root{--acc:#1D6871;--ink:#15191B;--mut:#58646A;--bg:#F5F6F3;--line:#D9DFDB}
+body{font-family:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;letter-spacing:.01em}
+h1,h2,h3{font-family:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif}
+.gtband{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
+.gtband a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.gtband a:hover{text-decoration:underline}
+.gtband img{width:22px;height:22px;display:block}
+.gtband .gtp{margin-left:auto;font-size:13.6px;color:var(--mut);background:#E2EEEE;border-radius:999px;padding:3px 10px}
+</style>
+</head>
+<body>
+<div class="gtband"><a href="/" aria-label="Accueil de guillaumetschupp.com"><img src="/medias/gt-marque-petite.svg" alt="" width="22" height="22"></a><a href="/outils/simulateurs-programmation">← Les trois simulateurs</a><span class="gtp">Prototype en test, pas un produit fini</span></div>
+
+<section id="intro" class="ecran">
+  <h1>Avant d'ouvrir Scratch</h1>
+  <div class="carte">
+    <p>Ce jeu reprend l'écran de Scratch. À gauche se trouvent les blocs, au milieu votre programme, à droite la scène où le personnage exécute vos instructions.</p>
+    <div class="schema" aria-hidden="true">
+      <div style="background:#e8f0fe">Blocs</div>
+      <div style="background:#f1f1f5">Programme</div>
+      <div style="background:#eaf7ef">Scène</div>
+    </div>
+    <p>Six missions courtes vous attendent, pour une dizaine de minutes. Quand vous les aurez réussies, vous ouvrirez le vrai Scratch et vous y retrouverez les mêmes blocs, avec les mêmes couleurs.</p>
+  </div>
+  <button class="btn" id="commencer">Commencer</button>
+  <button class="btn sec" id="reprendre" hidden>Reprendre</button>
+  <p class="pied" style="text-align:left;margin-top:22px">Les blocs imitent ceux de Scratch, un projet de la Scratch Foundation (scratch.mit.edu). Ce jeu n’y est pas lié. Rien n’est enregistré : en rechargeant la page, vous recommencez au début. Co-créé avec Claude Opus 5.5.</p>
+</section>
+
+<section id="jeu" hidden>
+  <header>
+    <div class="top">
+      <h1 id="mtitre">Mission</h1>
+      <div class="dots" id="dots"></div>
+      <button class="btn sec" id="indice">Un indice</button>
+      <button class="btn sec" id="recommencer">Recommencer la mission</button>
+    </div>
+    <div class="consigne" id="consigne"></div>
+  </header>
+  <main>
+    <div id="palette">
+      <div id="blocs" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"></div>
+      <button id="extbtn" title="Ajouter une extension" aria-label="Ajouter une extension">⊞<small>Extension</small></button>
+    </div>
+    <div id="script"><div id="stack"></div><div id="marker"></div></div>
+    <div class="scene">
+      <div class="barre">
+        <button class="drapeau" id="go" title="Drapeau vert" aria-label="Lancer le programme">⚑</button>
+        <button class="arret" id="stop" title="Arrêter" aria-label="Arrêter le programme">■</button>
+        <span class="info" id="info"></span>
+      </div>
+      <div class="stage"><canvas id="pen" width="480" height="360"></canvas><canvas id="spr" width="480" height="360"></canvas></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </main>
+  <div class="pied">Co-créé avec Claude Opus 5.5</div>
+</section>
+
+<section id="fin" class="ecran" hidden>
+  <h1>Vous êtes prêt·e pour Scratch</h1>
+  <p id="bilan"></p>
+  <div class="carte">
+    <p><b>Ce que vous retrouverez dans Scratch</b></p>
+    <ul>
+      <li>Un programme démarre sous le bloc jaune « quand ⚑ est cliqué ».</li>
+      <li>Les blocs s'accrochent les uns sous les autres. En tirant un bloc, vous emportez aussi ceux qui sont dessous.</li>
+      <li>Pour supprimer un bloc, glissez-le vers la liste des blocs, à gauche.</li>
+      <li>Le stylo est une extension : bouton bleu en bas à gauche, puis « Stylo ».</li>
+      <li>Un clic droit sur un bloc, puis « Dupliquer », copie ce bloc et ceux qui sont dessous.</li>
+      <li>Commencez vos programmes de dessin par « effacer tout », « aller à x: 0 y: 0 » et « s'orienter à 90 ».</li>
+      <li>Pour garder votre travail, ouvrez le menu Fichier, puis « Sauvegarder sur votre ordinateur ».</li>
+    </ul>
+  </div>
+  <div class="carte">
+    <p><b>À vous maintenant</b> : ouvrez scratch.mit.edu, cliquez sur « Créer », ajoutez l'extension Stylo et refaites le carré.</p>
+  </div>
+  <button class="btn sec" id="rejouer">Revoir les missions</button>
+  <p class="pied">Co-créé avec Claude Opus 5.5</p>
+</section>
+
+<div id="modal" hidden>
+  <div class="boite" role="dialog" aria-label="Choisir une extension">
+    <b>Choisir une extension</b>
+    <div class="exts">
+      <button disabled><span>♫</span><b>Musique</b></button>
+      <button id="extstylo"><span>✎</span><b>Stylo</b></button>
+      <button disabled><span>🔊</span><b>Synthèse vocale</b></button>
+    </div>
+    <p style="margin:12px 0 0"><button class="btn sec" id="fermermodal">Retour</button></p>
+  </div>
+</div>
+<div id="menu" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s);};
+var CAT={ev:{n:'Événements',c:'#FFBF00',b:'#CC9900'},mo:{n:'Mouvement',c:'#4C97FF',b:'#3373CC'},co:{n:'Contrôle',c:'#FFAB19',b:'#CF8B17'},st:{n:'Stylo',c:'#0FBD8C',b:'#0B8E69'}};
+var DEF={
+  flag:{cat:'ev',hat:true,lab:['quand',{i:'⚑'},'est cliqué'],d:[]},
+  move:{cat:'mo',lab:['avancer de',0,'pas'],d:[10]},
+  turnR:{cat:'mo',lab:['tourner ↻ de',0,'degrés'],d:[15]},
+  turnL:{cat:'mo',lab:['tourner ↺ de',0,'degrés'],d:[15]},
+  go:{cat:'mo',lab:['aller à x:',0,'y:',1],d:[0,0]},
+  point:{cat:'mo',lab:["s'orienter à",0],d:[90]},
+  repeat:{cat:'co',c:true,lab:['répéter',0,'fois'],d:[10]},
+  clear:{cat:'st',lab:['effacer tout'],d:[]},
+  down:{cat:'st',lab:["stylo en position d'écriture"],d:[]},
+  up:{cat:'st',lab:['relever le stylo'],d:[]}
+};
+var uid=0;
+function mk(t,a){return {id:++uid,t:t,a:(a||DEF[t].d).slice(),k:DEF[t].c?[]:null};}
+function mkc(t,a,kids){var b=mk(t,a);b.k=kids;return b;}
+function cl(b){return {id:++uid,t:b.t,a:b.a.slice(),k:b.k?b.k.map(cl):null};}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0;}
+var TOUS=['flag','move','turnR','turnL','go','point','repeat','clear','down','up'];
+
+function dist(a,b){return Math.hypot(b.x-a.x,b.y-a.y);}
+function ang(r){var d=r*180/Math.PI;d=((d+180)%360+360)%360-180;return d;}
+function merge(st){
+  var s=[];
+  st.forEach(function(t){
+    var L=Math.hypot(t.x2-t.x1,t.y2-t.y1);if(L<0.5)return;
+    var p=s[s.length-1];
+    if(p&&Math.hypot(p.x2-t.x1,p.y2-t.y1)<1){
+      var a1=Math.atan2(p.y2-p.y1,p.x2-p.x1),a2=Math.atan2(t.y2-t.y1,t.x2-t.x1);
+      if(Math.abs(ang(a2-a1))<1){p.x2=t.x2;p.y2=t.y2;return;}
+    }
+    s.push({x1:t.x1,y1:t.y1,x2:t.x2,y2:t.y2});
+  });
+  return s;
+}
+function poly(st,k,ext){
+  var s=merge(st),n=s.length,i;
+  if(!n)return {ok:false,s:s,msg:"Rien n'a été tracé. Le stylo est-il posé avant le mouvement ?"};
+  if(n<k)return {ok:false,s:s,msg:'Le tracé compte '+n+(n>1?' côtés':' côté')+'. Il en faut '+k+'.'};
+  if(n>k)return {ok:false,s:s,msg:'Le tracé compte '+n+' traits au lieu de '+k+'.'};
+  var L=s.map(function(t){return Math.hypot(t.x2-t.x1,t.y2-t.y1);});
+  var m=L.reduce(function(a,b){return a+b;},0)/n;
+  for(i=0;i<n;i++){var t=s[i],u=s[(i+1)%n];if(Math.hypot(t.x2-u.x1,t.y2-u.y1)>3)return {ok:false,s:s,msg:"La figure n'est pas fermée."};}
+  if(m<40)return {ok:false,s:s,msg:'Les côtés sont trop courts pour bien voir la figure.'};
+  if(L.some(function(l){return Math.abs(l-m)>m*0.06;}))return {ok:false,s:s,msg:"Les côtés n'ont pas tous la même longueur."};
+  for(i=0;i<n;i++){var a=s[i],b=s[(i+1)%n];var d=ang(Math.atan2(b.y2-b.y1,b.x2-b.x1)-Math.atan2(a.y2-a.y1,a.x2-a.x1));if(Math.abs(Math.abs(d)-ext)>3)return {ok:false,s:s,msg:'Les virages ne font pas tous '+ext+' degrés.'};}
+  return {ok:true,s:s};
+}
+function R(kind,text){return {kind:kind,text:text};}
+
+var m6=0;
+var MIS=[
+ {titre:'Le drapeau vert',
+  html:'<ol><li>Glissez le bloc jaune « quand ⚑ est cliqué » dans la zone du milieu.</li><li>Accrochez « avancer de 10 pas » juste en dessous.</li><li>Cliquez sur le 10 et remplacez-le par 100.</li><li>Cliquez sur le drapeau vert, au-dessus de la scène.</li></ol>',
+  pal:['flag','move','turnR'],start:function(){return [];},spr:{x:-150,y:0,d:90},reset:true,
+  indices:["Le bloc bleu doit être collé sous le bloc jaune. Pendant que vous le déplacez, une barre grise montre où il va s'accrocher.","Pour changer le nombre, cliquez dans le petit ovale blanc du bloc posé au milieu, pas dans celui de la liste."],
+  check:function(r){var d=Math.round(dist(r.start,r.end));
+    if(d>=99)return R('ok','Le personnage a avancé de '+d+' pas. Dans Scratch aussi, un programme démarre quand on clique sur le drapeau vert.');
+    return R('ko','Le personnage a avancé de '+d+' pas. Il en faut 100 : changez le nombre dans le bloc bleu.');}},
+ {titre:'Le stylo',
+  html:"<p>Le personnage avance, mais il ne laisse aucune trace.</p><ol><li>Dans Scratch, le stylo est une extension. Cliquez sur le bouton bleu en bas à gauche de la liste des blocs, puis choisissez « Stylo ».</li><li>Placez « stylo en position d'écriture » entre le bloc jaune et « avancer ».</li><li>Lancez avec le drapeau vert.</li></ol>",
+  pal:['flag','move','turnR','turnL','clear','down','up'],start:function(){return [mk('flag'),mk('move',[100])];},spr:{x:-150,y:0,d:90},reset:true,
+  indices:["Le bouton des extensions est le carré bleu tout en bas de la liste des blocs, comme dans Scratch.","Un programme s'exécute de haut en bas : le stylo doit être posé avant que le personnage avance."],
+  check:function(r){var tot=r.strokes.reduce(function(a,t){return a+Math.hypot(t.x2-t.x1,t.y2-t.y1);},0);
+    if(tot>=95)return R('ok',"Le trait est tracé. Le stylo reste posé tant qu'on ne le relève pas.");
+    if(!r.strokes.length)return R('ko',ext?"Le personnage a bougé sans rien tracer. Le stylo doit être posé avant le mouvement.":"Le stylo n'est pas encore disponible. Cliquez d'abord sur le bouton bleu en bas à gauche de la liste des blocs.");
+    return R('ko','Le trait est trop court. Faites avancer le personnage de 100 pas.');}},
+ {titre:'Un carré, bloc par bloc',
+  html:"<p>Dessinez un carré de 100 pas de côté, sans boucle. Avancez, tournez de 90 degrés, et recommencez jusqu'à fermer le carré.</p><p>Astuce de Scratch : un clic droit sur un bloc, puis « Dupliquer », copie ce bloc et ceux qui sont accrochés dessous.</p>",
+  pal:['flag','move','turnR','turnL','clear','down','up'],start:function(){return [mk('flag'),mk('clear'),mk('down')];},spr:{x:-50,y:50,d:90},reset:true,
+  indices:["Il faut quatre fois la même paire de blocs : « avancer de 100 pas », puis « tourner ↻ de 90 degrés ».","Faites un clic droit sur « avancer », choisissez « Dupliquer », puis cliquez sous le dernier bloc pour y poser la copie."],
+  check:function(r){var p=poly(r.strokes,4,90);
+    if(p.ok)return R('ok',r.rep?'Carré réussi, et vous avez déjà trouvé la boucle. La mission suivante la présente.':'Carré réussi, avec quatre fois les deux mêmes blocs. La mission suivante montre comment éviter de les répéter.');
+    return R('ko',p.msg);}},
+ {titre:'La boucle',
+  html:"<p>Refaites le carré avec le bloc orange « répéter 10 fois ».</p><ol><li>Glissez « répéter » sous le stylo.</li><li>Placez un seul « avancer de 100 pas » et un seul « tourner ↻ de 90 degrés » à l'intérieur.</li><li>Changez 10 en 4, puis lancez.</li></ol>",
+  pal:['flag','move','turnR','turnL','repeat','clear','down','up'],start:function(){return [mk('flag'),mk('clear'),mk('down')];},spr:{x:-50,y:50,d:90},reset:true,
+  indices:["Les blocs à répéter se glissent dans la mâchoire du bloc orange, pas en dessous.","Un carré a quatre côtés : la boucle doit tourner 4 fois."],
+  check:function(r){var p=poly(r.strokes,4,90);
+    if(p.ok&&r.rep&&r.mt<=2)return R('ok','Un seul « avancer » et un seul « tourner » suffisent : la boucle répète les instructions à votre place.');
+    if(p.ok&&!r.rep)return R('ko','Le carré est juste, mais sans boucle. Utilisez le bloc orange « répéter ».');
+    if(p.ok)return R('ko',"Le carré est juste. Gardez un seul « avancer » et un seul « tourner », à l'intérieur de la boucle.");
+    if(r.rep)return R('ko',p.msg+' Combien de fois la boucle doit-elle tourner ?');
+    return R('ko',p.msg);}},
+ {titre:'Le programme qui ne marche pas',
+  html:"<p>Ce programme devrait dessiner un triangle de 120 pas de côté. Lancez-le, observez ce qu'il fait, puis corrigez-le. Il contient deux erreurs.</p>",
+  pal:TOUS,start:function(){return [mk('flag'),mk('clear'),mk('up'),mk('go',[-60,-60]),mk('point',[90]),mkc('repeat',[3],[mk('move',[120]),mk('turnL',[60])]),mk('down')];},spr:{x:0,y:0,d:90},reset:true,
+  indices:["Première erreur : le stylo est posé à la fin, quand le personnage a déjà fini de bouger.","Deuxième erreur : en trois virages, le personnage doit faire un tour complet, soit 360 divisé par 3."],
+  check:function(r){var p=poly(r.strokes,3,120);
+    if(p.ok)return R('ok','Triangle réussi. Vous venez de déboguer : observer, supposer une cause, tester une correction.');
+    if(!r.strokes.length)return R('ko','Rien ne se dessine. À quel moment le stylo est-il posé ?');
+    return R('ko',p.msg+' Pour fermer un triangle, le personnage fait un tour complet en trois virages.');}},
+ {titre:'Repartir de zéro',
+  html:"<p>Jusqu'ici, le jeu remettait le personnage au départ à chaque lancement. Scratch ne le fait pas : le personnage repart de là où il s'est arrêté, et les anciens traits restent.</p><ol><li>Lancez une fois ce programme pour voir le problème.</li><li>Ajoutez juste sous le bloc jaune « effacer tout », « aller à x: 0 y: 0 » et « s'orienter à 90 ».</li><li>Lancez deux fois : le dessin doit rester le même.</li></ol>",
+  pal:TOUS,start:function(){return [mk('flag'),mk('down'),mkc('repeat',[4],[mk('move',[100]),mk('turnR',[90])])];},spr:{x:70,y:-30,d:135},reset:false,
+  prep:function(){line(-180,120,-90,150);line(-90,150,-60,60);line(70,-30,141,-101);line(141,-101,70,-172);},
+  indices:["Le bloc « effacer tout » est dans la catégorie Stylo ; « aller à x: 0 y: 0 » et « s'orienter à 90 » sont dans Mouvement.","Placez « aller à » avant de poser le stylo, sinon le personnage trace un trait en rejoignant le centre."],
+  check:function(r){var p=poly(r.strokes,4,90);var s0=p.s&&p.s[0];
+    var dep=!!(s0&&Math.hypot(s0.x1,s0.y1)<2&&Math.abs(s0.y2-s0.y1)<1&&s0.x2>s0.x1);
+    if(p.ok&&r.cleared&&dep){m6++;if(m6>=2)return R('ok','Le dessin repart toujours du même endroit. Prenez cette habitude dans Scratch : vos essais deviennent comparables.');return R('mid','Bien. Lancez une deuxième fois pour vérifier que le dessin ne bouge pas.');}
+    m6=0;
+    if(!r.cleared)return R('ko','Les anciens traits sont toujours là. Ajoutez « effacer tout » en haut du programme.');
+    if(!dep)return R('ko',"Le carré ne part pas du centre vers la droite. Ajoutez « aller à x: 0 y: 0 » et « s'orienter à 90 », avant de poser le stylo.");
+    return R('ko',p.msg);}}
+];
+
+var cur=0,script=[],ext=false,essais=0,perMis=[0,0,0,0,0,0],done=[false,false,false,false,false,false],debut=0,hintIdx=0,running=false,stopFlag=false,mode='libre',reqId=0;
+
+function send(type,extra){if(window.parent===window)return;try{var m={atelier:1,type:type};for(var k in extra)m[k]=extra[k];parent.postMessage(m,'*');}catch(e){}}
+function save(){send('memoriser',{valeur:{cur:cur,done:done,ext:ext,essais:essais,perMis:perMis,debut:debut}});}
+function nDone(){return done.filter(Boolean).length;}
+function minutes(){return debut?Math.round((Date.now()-debut)/6000)/10:0;}
+function sendResult(){var n=nDone();send('resultat',{id:++reqId,resultat:{scores:{missions:n,essais:essais,minutes:minutes()},donnees:{essais_par_mission:perMis},resume:n+' missions sur 6, '+essais+' lancements, '+minutes()+' min'}});}
+
+/* ---------- rendu des blocs ---------- */
+function blkEl(b,statique){
+  var D=DEF[b.t],C=CAT[D.cat];
+  var h=document.createElement('div');
+  h.className='blk'+(D.hat?' hat':'')+(D.c?' chead':'');
+  h.style.background=C.c;h.style.borderColor=C.b;
+  D.lab.forEach(function(p){
+    if(typeof p==='string'){var s=document.createElement('span');s.textContent=p;h.appendChild(s);}
+    else if(typeof p==='number'){
+      var i=document.createElement('input');i.value=b.a[p];i.setAttribute('inputmode','decimal');i.setAttribute('aria-label','valeur');
+      if(statique){i.readOnly=true;i.tabIndex=-1;}
+      else{
+        i.addEventListener('pointerdown',function(e){e.stopPropagation();});
+        i.addEventListener('input',function(){b.a[p]=i.value;});
+        i.addEventListener('focus',function(){i.select();});
+        i.addEventListener('keydown',function(e){if(e.key==='Enter')i.blur();});
+      }
+      h.appendChild(i);
+    } else {var f=document.createElement('span');f.className='flagic';f.textContent=p.i;h.appendChild(f);}
+  });
+  if(!D.c){h.dataset.id=b.id;return h;}
+  var w=document.createElement('div');w.className='cwrap';w.dataset.id=b.id;w.appendChild(h);
+  var inn=document.createElement('div');inn.className='cinner';inn.style.borderLeftColor=C.c;w.appendChild(inn);
+  if(statique&&b.k)b.k.forEach(function(k){inn.appendChild(blkEl(k,true));});
+  var f2=document.createElement('div');f2.className='cfoot';f2.style.background=C.c;w.appendChild(f2);
+  return w;
+}
+var SL=[];
+function renderScript(){
+  var host=$('#stack');host.innerHTML='';SL=[{list:script,index:0,el:host,pos:'top'}];
+  if(!script.length){var v=document.createElement('div');v.className='vide';v.textContent='Glissez des blocs ici';host.appendChild(v);return;}
+  renderList(script,host);
+}
+function renderList(list,host){
+  list.forEach(function(b,i){
+    var el=blkEl(b,false);host.appendChild(el);
+    var head=b.k?el.firstChild:el;
+    head.addEventListener('pointerdown',function(e){startDragScript(e,list,i,head);});
+    head.addEventListener('contextmenu',function(e){e.preventDefault();openMenu(e,list,i);});
+    if(b.k){var inn=el.querySelector('.cinner');SL.push({list:b.k,index:0,el:inn,pos:'inner'});renderList(b.k,inn);}
+    SL.push({list:list,index:i+1,el:el,pos:'after'});
+  });
+}
+function renderPal(){
+  var p=$('#blocs');p.innerHTML='';var M=MIS[cur];var last=null;
+  M.pal.forEach(function(t){
+    var c=DEF[t].cat;if(c==='st'&&!ext)return;
+    if(c!==last){var h=document.createElement('div');h.className='cat';h.innerHTML='<i style="background:'+CAT[c].c+'"></i>'+CAT[c].n;p.appendChild(h);last=c;}
+    var el=blkEl(mk(t),true);
+    var head=DEF[t].c?el.firstChild:el;
+    head.addEventListener('pointerdown',function(e){if(running||e.button===2)return;e.preventDefault();begin(e,[mk(t)],null,el);});
+    p.appendChild(el);
+  });
+  $('#extbtn').style.display=M.pal.some(function(t){return DEF[t].cat==='st';})?'block':'none';
+}
+
+/* ---------- glisser-déposer ---------- */
+var drag=null;
+function inRect(e,r){return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
+function isHat(b){return !!DEF[b.t].hat;}
+function okSlot(s,pay){
+  var topHat=script[0]&&isHat(script[0]);
+  if(isHat(pay[0]))return s.list===script&&s.index===0&&!topHat;
+  if(s.list===script&&s.index===0&&topHat)return false;
+  return true;
+}
+function slotPt(s){var r=s.el.getBoundingClientRect();if(s.pos==='top')return {x:r.left,y:r.top};if(s.pos==='inner')return {x:r.left,y:r.top};return {x:r.left,y:r.bottom};}
+function begin(e,pay,from,srcEl,sticky){
+  closeMenu();
+  var r=srcEl.getBoundingClientRect();
+  var g=document.createElement('div');g.className='ghost';var st=document.createElement('div');st.className='stackg';
+  pay.forEach(function(b){st.appendChild(blkEl(b,true));});g.appendChild(st);document.body.appendChild(g);
+  drag={pay:pay,from:from,ghost:g,offx:sticky?10:e.clientX-r.left,offy:sticky?10:e.clientY-r.top,slot:null,sticky:!!sticky};
+  move(e);
+}
+function startDragScript(e,list,i,head){
+  if(running||e.button===2)return;e.preventDefault();
+  var pay=list.splice(i);begin(e,pay,{list:list,index:i},head);renderScript();move(e);
+}
+function move(e){
+  if(!drag)return;var gx=e.clientX-drag.offx,gy=e.clientY-drag.offy;
+  drag.ghost.style.left=gx+'px';drag.ghost.style.top=gy+'px';drag.slot=null;
+  var sc=$('#script'),sa=sc.getBoundingClientRect(),mkr=$('#marker');
+  if(inRect(e,sa)){
+    var best=null,bd=1e12;
+    SL.forEach(function(s){if(!okSlot(s,drag.pay))return;var p=slotPt(s);var d=Math.pow(p.x-gx,2)*0.35+Math.pow(p.y-gy,2);if(d<bd){bd=d;best=s;}});
+    drag.slot=best;
+    if(best){var p=slotPt(best);mkr.style.display='block';mkr.style.left=(p.x-sa.left+sc.scrollLeft)+'px';mkr.style.top=(p.y-sa.top+sc.scrollTop-3)+'px';}
+    else mkr.style.display='none';
+  } else mkr.style.display='none';
+}
+function drop(e){
+  if(!drag)return;var d=drag;drag=null;d.ghost.remove();$('#marker').style.display='none';
+  if(inRect(e,$('#palette').getBoundingClientRect())){if(d.from)toast('Bloc supprimé.');renderScript();return;}
+  if(d.slot){Array.prototype.splice.apply(d.slot.list,[d.slot.index,0].concat(d.pay));}
+  else if(d.from){Array.prototype.splice.apply(d.from.list,[d.from.index,0].concat(d.pay));}
+  else if(isHat(d.pay[0])&&script[0]&&isHat(script[0])){toast('Un seul bloc « quand ⚑ est cliqué » suffit.');}
+  renderScript();
+}
+window.addEventListener('pointermove',move);
+window.addEventListener('pointerup',function(e){if(drag&&!drag.sticky)drop(e);});
+window.addEventListener('pointerdown',function(e){if(drag&&drag.sticky){e.preventDefault();e.stopPropagation();drag.sticky=false;drop(e);}},true);
+
+/* ---------- menu clic droit ---------- */
+function openMenu(e,list,i){
+  if(running)return;var m=$('#menu');m.innerHTML='';
+  var b1=document.createElement('button');b1.textContent='Dupliquer';
+  b1.addEventListener('click',function(ev){var pay=list.slice(i).map(cl);closeMenu();begin(ev,pay,null,b1,true);});
+  var b2=document.createElement('button');b2.textContent='Supprimer le bloc';
+  b2.addEventListener('click',function(){list.splice(i,1);closeMenu();renderScript();});
+  m.appendChild(b1);m.appendChild(b2);m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';m.hidden=false;
+}
+function closeMenu(){$('#menu').hidden=true;}
+document.addEventListener('click',function(e){if(!$('#menu').contains(e.target))closeMenu();});
+
+/* ---------- scène ---------- */
+var P=$('#pen').getContext('2d'),SP=$('#spr').getContext('2d');
+var S={x:0,y:0,d:90,pen:false};
+function cx(x){return 240+x;}function cy(y){return 180-y;}
+function line(x1,y1,x2,y2){P.strokeStyle='#3B73D9';P.lineWidth=3;P.lineCap='round';P.beginPath();P.moveTo(cx(x1),cy(y1));P.lineTo(cx(x2),cy(y2));P.stroke();}
+function drawSpr(){
+  SP.clearRect(0,0,480,360);SP.save();SP.translate(cx(S.x),cy(S.y));SP.rotate((S.d-90)*Math.PI/180);
+  SP.beginPath();SP.moveTo(20,0);SP.lineTo(-13,-14);SP.lineTo(-6,0);SP.lineTo(-13,14);SP.closePath();
+  SP.fillStyle='#9966FF';SP.fill();SP.lineWidth=2;SP.strokeStyle='#5a35b0';SP.stroke();SP.restore();
+  $('#info').textContent='x : '+Math.round(S.x)+' · y : '+Math.round(S.y)+' · direction : '+Math.round(S.d);
+}
+function norm(d){d=((d+180)%360+360)%360-180;return d===-180?180:d;}
+function resetStage(){P.clearRect(0,0,480,360);var M=MIS[cur];S={x:M.spr.x,y:M.spr.y,d:M.spr.d,pen:false};if(M.prep)M.prep();drawSpr();}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function glow(id,on){var el=document.querySelector('#stack [data-id="'+id+'"]');if(!el)return;var h=el.classList.contains('cwrap')?el.firstChild:el;h.classList.toggle('glow',on);}
+
+async function execList(list,rec){for(var i=0;i<list.length;i++){if(stopFlag)throw 'stop';var b=list[i];glow(b.id,true);try{await execBlock(b,rec);}finally{glow(b.id,false);}}}
+async function execBlock(b,rec){
+  if(++rec.ops>4000){stopFlag=true;throw 'stop';}
+  var n,x0,y0,i;
+  switch(b.t){
+    case 'move':
+      n=num(b.a[0]);x0=S.x;y0=S.y;var rad=S.d*Math.PI/180,dx=Math.sin(rad)*n,dy=Math.cos(rad)*n;
+      var steps=Math.max(1,Math.min(30,Math.round(Math.abs(n)/6)));var px=x0,py=y0;
+      for(i=1;i<=steps;i++){if(stopFlag)throw 'stop';S.x=x0+dx*i/steps;S.y=y0+dy*i/steps;if(S.pen)line(px,py,S.x,S.y);px=S.x;py=S.y;drawSpr();await sleep(14);}
+      if(S.pen)rec.strokes.push({x1:x0,y1:y0,x2:S.x,y2:S.y});
+      break;
+    case 'turnR':S.d=norm(S.d+num(b.a[0]));drawSpr();await sleep(160);break;
+    case 'turnL':S.d=norm(S.d-num(b.a[0]));drawSpr();await sleep(160);break;
+    case 'go':x0=S.x;y0=S.y;S.x=num(b.a[0]);S.y=num(b.a[1]);if(S.pen){line(x0,y0,S.x,S.y);rec.strokes.push({x1:x0,y1:y0,x2:S.x,y2:S.y});}drawSpr();await sleep(160);break;
+    case 'point':S.d=norm(num(b.a[0]));drawSpr();await sleep(160);break;
+    case 'repeat':n=Math.max(0,Math.min(60,Math.round(num(b.a[0]))));for(i=0;i<n;i++){await execList(b.k,rec);await sleep(0);}break;
+    case 'clear':P.clearRect(0,0,480,360);rec.strokes=[];rec.cleared=true;await sleep(80);break;
+    case 'down':S.pen=true;await sleep(80);break;
+    case 'up':S.pen=false;await sleep(80);break;
+  }
+}
+function walk(list,f){list.forEach(function(b){f(b);if(b.k)walk(b.k,f);});}
+
+async function lancer(){
+  if(running||drag)return;closeMenu();
+  var M=MIS[cur];essais++;perMis[cur]++;
+  if(M.reset)resetStage();
+  var rec={strokes:[],cleared:false,ops:0,start:{x:S.x,y:S.y},end:null,rep:false,mt:0};
+  walk(script,function(b){if(b.t==='repeat')rec.rep=true;if(b.t==='move'||b.t==='turnR'||b.t==='turnL')rec.mt++;});
+  if(!script.length){show('ko',"La zone du milieu est vide. Glissez-y d'abord le bloc jaune « quand ⚑ est cliqué ».");save();return;}
+  if(!isHat(script[0])){show('ko','Rien ne démarre. Le drapeau vert lance seulement les blocs accrochés sous « quand ⚑ est cliqué ».');save();return;}
+  running=true;stopFlag=false;show('','Le programme tourne…');
+  var arrete=false;
+  try{await execList(script.slice(1),rec);}catch(e){if(e==='stop')arrete=true;else throw e;}
+  finally{running=false;}
+  rec.end={x:S.x,y:S.y};
+  if(arrete){show('ko','Programme arrêté.');save();return;}
+  var res=M.check(rec);
+  if(res.kind==='ok'&&!done[cur]){done[cur]=true;sendResult();}
+  show(res.kind,res.text,res.kind==='ok');
+  renderDots();save();
+}
+
+/* ---------- interface ---------- */
+function show(kind,text,suivant){
+  var m=$('#msg');m.className='msg'+(kind?' '+kind:'');m.innerHTML='';m.appendChild(document.createTextNode(text));
+  if(suivant){var b=document.createElement('button');b.className='btn';b.textContent=cur<MIS.length-1?'Mission suivante':'Terminer';b.addEventListener('click',function(){if(cur<MIS.length-1)goMission(cur+1);else fin();});m.appendChild(b);}
+}
+function toast(t){var el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){el.hidden=true;},2600);}
+function renderDots(){var d=$('#dots');d.innerHTML='';MIS.forEach(function(_,i){var s=document.createElement('span');s.className='dot'+(done[i]?' ok':'')+(i===cur?' cur':'');s.title='Mission '+(i+1);d.appendChild(s);});}
+function goMission(i){
+  cur=i;m6=0;hintIdx=0;if(i>=2)ext=true;
+  var M=MIS[i];script=M.start();renderScript();renderPal();resetStage();
+  $('#mtitre').textContent='Mission '+(i+1)+' sur '+MIS.length+' · '+M.titre;
+  $('#consigne').innerHTML=M.html;renderDots();
+  show('','Lisez la consigne, construisez le programme, puis cliquez sur le drapeau vert.');
+  $('#intro').hidden=true;$('#fin').hidden=true;$('#jeu').hidden=false;save();
+}
+function fin(){
+  $('#jeu').hidden=true;$('#fin').hidden=false;
+  $('#bilan').textContent='Missions réussies : '+nDone()+' sur 6. Lancements : '+essais+'. Durée : '+minutes()+' min.';
+  sendResult();save();
+}
+$('#commencer').addEventListener('click',function(){debut=Date.now();essais=0;perMis=[0,0,0,0,0,0];done=[false,false,false,false,false,false];ext=false;goMission(0);});
+$('#reprendre').addEventListener('click',function(){if(!debut)debut=Date.now();goMission(cur);});
+$('#rejouer').addEventListener('click',function(){goMission(0);});
+$('#go').addEventListener('click',lancer);
+$('#stop').addEventListener('click',function(){stopFlag=true;});
+$('#recommencer').addEventListener('click',function(){if(running)stopFlag=true;setTimeout(function(){goMission(cur);},50);});
+$('#indice').addEventListener('click',function(){var I=MIS[cur].indices;show('',I[Math.min(hintIdx,I.length-1)]);hintIdx++;});
+$('#extbtn').addEventListener('click',function(){$('#modal').hidden=false;});
+$('#fermermodal').addEventListener('click',function(){$('#modal').hidden=true;});
+$('#extstylo').addEventListener('click',function(){ext=true;$('#modal').hidden=true;renderPal();save();toast("L'extension Stylo est ajoutée : ses blocs verts sont en bas de la liste.");});
+
+window.addEventListener('message',function(e){
+  var d=e.data;if(!d||d.atelier!==1)return;
+  if(d.type==='init'){
+    mode=d.mode||'libre';
+    if(d.theme&&d.theme.principale)document.documentElement.style.setProperty('--acc',d.theme.principale);
+    var m=d.memoire;
+    if(m&&typeof m.cur==='number'){cur=Math.min(5,Math.max(0,m.cur));done=m.done||done;ext=!!m.ext;essais=m.essais||0;perMis=m.perMis||perMis;debut=m.debut||0;
+      if(nDone()>0||cur>0){$('#reprendre').hidden=false;$('#reprendre').textContent='Reprendre à la mission '+(cur+1);}}
+  }
+});
+send('pret',{});
+window.__jeu={setScript:function(s){script=s;renderScript();},mk:mk,mkc:mkc,lancer:lancer,go:goMission,etat:function(){return {cur:cur,done:done,S:S,essais:essais,ext:ext};},setExt:function(v){ext=v;renderPal();}};
+})();
+</script>
+</body>
+</html>

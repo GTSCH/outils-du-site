@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tout en 0 et 1</title>
+<meta name="description" content="Un simulateur pour découvrir comment une machine code les nombres, les images, les couleurs et les lettres avec des 0 et des 1. Pour les élèves de 5e à 8e HarmoS, en français et en allemand.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<!-- Tout en 0 et 1 · simulateur de Guillaume Tschupp, CC BY-NC-SA 4.0, d'après <DÉ>CODAGE (DEF-DGEO Vaud). Co-créé avec Claude Opus 5.5 -->
+<style>
+:root{
+  --nuit:#0f2a3d; --nuit2:#173a52; --nuit3:#21506e;
+  --lampe:#ffcf3f; --eteint:#2b4558; --halo:rgba(255,207,63,.55);
+  --papier:#f3f6f1; --grille:#dfe7e2; --encre:#142433; --doux:#4d6170;
+  --octo:#2fb8a5; --octo2:#1f8f80; --rouge:#d9363e; --vert-ok:#1f9d55;
+  --p-noir:#1e2329; --p-vert:#2f9e44; --p-bleu:#1c7ed6; --p-jaune:#fcc419;
+  --r:14px;
+  --f:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f);font-size:18px;line-height:1.45;color:#eaf2f6;background:var(--nuit);min-height:100vh;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--lampe);outline-offset:2px}
+.bits{font-family:var(--m);letter-spacing:.06em}
+
+/* barre du haut */
+.bord{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#0b2131;border-bottom:2px solid #08192a}
+.bord .nom{font-weight:800;font-size:19px;margin-right:auto;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 6px;border-radius:10px}
+.bord .nom svg{width:34px;height:34px}
+.prog{display:flex;align-items:center;gap:10px}
+.prog .oct{display:flex;gap:4px;padding:5px 7px;background:#061623;border-radius:999px}
+.prog i{display:block;width:13px;height:13px;border-radius:50%;background:var(--eteint);transition:background .3s,box-shadow .3s}
+.prog i.on{background:var(--lampe);box-shadow:0 0 8px var(--halo)}
+.prog i.neuf{animation:allume 1s ease-out}
+@keyframes allume{0%{transform:scale(2.2)}100%{transform:scale(1)}}
+.prog .n{font-size:15px;color:#a9c0cd;min-width:48px}
+.outils{display:flex;gap:6px;align-items:center}
+.pill{border:2px solid #34566f;background:transparent;border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700;color:#cfe0ea}
+.pill[aria-pressed=true]{background:#cfe0ea;color:#0b2131;border-color:#cfe0ea}
+@media (max-width:640px){.bord{gap:8px;padding:8px 10px}.bord .nom{font-size:16px}.prog i{width:10px;height:10px}.prog .oct{gap:3px;padding:4px 5px}.pill{padding:4px 9px;font-size:14px}}
+
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+
+/* accueil et carte */
+.accueil{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:center;padding:18px 0}
+@media (max-width:820px){.accueil{grid-template-columns:1fr}.accueil .octo-grand{order:-1;max-width:220px;margin:0 auto}}
+.octo-grand{width:100%;max-width:300px;display:block}
+.accueil h1{font-size:clamp(40px,7vw,74px);line-height:1;margin:0 0 18px;letter-spacing:-.01em}
+.accueil h1 .z{color:var(--lampe);text-shadow:0 0 22px var(--halo)}
+.accueil p{max-width:62ch;color:#d4e3ec;margin:0 0 14px}
+.accueil .note{font-size:15px;color:#9fb7c6}
+.btn{border:0;border-radius:12px;padding:13px 22px;background:var(--lampe);color:#1d1a08;font-weight:800;font-size:18px}
+.btn.sec{background:transparent;color:#e6f0f5;border:2px solid #4b6f88;padding:11px 20px}
+.btn:disabled{opacity:.4;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+.carte-titre{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:8px 0 16px}
+.carte-titre h2{margin:0;font-size:28px}
+.carte-titre p{margin:0;color:#a9c0cd;font-size:16px}
+.salles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;position:relative}
+@media (max-width:900px){.salles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.salles{grid-template-columns:1fr}}
+.salle{background:var(--nuit2);border:2px solid #24506d;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.salle.finale{background:#1d2f45;border-color:var(--lampe)}
+.salle .tete{display:flex;gap:12px;align-items:center}
+.salle .tete svg{width:58px;height:58px;flex:none}
+.salle h3{margin:0;font-size:21px;line-height:1.15}
+.salle .num{font-size:14px;color:#9fb7c6;font-weight:700}
+.salle ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.salle li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#0f2a3d;border:0;border-radius:10px;padding:9px 11px;font-size:16px}
+.salle li button:hover{background:#0b2131}
+.salle li i{width:16px;height:16px;border-radius:50%;background:var(--eteint);flex:none}
+.salle li i.on{background:var(--lampe);box-shadow:0 0 8px var(--halo)}
+.salle .vie{align-self:flex-start;background:none;border:0;color:var(--octo);font-weight:700;font-size:15px;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+
+/* mission */
+.mission{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:900px){.mission{grid-template-columns:1fr}}
+.m-tete{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.m-tete .ou{font-size:15px;color:#9fb7c6;font-weight:700;margin:0 0 2px}
+.m-tete h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.1}
+.m-tete .num{margin-left:auto;font-size:15px;color:#9fb7c6}
+.etabli{background:var(--papier);color:var(--encre);border-radius:var(--r);padding:18px;min-height:300px;
+  background-image:linear-gradient(var(--grille) 1px,transparent 1px),linear-gradient(90deg,var(--grille) 1px,transparent 1px);background-size:24px 24px}
+.consigne{font-size:19px;margin:0 0 14px;max-width:62ch;background:var(--papier);padding:2px 0}
+.consigne b{font-weight:800}
+.cote{display:flex;flex-direction:column;gap:12px;position:sticky;top:76px}
+@media (max-width:900px){.cote{position:static}}
+.octo-bulle{display:flex;gap:10px;align-items:flex-start}
+.octo-bulle svg{width:84px;height:84px;flex:none}
+.bulle{background:#eaf7f4;color:#0e3b35;border-radius:14px;padding:12px 14px;font-size:17px;position:relative;flex:1;min-height:64px}
+.bulle:before{content:"";position:absolute;left:-8px;top:22px;border:8px solid transparent;border-left:0;border-right-color:#eaf7f4}
+.bulle.ok{background:#fff3c2;color:#3d3200}.bulle.ok:before{border-right-color:#fff3c2}
+.bulle.non{background:#ffe1e1;color:#5c1015}.bulle.non:before{border-right-color:#ffe1e1}
+.petits{display:flex;gap:8px;flex-wrap:wrap}
+.petits .btn{font-size:16px;padding:9px 14px}
+.indice{background:#0b2131;border-radius:12px;padding:10px 12px;font-size:16px;color:#d4e3ec}
+.indice b{color:var(--lampe)}
+
+/* réussite */
+.reussite{margin-top:16px;background:#0f2a3d;color:#eaf2f6;border-radius:12px;padding:16px 18px;border:2px solid var(--lampe)}
+.reussite h3{margin:0 0 6px;font-size:22px;color:var(--lampe)}
+.reussite p{margin:0 0 10px;max-width:64ch}
+
+/* lampes */
+.lampes{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.lampe{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--encre)}
+.lampe .poids{font-family:var(--m);font-weight:800;font-size:17px;background:#fff;border:2px solid #c9d6cf;border-radius:8px;min-width:46px;text-align:center;padding:2px 4px}
+.lampe .bulbe{width:54px;height:54px;border-radius:50%;background:#33495a;border:3px solid #1b2b38;transition:background .15s,box-shadow .15s;position:relative}
+.lampe .bulbe:after{content:"";position:absolute;left:14px;top:10px;width:12px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+.lampe.on .bulbe{background:var(--lampe);border-color:#d39a00;box-shadow:0 0 22px var(--halo)}
+.lampe .b{font-family:var(--m);font-weight:800;font-size:20px}
+.lampe[disabled]{cursor:default}
+.lampes.petit .bulbe{width:36px;height:36px}
+.lampes.petit .poids{min-width:36px;font-size:14px}
+.lampes.petit .b{font-size:16px}
+.lampes.petit{gap:6px}
+@media (max-width:420px){.lampe .bulbe{width:42px;height:42px}.lampe .poids{min-width:38px;font-size:15px}.lampes{gap:6px}}
+
+.affiche{font-family:var(--m);font-size:22px;font-weight:800;background:#0f2a3d;color:var(--lampe);border-radius:10px;padding:8px 14px;display:inline-block}
+.rangee{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0}
+
+/* galerie (mission 1) */
+.galerie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;max-width:520px}
+.galerie div{border:2px dashed #b7c7bf;border-radius:10px;padding:8px 4px;text-align:center;font-family:var(--m);font-weight:800;font-size:20px;color:#9aaba3;background:#fff}
+.galerie div.trouve{border-style:solid;border-color:var(--octo2);color:var(--encre);background:#e4f6f2}
+.galerie div.flash{animation:flash .8s}
+@keyframes flash{0%{background:var(--lampe)}100%{background:#e4f6f2}}
+
+/* porte et cadenas */
+.porte{width:120px;height:150px;border-radius:10px 10px 0 0;background:#5a3d27;border:4px solid #3a2616;position:relative;overflow:hidden;flex:none}
+.porte .battant{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#7a5332 0 18px,#6d4a2c 18px 20px);transform-origin:left center;transition:transform .7s}
+.porte.ouverte .battant{transform:perspective(300px) rotateY(-75deg)}
+.porte .lumiere{position:absolute;inset:0;background:var(--lampe)}
+.porte .code{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#0f2a3d;color:var(--lampe);font-family:var(--m);font-weight:800;font-size:28px;padding:2px 10px;border-radius:8px;z-index:2}
+.roues{display:flex;gap:8px}
+.roue{display:flex;flex-direction:column;align-items:center;gap:4px}
+.roue button{width:56px;height:40px;border-radius:10px;border:2px solid #b7c7bf;background:#fff;color:var(--encre);font-weight:800;font-size:18px}
+.roue span{font-family:var(--m);font-size:40px;font-weight:800;width:56px;text-align:center;background:#0f2a3d;color:#fff;border-radius:10px;padding:2px 0}
+.cadenas{font-size:15px;font-weight:800;padding:6px 10px;border-radius:8px;background:#e9eef0;color:var(--doux)}
+.cadenas.ouvert{background:var(--lampe);color:#1d1a08}
+
+/* grilles de pixels */
+.grille{display:grid;gap:0;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid #24323d;background:#24323d;width:max-content;border-radius:4px}
+.grille .c{width:var(--c,40px);height:var(--c,40px);background:#fff;border:1px solid #c5ced3}
+.grille.sans-traits .c{border-color:transparent}
+.grille .c.v0{background:var(--p-noir);border-color:#38414a}
+.grille.couleurs .c.k00{background:var(--p-noir);border-color:#38414a}
+.grille.couleurs .c.k01{background:var(--p-vert)}
+.grille.couleurs .c.k10{background:var(--p-bleu)}
+.grille.couleurs .c.k11{background:var(--p-jaune)}
+.grille .c.cible{outline:3px solid var(--rouge);outline-offset:-3px}
+.grille .c.robot{background:var(--octo)!important}
+.grille .c.passe{background:#b9ece4!important}
+.grille .c.vide{background:repeating-linear-gradient(45deg,#fff 0 6px,#e7eef0 6px 9px)}
+.grille.vit{animation:vit .9s ease-in-out 2}
+@keyframes vit{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg) scale(1.04)}70%{transform:rotate(3deg) scale(1.04)}}
+.duo{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.code-lignes{font-family:var(--m);font-size:19px;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.code-lignes div{padding:2px 8px;border-radius:6px;white-space:nowrap}
+.code-lignes div.cur{background:var(--lampe)}
+.code-lignes div.ok{color:var(--vert-ok)}
+.code-lignes .no{display:inline-block;width:1.8em;color:#8ea09a;font-weight:400}
+.legende{font-size:15px;color:var(--doux);margin:6px 0 0}
+.leg-case{display:inline-block;width:16px;height:16px;vertical-align:-2px;border:1px solid #8ea09a;margin:0 3px}
+
+/* saisie de code (mission 6) */
+.saisie{display:flex;flex-direction:column;gap:4px;font-family:var(--m)}
+.saisie .l{display:flex;gap:3px;align-items:center;border-radius:8px;padding:2px 4px}
+.saisie .l.cur{background:#fff3c2}
+.saisie .l.ok{background:#dff5e8}
+.saisie .l.faux{animation:secoue .4s;background:#ffe1e1}
+@keyframes secoue{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.saisie .d{width:30px;height:34px;border:2px solid #b7c7bf;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--encre)}
+.saisie .l.ok .d{border-color:#8fd3ab}
+.clavier{display:flex;gap:10px;margin-top:12px}
+.clavier button{width:74px;height:58px;border-radius:12px;border:0;background:#0f2a3d;color:#fff;font-family:var(--m);font-size:28px;font-weight:800}
+.clavier button.eff{background:#5c6f7c;font-size:22px;font-family:var(--f)}
+@media (max-width:420px){.saisie .d{width:26px;height:30px;font-size:17px}}
+
+.interrupteur{display:inline-flex;border:2px solid #0f2a3d;border-radius:999px;overflow:hidden}
+.interrupteur button{border:0;padding:9px 14px;background:#fff;color:var(--encre);font-weight:800;font-size:16px}
+.interrupteur button[aria-pressed=true]{background:#0f2a3d;color:#fff}
+
+/* palette */
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.palette button{display:flex;align-items:center;gap:8px;border:3px solid transparent;background:#fff;border-radius:12px;padding:6px 10px;color:var(--encre);font-weight:800}
+.palette button[aria-pressed=true]{border-color:#0f2a3d;box-shadow:0 3px 0 #0f2a3d}
+.palette .mini{display:flex;gap:3px}
+.palette .mini i{width:14px;height:14px;border-radius:50%;background:#33495a}
+.palette .mini i.on{background:var(--lampe)}
+.palette .ech{width:26px;height:26px;border-radius:6px;border:1px solid #8ea09a}
+.palette .bits{font-size:17px}
+.nuancier{display:flex;flex-wrap:wrap;gap:3px;margin:12px 0;max-width:560px}
+.nuancier i{width:24px;height:24px;border-radius:4px;display:block;animation:pop .25s both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.peintre{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;border:2px solid #c9d6cf;margin-bottom:12px}
+.peintre b{font-size:22px}
+.pas{display:inline-flex;align-items:center;gap:6px}
+.pas button{width:46px;height:46px;border-radius:10px;border:2px solid #b7c7bf;background:#fff;color:var(--encre);font-size:24px;font-weight:800}
+.pas span{font-family:var(--m);font-size:28px;font-weight:800;min-width:54px;text-align:center}
+
+/* lumières RVB */
+.scene{position:relative;width:min(320px,100%);aspect-ratio:1;background:#000;border-radius:14px;overflow:hidden;isolation:isolate}
+.scene .spot{position:absolute;width:58%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen}
+.curseurs{display:flex;flex-direction:column;gap:12px;min-width:240px;flex:1}
+.curseur{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;align-items:center}
+.curseur label{font-weight:800}
+.curseur input{width:100%;height:36px;accent-color:#0f2a3d}
+.curseur .bits{grid-column:2;font-size:16px;color:var(--doux)}
+.cibles{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.pastille{width:64px;height:64px;border-radius:12px;border:3px solid #0f2a3d}
+
+/* lettres */
+.alphabet{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:10px 0;max-width:640px}
+.alphabet div{background:#fff;border:1px solid #c9d6cf;border-radius:6px;text-align:center;padding:2px 0;font-weight:800;font-size:17px;line-height:1.1}
+.alphabet div small{display:block;font-family:var(--m);font-weight:600;font-size:13px;color:var(--doux)}
+.ruban{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;min-height:66px;background:#fff;border:2px dashed #b7c7bf;border-radius:12px;padding:8px}
+.ruban .t{display:flex;flex-direction:column;align-items:center;background:#0f2a3d;color:#fff;border-radius:8px;padding:4px 8px;animation:pop .3s}
+.ruban .t b{font-size:24px;line-height:1.1}
+.ruban .t small{font-family:var(--m);font-size:13px;color:var(--lampe)}
+.lettre-demandee{font-size:64px;font-weight:800;line-height:1;background:#fff;border:3px solid #0f2a3d;border-radius:14px;width:96px;height:96px;display:flex;align-items:center;justify-content:center;color:var(--encre)}
+.table-ascii{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:3px;max-width:680px;margin:8px 0}
+.table-ascii div{background:#fff;border:1px solid #c9d6cf;border-radius:6px;text-align:center;font-weight:800;font-size:16px;line-height:1.1;padding:3px 0}
+.table-ascii div small{display:block;font-family:var(--m);font-size:13px;color:var(--doux);font-weight:600}
+details.tab{margin:10px 0}
+details.tab summary{cursor:pointer;font-weight:800}
+.champ{font:inherit;font-size:22px;padding:8px 12px;border-radius:10px;border:2px solid #0f2a3d;width:min(320px,100%)}
+.fil{display:flex;flex-wrap:wrap;align-items:center;font-family:var(--m);font-size:22px;font-weight:800;margin:12px 0;row-gap:8px}
+.fil .bit{width:18px;text-align:center}
+.fil .gap{width:22px;height:44px;border:0;background:transparent;padding:0;position:relative}
+.fil .gap:before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:repeating-linear-gradient(#c9d6cf 0 3px,transparent 3px 6px)}
+.fil .gap:hover:before{background:#8ea09a}
+.fil .gap.coupe:before{left:8px;top:0;bottom:0;width:6px;background:var(--rouge);border-radius:3px}
+.fil .gap.coupe.juste:before{background:var(--vert-ok)}
+.octets-decodes{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.octets-decodes .oc{background:#fff;border:2px solid #c9d6cf;border-radius:10px;padding:6px 8px;text-align:center}
+.octets-decodes .oc.cur{border-color:#0f2a3d;box-shadow:0 3px 0 #0f2a3d}
+.octets-decodes .oc .bits{font-size:16px}
+.octets-decodes .oc b{display:block;font-size:30px;min-height:38px}
+.clavier-lettres{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;max-width:520px}
+.clavier-lettres button{height:46px;border-radius:8px;border:0;background:#0f2a3d;color:#fff;font-weight:800;font-size:19px}
+.pese{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pese textarea{font:inherit;font-size:20px;border-radius:10px;border:2px solid #0f2a3d;padding:8px;min-height:70px;width:100%}
+.pese .res{font-size:18px}
+
+/* calculs */
+.calcul{display:grid;grid-template-columns:minmax(0,max-content) minmax(120px,220px);gap:8px 14px;align-items:center;margin:12px 0}
+.calcul label{font-weight:700}
+.calcul input{font:inherit;font-family:var(--m);font-size:22px;font-weight:800;padding:6px 10px;border-radius:10px;border:2px solid #b7c7bf;width:100%;background:#fff;color:var(--encre)}
+.calcul input.ok{border-color:var(--vert-ok);background:#dff5e8}
+.calcul input.ok + .coche{visibility:visible}
+.bloc{background:#fff;border:2px solid #c9d6cf;border-radius:12px;padding:12px 14px;margin:10px 0}
+.bloc h4{margin:0 0 4px;font-size:19px}
+.bloc.fait{border-color:var(--vert-ok)}
+
+/* tiroirs (mission 14) */
+.cartes-fichiers{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;min-height:56px}
+.fichier{background:#fff;border:2px solid #0f2a3d;border-radius:10px;padding:8px 12px;font-weight:700;font-size:17px;color:var(--encre)}
+.fichier[aria-pressed=true]{background:var(--lampe)}
+.fichier.faux{animation:secoue .4s;background:#ffe1e1}
+.tiroirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.tiroir{background:#0f2a3d;color:#fff;border-radius:12px;padding:10px;min-height:150px;border:0;text-align:left;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.tiroir > b{font-size:26px;color:var(--lampe)}
+.tiroir small{color:#a9c0cd;font-size:14px}
+.tiroir .dans{font-size:15px;background:#173a52;border-radius:8px;padding:4px 8px}
+@media (max-width:520px){.tiroirs{grid-template-columns:1fr}.tiroir{min-height:90px}}
+
+/* téléphone (mission 15) */
+.tel{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.tel .appareil{width:170px;height:320px;border-radius:26px;background:#0f2a3d;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.tel .jauge{background:#06131d;border-radius:14px;height:100%;position:relative;overflow:hidden}
+.tel .rempli{position:absolute;left:0;right:0;bottom:0;background:var(--octo);transition:height .4s}
+.tel .rempli.trop{background:var(--rouge)}
+.tel .ligne16{position:absolute;left:0;right:0;border-top:3px dashed var(--lampe)}
+.tel .etiq{position:absolute;left:8px;right:8px;top:8px;color:#fff;font-weight:800;font-size:15px;text-align:center}
+.objets{display:flex;flex-direction:column;gap:8px;flex:1;min-width:240px}
+.objet{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #c9d6cf;border-radius:12px;padding:10px 12px;text-align:left;color:var(--encre);font-size:17px}
+.objet[aria-pressed=true]{border-color:#0f2a3d;background:#e4f6f2}
+.objet .case{width:26px;height:26px;border-radius:7px;border:2px solid #0f2a3d;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900}
+.objet .case{color:transparent}
+.objet[aria-pressed=true] .case{background:#0f2a3d;color:#fff}
+.objet[disabled]{opacity:.9;cursor:default}
+
+/* message brisé */
+.message{font-family:var(--m);font-size:15px;word-break:break-all;background:#0f2a3d;color:#bfe7df;border-radius:10px;padding:10px;max-height:150px;overflow:auto;line-height:1.5}
+.message .err{background:var(--lampe);color:#000}
+.largeur{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.largeur input{width:min(340px,100%);height:36px;accent-color:#0f2a3d}
+.largeur output{font-family:var(--m);font-size:22px;font-weight:800}
+.defile{overflow:auto;max-width:100%;padding-bottom:4px}
+
+/* loupe */
+.loupe{overflow:auto;max-width:100%;max-height:420px;background:#fff;border:2px solid #c9d6cf;border-radius:10px;padding:10px}
+.loupe canvas{display:block;image-rendering:pixelated}
+
+/* dans ta vie, carnet, enseignant */
+.vie-carte{background:var(--papier);color:var(--encre);border-radius:var(--r);padding:22px;max-width:760px}
+.vie-carte h2{margin:0 0 10px;font-size:28px}
+.vie-carte p{max-width:64ch}
+.carnet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:720px){.carnet{grid-template-columns:1fr}}
+.carnet .vie-carte{max-width:none}
+.prof{position:fixed;inset:0;z-index:50;background:rgba(5,15,24,.72);display:flex;justify-content:flex-end}
+.prof .panneau{background:#fff;color:var(--encre);width:min(720px,100%);height:100%;overflow:auto;padding:22px 24px 60px}
+.prof h2{margin:0 0 8px;font-size:26px}
+.prof h3{margin:22px 0 6px;font-size:20px}
+.prof p,.prof li{max-width:68ch;font-size:16px;line-height:1.55}
+.prof ul{padding-left:20px}
+.prof .fermer{float:right}
+.prof .btn.sec{color:var(--encre);border-color:#0f2a3d}
+.credit{max-width:1100px;margin:0 auto;padding:10px 16px 26px;font-size:13px;color:#7f98a8}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--lampe);color:#1d1a08;font-weight:800;padding:10px 18px;border-radius:999px;z-index:60}
+/* Site guillaumetschupp.com : charte GT */
+:root{--f:"Atkinson Hyperlegible Next",ui-rounded,"Arial Rounded MT Bold",Verdana,Arial,system-ui,sans-serif}
+body{letter-spacing:.01em}
+h1,h2,h3,.bord .nom{font-family:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif}
+.gtband{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 16px;background:#061623;color:#a9c0cd;font-size:14px}
+.gtband a{color:#E6EAE8;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:2px 4px}
+.gtband a:hover{text-decoration:underline}
+.gtband a:focus-visible{outline:3px solid var(--lampe);outline-offset:2px}
+.gtband svg{width:22px;height:22px;display:block}
+.gtband .gtp{margin-left:auto;font-size:13.6px;color:#cfe0ea;border:1px solid #34566f;border-radius:999px;padding:2px 10px}
+@media (max-width:560px){.gtband .gtl{display:none}}
+.prof .raz{margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gtband"><a href="/" id="gt-accueil" aria-label="Accueil de guillaumetschupp.com"><svg viewBox="-1.6 -1.6 23.2 23.2" aria-hidden="true"><path d="M0,0h14v2h-14zM0,0h2v14h-2zM0,12h14v2h-14zM6,6h14v2h-14zM12,6h2v14h-2z" fill="currentColor"/></svg></a><a href="/outils/tout-en-0-et-1" id="gt-pres">Présentation du simulateur</a><span class="gtp" id="gt-proto">Prototype en test<span class="gtl">, pas un produit fini</span></span></div>
+<header class="bord">
+  <button class="nom" id="b-carte" aria-label="Carte"><svg viewBox="0 0 120 120" aria-hidden="true" id="logo"></svg><span id="t-nom">Tout en 0 et 1</span></button>
+  <div class="prog" id="prog" role="img"></div>
+  <div class="outils">
+    <button class="pill" data-l="fr" aria-pressed="true">FR</button>
+    <button class="pill" data-l="de" aria-pressed="false">DE</button>
+    <button class="pill" id="b-son" aria-pressed="false">Son</button>
+    <button class="pill" id="b-prof">Enseignant·e</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="credit" id="credit"></div>
+<div class="prof" id="prof" hidden><div class="panneau" id="panneau" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+'use strict';
+/* ================= outils ================= */
+var $=function(s,r){return (r||document).querySelector(s);};
+function el(tag,props,kids){
+  var e=document.createElement(tag);
+  if(props)for(var k in props){var v=props[k];if(v==null)continue;
+    if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else if(k==='style')e.setAttribute('style',v);else e.setAttribute(k,v);}
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});
+  return e;
+}
+var LANG='fr';
+function L(fr,de){return LANG==='de'?de:fr;}
+function bin(n,w){var s=n.toString(2);while(s.length<w)s='0'+s;return s;}
+function nombre(s){s=String(s||'').replace(/[\s'’.,_]/g,'');return /^\d+$/.test(s)?parseInt(s,10):NaN;}
+function melange(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================= état ================= */
+var S={lang:'fr',son:false,done:[],indices:[],erreurs:[],debut:0,ms:{},dessin:null,dessinCode:null,prenom:'',prenomCodes:[],vieVue:{}};
+for(var i0=0;i0<16;i0++){S.done.push(false);S.indices.push(0);S.erreurs.push(0);}
+var MODE='libre', reqId=0, CLE='tout-en-0-et-1';
+function nDone(){return S.done.filter(Boolean).length;}
+function minutes(){return S.debut?Math.round((Date.now()-S.debut)/6000)/10:0;}
+function send(type,extra){if(window.parent===window)return;try{var m={atelier:1,type:type};for(var k in extra)m[k]=extra[k];parent.postMessage(m,'*');}catch(e){}}
+function sauver(){
+  var v={lang:S.lang,son:S.son,done:S.done,indices:S.indices,erreurs:S.erreurs,debut:S.debut,ms:S.ms,dessin:S.dessin,dessinCode:S.dessinCode,prenom:S.prenom,prenomCodes:S.prenomCodes,vieVue:S.vieVue};
+  send('memoriser',{valeur:v});
+  if(MODE==='libre'){try{localStorage.setItem(CLE,JSON.stringify(v));}catch(e){}}
+}
+function restaurer(v){if(!v||!v.done)return;for(var k in v)if(k in S)S[k]=v[k];}
+function salleScore(s){var n=0;for(var i=0;i<3;i++)if(S.done[(s-1)*3+i])n++;return n;}
+function envoyer(){
+  var ind=S.indices.reduce(function(a,b){return a+b;},0);
+  var sc={missions:nDone(),s1:salleScore(1),s2:salleScore(2),s3:salleScore(3),s4:salleScore(4),s5:salleScore(5),finale:S.done[15]?1:0,indices:ind,erreurs:S.erreurs.reduce(function(a,b){return a+b;},0),prenom:S.prenomCodes.length,minutes:minutes()};
+  send('resultat',{id:++reqId,resultat:{scores:sc,donnees:{dessin:S.dessin?S.dessin.join(''):null,code_ecrit:S.dessinCode,prenom:S.prenom,prenom_octets:S.prenomCodes,missions:S.done.map(function(d){return d?1:0;}).join(''),indices_par_mission:S.indices,erreurs_par_mission:S.erreurs},
+    resume:nDone()+'/16 missions'+(S.done[15]?', message réparé':'')+', '+ind+' indice'+(ind>1?'s':'')+', '+minutes()+' min'}});
+}
+
+/* ================= son ================= */
+var actx=null;
+function bip(f,d,v){if(!S.son)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(actx.destination);var t=actx.currentTime;g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+(d||.09));o.start(t);o.stop(t+(d||.09)+.02);}catch(e){}}
+function fanfare(){bip(660,.1);setTimeout(function(){bip(880,.1);},110);setTimeout(function(){bip(1320,.18);},220);}
+
+/* ================= Octo ================= */
+function octoSVG(svg,bits,humeur){
+  var ns='http://www.w3.org/2000/svg';svg.setAttribute('viewBox','0 0 120 120');svg.innerHTML='';
+  function n(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+  for(var i=0;i<8;i++){
+    var x0=30+i*8.6, x1=8+i*14.9, y1=102+(i%2)*8;
+    n('path',{d:'M'+x0+' 70 Q '+((x0+x1)/2+(i<4?-6:6))+' 92 '+x1+' '+y1,stroke:'#1f8f80','stroke-width':7,fill:'none','stroke-linecap':'round'});
+    var on=bits&&bits[i]==='1';
+    n('circle',{cx:x1,cy:y1,r:6.5,fill:on?'#ffcf3f':'#2b4558',stroke:on?'#d39a00':'#0f2a3d','stroke-width':2});
+  }
+  n('ellipse',{cx:60,cy:48,rx:36,ry:33,fill:'#2fb8a5'});
+  n('ellipse',{cx:47,cy:46,rx:9,ry:10,fill:'#fff'});n('ellipse',{cx:73,cy:46,rx:9,ry:10,fill:'#fff'});
+  n('circle',{cx:49,cy:48,r:4.5,fill:'#0f2a3d'});n('circle',{cx:75,cy:48,r:4.5,fill:'#0f2a3d'});
+  if(humeur==='ok')n('path',{d:'M48 62 Q60 72 72 62',stroke:'#0f2a3d','stroke-width':3.5,fill:'none','stroke-linecap':'round'});
+  else if(humeur==='non')n('path',{d:'M50 66 Q60 60 70 66',stroke:'#0f2a3d','stroke-width':3.5,fill:'none','stroke-linecap':'round'});
+  else n('path',{d:'M51 64 Q60 68 69 64',stroke:'#0f2a3d','stroke-width':3.5,fill:'none','stroke-linecap':'round'});
+}
+function progBits(){var b='';for(var i=0;i<8;i++)b+=(S.done[i]||S.done[i+8])?'1':'0';return b;}
+
+/* ================= barre ================= */
+function barre(neuf){
+  var p=$('#prog');p.innerHTML='';
+  for(var o=0;o<2;o++){var g=el('div',{class:'oct'});for(var i=0;i<8;i++){var k=o*8+i;g.appendChild(el('i',{class:(S.done[k]?'on':'')+(k===neuf?' neuf':''),title:L('Mission ','Mission ')+(k+1)}));}p.appendChild(g);}
+  p.appendChild(el('span',{class:'n',text:nDone()+'/16'}));
+  p.setAttribute('aria-label',L(nDone()+' missions réussies sur 16',nDone()+' von 16 Missionen geschafft'));
+  octoSVG($('#logo'),progBits());
+}
+function textesFixes(){
+  document.documentElement.lang=LANG;
+  $('#b-carte').setAttribute('aria-label',L('Carte de la machine','Karte der Maschine'));
+  $('#t-nom').textContent=L('Tout en 0 et 1','Alles aus 0 und 1');
+  document.title=L('Tout en 0 et 1','Alles aus 0 und 1');
+  $('#b-son').textContent=L('Son','Ton');
+  $('#b-prof').textContent=L('Enseignant·e','Lehrperson');
+  $('#gt-pres').textContent=L('Présentation du simulateur','Über den Simulator (auf Englisch)');
+  $('#gt-pres').setAttribute('href',L('/outils/tout-en-0-et-1','/en/tools/tout-en-0-et-1'));
+  $('#gt-proto').innerHTML=L('Prototype en test<span class="gtl">, pas un produit fini</span>','Prototyp im Test<span class="gtl">, kein fertiges Produkt</span>');
+  $('#gt-accueil').setAttribute('aria-label',L('Accueil de guillaumetschupp.com','Startseite von guillaumetschupp.com'));
+  $('#credit').textContent=L('Simulateur de Guillaume Tschupp, sous licence CC BY-NC-SA 4.0, inspiré des moyens d\'enseignement <DÉ>CODAGE 5-6e et 7-8e (DEF-DGEO, Vaud, CC BY-NC-SA 4.0). Co-créé avec Claude Opus 5.5.',
+    'Simulator von Guillaume Tschupp, Lizenz CC BY-NC-SA 4.0, angelehnt an die Lehrmittel <DÉ>CODAGE 5-6e und 7-8e (DEF-DGEO, Waadt, CC BY-NC-SA 4.0). Mitgestaltet mit Claude Opus 5.5.');
+  document.querySelectorAll('.pill[data-l]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===LANG?'true':'false');});
+  $('#b-son').setAttribute('aria-pressed',S.son?'true':'false');
+}
+function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true;},2400);}
+
+/* ================= composants ================= */
+// rangée de lampes ; poids : tableau de nombres ou null ; etat : tableau de 0/1
+function Lampes(opts){
+  var n=opts.n, poids=opts.poids, etat=(opts.etat||[]).slice(), box=el('div',{class:'lampes'+(opts.petit?' petit':'')});
+  while(etat.length<n)etat.push(0);
+  var bts=[];
+  function dessine(){bts.forEach(function(b,i){b.classList.toggle('on',!!etat[i]);b.querySelector('.b').textContent=etat[i]?'1':'0';b.setAttribute('aria-pressed',etat[i]?'true':'false');});}
+  for(var i=0;i<n;i++)(function(i){
+    var b=el('button',{class:'lampe','aria-label':(poids?L('Lampe ','Lampe ')+poids[i]:L('Ampoule ','Lampe ')+(i+1))},[
+      poids?el('span',{class:'poids',text:String(poids[i])}):null,
+      el('span',{class:'bulbe'}),el('span',{class:'b bits',text:'0'})]);
+    if(opts.lecture){b.disabled=true;}
+    else b.addEventListener('click',function(){etat[i]=etat[i]?0:1;dessine();bip(etat[i]?880:440,.05);opts.change&&opts.change(etat.slice());});
+    bts.push(b);box.appendChild(b);
+  })(i);
+  dessine();
+  return {el:box,get:function(){return etat.slice();},set:function(e){etat=e.slice();dessine();},
+    valeur:function(){var v=0;for(var i=0;i<n;i++)if(etat[i])v+=poids?poids[i]:Math.pow(2,n-1-i);return v;}};
+}
+// grille de pixels ; valeurs : tableau ; peindre(v) renvoie la nouvelle valeur
+function Grille(opts){
+  var w=opts.w,h=opts.h,val=opts.val.slice(),box=el('div',{class:'grille'+(opts.couleurs?' couleurs':'')+(opts.traits===false?' sans-traits':''),role:'grid'});
+  box.style.gridTemplateColumns='repeat('+w+',var(--c))';
+  box.style.setProperty('--c',opts.taille||'min(40px,calc((100vw - 90px) / '+w+'))');
+  var cells=[];
+  function classe(i){var c=cells[i],v=val[i];c.className='c';if(opts.couleurs)c.classList.add('k'+v);else if(v===0)c.classList.add('v0');if(opts.vides&&opts.vides(i)&&v!==0)c.classList.add('vide');}
+  for(var i=0;i<w*h;i++){var c=el('div',{class:'c','data-i':i,role:'gridcell'});cells.push(c);box.appendChild(c);classe(i);}
+  var peint=null, actif=false;
+  function idx(ev){var t=document.elementFromPoint(ev.clientX,ev.clientY);if(!t||!t.dataset||t.parentNode!==box)return -1;return +t.dataset.i;}
+  function applique(i){if(i<0||(opts.verrou&&opts.verrou(i)))return;if(val[i]===peint)return;val[i]=peint;classe(i);opts.change&&opts.change(val.slice(),i);}
+  if(opts.editable){
+    box.addEventListener('pointerdown',function(ev){var i=idx(ev);if(i<0||(opts.verrou&&opts.verrou(i)))return;ev.preventDefault();actif=true;try{box.setPointerCapture(ev.pointerId);}catch(e){}
+      peint=opts.peindre(val[i]);bip(peint===0||peint==='00'?520:760,.03);applique(i);});
+    box.addEventListener('pointermove',function(ev){if(!actif)return;applique(idx(ev));});
+    var fin=function(){actif=false;};box.addEventListener('pointerup',fin);box.addEventListener('pointercancel',fin);
+  }
+  if(opts.clic)box.addEventListener('click',function(ev){var t=ev.target;if(t.parentNode===box)opts.clic(+t.dataset.i);});
+  return {el:box,get:function(){return val.slice();},set:function(v){val=v.slice();for(var i=0;i<val.length;i++)classe(i);},
+    cellule:function(i){return cells[i];},maj:function(i,v){val[i]=v;classe(i);}};
+}
+function Pas(opts){ // stepper
+  var v=opts.v||0, s=el('span',{text:String(v)});
+  function set(n){v=Math.max(opts.min,Math.min(opts.max,n));s.textContent=String(v);opts.change&&opts.change(v);}
+  var box=el('div',{class:'pas'},[el('button',{text:'−','aria-label':L('moins','weniger'),onclick:function(){set(v-1);}}),s,el('button',{text:'+','aria-label':L('plus','mehr'),onclick:function(){set(v+1);}})]);
+  return {el:box,get:function(){return v;},set:set};
+}
+function decoder(rows,map){var out=[];rows.forEach(function(r){for(var i=0;i<r.length;i++)out.push(map[r[i]]);});return out;}
+
+/* ================= images ================= */
+var COEUR=['.##..##.','########','########','########','.######.','..####..','...##...','........'];
+var SOURIRE=['..####..','.#....#.','#.#..#.#','#......#','#.#..#.#','#..##..#','.#....#.','..####..'];
+var SAPIN=['BBBYYBBB','BBBVVBBB','BBVVVVBB','BVVVVVVB','BBVVVVBB','BVVVVVVB','VVVVVVVV','BBBNNBBB'];
+var MONTAGNE=['kkkkkkkkkkkkkyyk','kkkkkkkkkkkkyyyy','kkkkkkwkkkkkkyyk','kkkkkwwwkkkkkkkk','kkkkwwgwwkkkkkkk','kkkwggggwkkkwkkk','kkwgggdgggkwwwkk','kwggdggggggggwwk','wgggggdgggdgggww','GGGGGGGGGGGGGGGG','GGGGrrGGGGGGGGGG','GGGGrrGGGGGGGGGG'];
+var MCOUL={k:'#8fd0f2',y:'#fcc419',w:'#ffffff',g:'#8a929c',d:'#5c636b',G:'#4caf50',r:'#c0392b'};
+var LABY=['###############','..#...#.#.....#','#.###.#.###.#.#','#...#.#.....#.#','###.#.#######.#','#.#.#.#.....#.#','#.#.#.#.###.#.#','#.#...#...#...#','#.#######.##.##','#...#...#...#.#','#.#.#.#.###.#.#','#.#...#.....#.#','#.###########.#','#..............','###############'];
+// la ligne 8 contient « #.#######.##.## » : on garde le labyrinthe parfait ci-dessous
+LABY[8]='#.#######.#####';
+var ERR=1*15+6; // case de l'erreur (2e ligne, 7e colonne, 22e chiffre)
+var B01={'#':0,'.':1};
+
+/* ================= missions ================= */
+var M=[];
+function mission(o){M.push(o);}
+
+/* ---- salle 1 : interrupteurs ---- */
+mission({salle:1,titre:function(){return L('Toutes les combinaisons','Alle Kombinationen');},
+  consigne:function(){return L('Voici trois ampoules. Chacune peut être <b>éteinte</b> ou <b>allumée</b>. Trouve <b>toutes</b> les façons différentes de les régler. Chaque nouvelle combinaison se range dans la vitrine.',
+    'Hier sind drei Lampen. Jede kann <b>aus</b> oder <b>an</b> sein. Finde <b>alle</b> verschiedenen Möglichkeiten, sie einzustellen. Jede neue Kombination kommt in die Vitrine.');},
+  indices:function(){return [L('Change une seule ampoule à la fois et regarde si la combinaison est nouvelle.','Ändere immer nur eine Lampe und schau, ob die Kombination neu ist.'),
+    L('Allume d\'abord une seule ampoule, puis deux, puis les trois. N\'oublie pas « tout éteint ».','Schalte zuerst eine Lampe ein, dann zwei, dann alle drei. Vergiss nicht «alles aus».')];},
+  appris:function(){return L('Avec 3 ampoules, il y a 8 combinaisons. Chaque ampoule ajoutée double le nombre : 2, 4, 8, 16… Avec 8 ampoules, on en obtient 256. Une ampoule, c\'est un <b>bit</b> : 0 quand elle est éteinte, 1 quand elle est allumée.',
+    'Mit 3 Lampen gibt es 8 Kombinationen. Jede zusätzliche Lampe verdoppelt die Zahl: 2, 4, 8, 16 … Mit 8 Lampen sind es 256. Eine Lampe ist ein <b>Bit</b>: 0, wenn sie aus ist, 1, wenn sie an ist.');},
+  rendre:function(box,ctx,ms){
+    ms.trouves=ms.trouves||[0];
+    var gal=el('div',{class:'galerie'}),slots=[];
+    for(var i=0;i<8;i++){var d=el('div',{text:'???'});slots.push(d);gal.appendChild(d);}
+    function maj(nouveau){ms.trouves.forEach(function(v){slots[v].textContent=bin(v,3);slots[v].classList.add('trouve');});if(nouveau!=null){slots[nouveau].classList.remove('flash');void slots[nouveau].offsetWidth;slots[nouveau].classList.add('flash');}}
+    var code=el('span',{class:'affiche',text:'000'});
+    var lp=Lampes({n:3,change:function(e){var v=e[0]*4+e[1]*2+e[2];code.textContent=e.join('');
+      if(ms.trouves.indexOf(v)<0){ms.trouves.push(v);maj(v);bip(1046,.1);ctx.octo(L('Nouvelle combinaison ! Tu en as ','Neue Kombination! Du hast ')+ms.trouves.length+L(' sur 8.',' von 8.'),'ok');ctx.sauver();
+        if(ms.trouves.length===8)ctx.gagner();}
+      else ctx.octo(L('Celle-ci est déjà dans la vitrine.','Diese ist schon in der Vitrine.'));}});
+    box.appendChild(el('div',{class:'rangee'},[lp.el,el('div',{},[el('div',{class:'legende',text:L('Le code de tes ampoules','Der Code deiner Lampen')}),code])]));
+    box.appendChild(el('p',{class:'legende',text:L('Tout éteint compte aussi : c\'est la combinaison 000.','Alles aus zählt auch: Das ist die Kombination 000.')}));
+    box.appendChild(gal);maj();
+    ctx.octo(L('Touche une ampoule pour l\'allumer ou l\'éteindre.','Tippe auf eine Lampe, um sie ein- oder auszuschalten.'));
+  }});
+
+mission({salle:1,titre:function(){return L('Les portes à code','Die Code-Türen');},
+  consigne:function(){return L('Chaque lampe vaut un nombre écrit au-dessus. Allume les bonnes lampes pour que leur <b>somme</b> soit le code de la porte. La porte s\'ouvre toute seule quand c\'est juste.',
+    'Jede Lampe hat einen Wert, der darüber steht. Schalte die richtigen Lampen ein, damit ihre <b>Summe</b> den Code der Tür ergibt. Die Tür öffnet sich von selbst, wenn es stimmt.');},
+  indices:function(){return [L('Commence par la plus grande lampe qui tient dans le nombre, puis complète avec le reste.','Beginne mit der grössten Lampe, die in die Zahl passt, und ergänze dann mit dem Rest.'),
+    L('Pour 13 : 8 tient, il reste 5 ; 4 tient, il reste 1 ; 1 tient. On allume 8, 4 et 1 : 01101.','Für 13: 8 passt, es bleiben 5; 4 passt, es bleibt 1; 1 passt. Man schaltet 8, 4 und 1 ein: 01101.')];},
+  appris:function(){return L('Pour écrire un nombre en binaire, on cherche la plus grande lampe qui tient dans le nombre, on l\'allume et on recommence avec le reste. 13 = 8 + 4 + 1, donc 13 s\'écrit 01101.',
+    'Um eine Zahl binär zu schreiben, sucht man die grösste Lampe, die in die Zahl passt, schaltet sie ein und macht mit dem Rest weiter. 13 = 8 + 4 + 1, also schreibt man 13 als 01101.');},
+  rendre:function(box,ctx,ms){
+    var codes=[5,9,13,20,27];ms.k=ms.k||0;
+    var porte=el('div',{class:'porte'},[el('div',{class:'lumiere'}),el('div',{class:'battant'}),el('div',{class:'code',text:String(codes[Math.min(ms.k,4)])})]);
+    var somme=el('span',{class:'affiche',text:'= 0'}),binaire=el('span',{class:'legende bits',text:'00000'});
+    var compte=el('p',{class:'legende'});
+    function cpt(){compte.textContent=L('Porte ','Tür ')+(Math.min(ms.k+1,5))+L(' sur 5',' von 5');}
+    var lp=Lampes({n:5,poids:[16,8,4,2,1],change:function(e){
+      if(ms.bloque)return;var v=lp.valeur();somme.textContent='= '+v;binaire.textContent=e.join('');var c=codes[ms.k];
+      if(v===c){ms.bloque=true;porte.classList.add('ouverte');bip(1046,.15);ctx.octo(L('La porte '+c+' s\'ouvre : '+e.join('')+'.','Die Tür '+c+' geht auf: '+e.join('')+'.'),'ok');
+        setTimeout(function(){ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=5){ctx.gagner();return;}porte.classList.remove('ouverte');porte.querySelector('.code').textContent=String(codes[ms.k]);cpt();ctx.octo(L('Porte suivante : code '+codes[ms.k]+'.','Nächste Tür: Code '+codes[ms.k]+'.'));},1100);}
+      else if(v>c)ctx.octo(L('Trop grand : '+v+' dépasse '+c+'. Éteins une lampe.',v+' ist grösser als '+c+'. Schalte eine Lampe aus.'),'non');
+      else ctx.octo(L('Encore '+(c-v)+' pour arriver à '+c+'.','Es fehlen noch '+(c-v)+' bis '+c+'.'));}});
+    cpt();
+    box.appendChild(el('div',{class:'rangee'},[porte,el('div',{},[lp.el,el('div',{class:'rangee'},[somme,binaire])])]));
+    box.appendChild(compte);
+    ctx.octo(L('La première porte a le code '+codes[Math.min(ms.k,4)]+'.','Die erste Tür hat den Code '+codes[Math.min(ms.k,4)]+'.'));
+  }});
+
+mission({salle:1,titre:function(){return L('Lire la machine','Die Maschine lesen');},
+  consigne:function(){return L('Cette fois, c\'est la machine qui allume les lampes. Lis le nombre qu\'elles forment et règle le cadenas sur ce nombre. Il s\'ouvre quand c\'est juste.',
+    'Jetzt schaltet die Maschine die Lampen ein. Lies die Zahl, die sie bilden, und stelle das Schloss auf diese Zahl. Es geht auf, wenn es stimmt.');},
+  indices:function(){return [L('Additionne les nombres écrits au-dessus des lampes allumées.','Zähle die Zahlen über den eingeschalteten Lampen zusammen.'),
+    L('10110 : les lampes 16, 4 et 2 sont allumées, donc 16 + 4 + 2 = 22.','10110: Die Lampen 16, 4 und 2 sind an, also 16 + 4 + 2 = 22.')];},
+  appris:function(){return L('Pour lire un nombre binaire, on additionne les valeurs des lampes allumées. 10110 = 16 + 4 + 2 = 22. C\'est le même nombre, écrit d\'une autre façon.',
+    'Um eine Binärzahl zu lesen, zählt man die Werte der eingeschalteten Lampen zusammen. 10110 = 16 + 4 + 2 = 22. Es ist dieselbe Zahl, nur anders geschrieben.');},
+  rendre:function(box,ctx,ms){
+    var cibles=[22,7,25,16];ms.k=ms.k||0;
+    var lp=Lampes({n:5,poids:[16,8,4,2,1],lecture:true,etat:bin(cibles[Math.min(ms.k,3)],5).split('').map(Number)});
+    var d=0,u=0,cad=el('span',{class:'cadenas',text:L('fermé','zu')});
+    var sd=el('span',{text:'0'}),su=el('span',{text:'0'});
+    function verifie(){sd.textContent=d;su.textContent=u;if(ms.bloque)return;var c=cibles[ms.k];if(d*10+u===c){ms.bloque=true;cad.textContent=L('ouvert !','offen!');cad.classList.add('ouvert');bip(1046,.15);
+      ctx.octo(L(bin(c,5)+' = '+c+'. Le cadenas s\'ouvre.',bin(c,5)+' = '+c+'. Das Schloss geht auf.'),'ok');
+      setTimeout(function(){ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=4){ctx.gagner();return;}lp.set(bin(cibles[ms.k],5).split('').map(Number));cad.textContent=L('fermé','zu');cad.classList.remove('ouvert');d=0;u=0;sd.textContent='0';su.textContent='0';ctx.octo(L('Cadenas suivant.','Nächstes Schloss.'));},1100);}}
+    function roue(lbl,get,set,span){return el('div',{class:'roue'},[el('button',{text:'▲','aria-label':lbl+' +',onclick:function(){set((get()+1)%10);verifie();bip(700,.03);}}),span,el('button',{text:'▼','aria-label':lbl+' −',onclick:function(){set((get()+9)%10);verifie();bip(600,.03);}})]);}
+    var roues=el('div',{class:'roues'},[roue(L('dizaines','Zehner'),function(){return d;},function(x){d=x;},sd),roue(L('unités','Einer'),function(){return u;},function(x){u=x;},su)]);
+    box.appendChild(lp.el);
+    box.appendChild(el('div',{class:'rangee'},[roues,cad]));
+    box.appendChild(el('p',{class:'legende',text:L('Cadenas ','Schloss ')+(Math.min(ms.k+1,4))+L(' sur 4',' von 4')}));
+    ctx.octo(L('Quel nombre forment ces lampes ?','Welche Zahl bilden diese Lampen?'));
+  }});
+
+/* ---- salle 2 : pixels ---- */
+mission({salle:2,titre:function(){return L('La loupe','Die Lupe');},
+  consigne:function(){return L('Voici une petite image. Agrandis-la avec la loupe jusqu\'à voir de quoi elle est faite. Compte ensuite ses <b>colonnes</b> et ses <b>lignes</b> de petits carrés.',
+    'Hier ist ein kleines Bild. Vergrössere es mit der Lupe, bis du siehst, woraus es besteht. Zähle dann seine <b>Spalten</b> und <b>Zeilen</b> aus kleinen Quadraten.');},
+  indices:function(){return [L('Pousse la loupe au maximum : les petits carrés s\'appellent des pixels.','Schiebe die Lupe ganz nach rechts: Die kleinen Quadrate heissen Pixel.'),
+    L('Compte les carrés de la ligne verte du bas pour les colonnes, et de haut en bas pour les lignes.','Zähle die Quadrate in der grünen Reihe unten für die Spalten und von oben nach unten für die Zeilen.')];},
+  appris:function(){return L('Une image numérique est faite de <b>pixels</b>, de petits carrés d\'une seule couleur. Le nombre de pixels s\'appelle la <b>définition</b> : colonnes × lignes. Ici 16 × 12 = 192 pixels. Une photo de 4000 sur 3000 pixels en compte 12 millions.',
+    'Ein digitales Bild besteht aus <b>Pixeln</b>, kleinen Quadraten mit je einer Farbe. Die Anzahl Pixel heisst <b>Auflösung</b>: Spalten × Zeilen. Hier 16 × 12 = 192 Pixel. Ein Foto mit 4000 auf 3000 Pixeln hat 12 Millionen.');},
+  rendre:function(box,ctx,ms){
+    var W=16,H=12,cv=el('canvas',{width:W,height:H}),g=cv.getContext('2d');
+    for(var y=0;y<H;y++)for(var x=0;x<W;x++){g.fillStyle=MCOUL[MONTAGNE[y][x]];g.fillRect(x,y,1,1);}
+    var vue=el('canvas',{});var vg=vue.getContext('2d');
+    function zoom(z){var s=Math.round(3*z);vue.width=W*s;vue.height=H*s;vg.imageSmoothingEnabled=z<4;vg.drawImage(cv,0,0,W*s,H*s);
+      if(z>=6){vg.strokeStyle='rgba(20,36,51,.45)';vg.lineWidth=1;for(var i=0;i<=W;i++){vg.beginPath();vg.moveTo(i*s+.5,0);vg.lineTo(i*s+.5,H*s);vg.stroke();}for(var j=0;j<=H;j++){vg.beginPath();vg.moveTo(0,j*s+.5);vg.lineTo(W*s,j*s+.5);vg.stroke();}}
+      if(z>=6&&!ms.vu){ms.vu=true;ctx.octo(L('Tu vois les petits carrés ? Ce sont des pixels. Compte-les.','Siehst du die kleinen Quadrate? Das sind Pixel. Zähle sie.'),'ok');}}
+    var r=el('input',{type:'range',min:1,max:12,step:1,value:1,'aria-label':L('Loupe','Lupe')});r.addEventListener('input',function(){zoom(+r.value);});
+    zoom(1);
+    var res=el('p',{class:'affiche',hidden:''});
+    var ic=el('input',{inputmode:'numeric',autocomplete:'off','aria-label':L('Colonnes','Spalten')}),il=el('input',{inputmode:'numeric',autocomplete:'off','aria-label':L('Lignes','Zeilen')});
+    var col={el:ic,get:function(){return nombre(ic.value);}},lig={el:il,get:function(){return nombre(il.value);}};
+    [ic,il].forEach(function(x){x.addEventListener('input',test);});
+    function test(){if(ms.fini)return;if(col.get()===W&&lig.get()===H){ms.fini=true;res.hidden=false;res.textContent=W+' × '+H+' = '+(W*H)+' pixels';bip(1046,.15);ctx.gagner();}
+      else if(!isNaN(col.get())&&!isNaN(lig.get()))ctx.octo(L('Pas encore. Recompte en t\'aidant de la grille.','Noch nicht. Zähle mit Hilfe des Rasters nochmals.'));}
+    box.appendChild(el('div',{class:'largeur'},[el('label',{text:L('Loupe','Lupe')}),r]));
+    box.appendChild(el('div',{class:'loupe'},[vue]));
+    box.appendChild(el('div',{class:'calcul'},[el('label',{text:L('Colonnes','Spalten')}),col.el,el('label',{text:L('Lignes','Zeilen')}),lig.el]));
+    box.appendChild(res);
+    ctx.octo(L('Tire la loupe vers la droite.','Zieh die Lupe nach rechts.'));
+  }});
+
+mission({salle:2,titre:function(){return L('Sous la dictée','Nach Diktat');},
+  consigne:function(){return L('Octo te dicte une image en 0 et 1. Chaque ligne de chiffres correspond à une ligne de cases, de gauche à droite. <b>0 = noir</b>, <b>1 = blanc</b>. Touche les cases pour les noircir. Tu peux aussi glisser le doigt.',
+    'Octo diktiert dir ein Bild aus 0 und 1. Jede Ziffernzeile entspricht einer Zeile Kästchen, von links nach rechts. <b>0 = schwarz</b>, <b>1 = weiss</b>. Tippe auf die Kästchen, um sie schwarz zu machen. Du kannst auch mit dem Finger darüber fahren.');},
+  indices:function(){return [L('Travaille ligne par ligne : la ligne surlignée en jaune est celle où il reste quelque chose à corriger.','Arbeite Zeile für Zeile: Die gelb markierte Zeile ist die, in der noch etwas zu korrigieren ist.'),
+    L('Compte les chiffres depuis la gauche : le troisième chiffre de la ligne correspond à la troisième case.','Zähle die Ziffern von links: Die dritte Ziffer der Zeile gehört zum dritten Kästchen.')];},
+  appris:function(){return L('Tu as <b>décodé</b> des images : chaque chiffre du code dit la couleur d\'une case, ligne par ligne, de gauche à droite. Avec seulement des 0 et des 1, on peut transmettre une image entière.',
+    'Du hast Bilder <b>decodiert</b>: Jede Ziffer des Codes sagt die Farbe eines Kästchens, Zeile für Zeile, von links nach rechts. Nur mit 0 und 1 kann man ein ganzes Bild übermitteln.');},
+  rendre:function(box,ctx,ms){
+    var imgs=[COEUR,SOURIRE];ms.k=ms.k||0;var k=Math.min(ms.k,1);
+    var cible=decoder(imgs[k],B01);
+    var lignes=el('div',{class:'code-lignes bits'}),divs=[];
+    imgs[k].forEach(function(r,j){var d=el('div',{},[el('span',{class:'no',text:String(j+1)}),r.replace(/#/g,'0').replace(/\./g,'1')]);divs.push(d);lignes.appendChild(d);});
+    var g=Grille({w:8,h:8,val:new Array(64).fill(1),editable:true,peindre:function(v){return v===0?1:0;},change:function(val){maj(val);}});
+    function maj(val){var cur=-1;for(var j=0;j<8;j++){var ok=true;for(var x=0;x<8;x++)if(val[j*8+x]!==cible[j*8+x])ok=false;divs[j].classList.toggle('ok',ok);divs[j].classList.remove('cur');if(!ok&&cur<0)cur=j;}
+      if(cur>=0){divs[cur].classList.add('cur');return;}
+      if(ms.bloque)return;ms.bloque=true;g.el.classList.add('vit');fanfare();
+      ctx.octo(k===0?L('Un cœur ! L\'image est décodée.','Ein Herz! Das Bild ist decodiert.'):L('Un visage qui sourit ! Bien décodé.','Ein lachendes Gesicht! Gut decodiert.'),'ok');
+      setTimeout(function(){ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=2)ctx.gagner();else ctx.recharger();},1600);}
+    box.appendChild(el('p',{class:'legende',text:L('Image ','Bild ')+(k+1)+L(' sur 2',' von 2')}));
+    box.appendChild(el('div',{class:'duo'},[g.el,lignes]));
+    box.appendChild(el('p',{class:'legende',html:'<span class="leg-case" style="background:#1e2329"></span> 0 = '+L('noir','schwarz')+' &nbsp; <span class="leg-case" style="background:#fff"></span> 1 = '+L('blanc','weiss')}));
+    maj(g.get());
+    ctx.octo(L('Commence par la première ligne.','Beginne mit der ersten Zeile.'));
+  }});
+
+mission({salle:2,titre:function(){return L('Ton image, ton code','Dein Bild, dein Code');},
+  consigne:function(){return L('À toi de coder ! <b>Dessine</b> un motif sur la grille, puis <b>écris son code</b>, ligne par ligne, avec 0 pour noir et 1 pour blanc. Octo redessinera ton image à partir de ton code seulement.',
+    'Jetzt codierst du! <b>Zeichne</b> ein Muster ins Raster und <b>schreibe dann seinen Code</b>, Zeile für Zeile, mit 0 für schwarz und 1 für weiss. Octo zeichnet dein Bild nur aus deinem Code nach.');},
+  indices:function(){return [L('Pour chaque ligne, regarde les cases de gauche à droite : noire, tu tapes 0 ; blanche, tu tapes 1.','Schau dir in jeder Zeile die Kästchen von links nach rechts an: schwarz, du tippst 0; weiss, du tippst 1.'),
+    L('Si Octo dessine ton image en négatif, regarde sa règle : il lit peut-être 1 = noir. Change la règle d\'Octo.','Wenn Octo dein Bild umgekehrt zeichnet, schau dir seine Regel an: Vielleicht liest er 1 = schwarz. Ändere Octos Regel.')];},
+  appris:function(){return L('Le même code peut donner deux images opposées. Celui qui code et celui qui décode doivent suivre la même règle, qu\'on appelle une <b>convention</b>. Ici, 0 = noir. D\'autres livres choisissent 1 = noir.',
+    'Derselbe Code kann zwei gegensätzliche Bilder ergeben. Wer codiert und wer decodiert, müssen dieselbe Regel befolgen. Man nennt sie eine <b>Konvention</b>. Hier gilt 0 = schwarz. Andere Bücher wählen 1 = schwarz.');},
+  rendre:function(box,ctx,ms){
+    ms.phase=ms.phase||'dessin';
+    if(ms.phase==='dessin'){
+      var g=Grille({w:8,h:8,val:ms.d||new Array(64).fill(1),editable:true,peindre:function(v){return v===0?1:0;},change:function(v){ms.d=v;ok();}});
+      var bt=el('button',{class:'btn',text:L('Mon dessin est prêt','Meine Zeichnung ist fertig'),onclick:function(){S.dessin=g.get();ms.phase='code';ms.code=[];ctx.sauver();ctx.recharger();}});
+      function ok(){var n=g.get().filter(function(x){return x===0;}).length;bt.disabled=n<6||n>58;}
+      box.appendChild(g.el);box.appendChild(el('div',{class:'actions'},[bt]));ok();
+      ctx.octo(L('Dessine quelque chose de simple : une lettre, une flèche, un animal. Il faut au moins 6 cases noires.','Zeichne etwas Einfaches: einen Buchstaben, einen Pfeil, ein Tier. Mindestens 6 schwarze Kästchen.'));
+      return;}
+    var dessin=S.dessin||ms.d;
+    if(ms.phase==='code'){
+      ms.code=ms.code||[];
+      var mini=Grille({w:8,h:8,val:dessin,taille:'28px'});
+      var sa=el('div',{class:'saisie bits'}),lig=[];
+      for(var j=0;j<8;j++){var l=el('div',{class:'l'},[el('span',{class:'no',text:String(j+1),style:'width:1.6em;color:#8ea09a'})]);for(var x=0;x<8;x++)l.appendChild(el('span',{class:'d'}));lig.push(l);sa.appendChild(l);}
+      function att(j){var s='';for(var x=0;x<8;x++)s+=dessin[j*8+x];return s;}
+      function aff(){var full=ms.code.join('');for(var j=0;j<8;j++){var ds=lig[j].querySelectorAll('.d');for(var x=0;x<8;x++)ds[x].textContent=full[j*8+x]||'';lig[j].classList.toggle('cur',j===Math.floor(full.length/8)&&full.length<64);lig[j].classList.toggle('ok',full.length>=(j+1)*8);}}
+      function tape(c){var full=ms.code.join('');if(full.length>=64)return;ms.code.push(c);bip(c==='1'?760:520,.03);full=ms.code.join('');
+        if(full.length%8===0){var j=full.length/8-1,s=full.slice(j*8);if(s!==att(j)){var dif=0;for(var x=0;x<8;x++)if(s[x]!==att(j)[x])dif++;S.erreurs[5]++;
+            lig[j].classList.remove('faux');void lig[j].offsetWidth;lig[j].classList.add('faux');ms.code.splice(j*8,8);aff();
+            ctx.octo(L('La ligne '+(j+1)+' ne correspond pas à ton dessin : '+dif+(dif>1?' cases sont différentes':' case est différente')+'. Récris-la.','Zeile '+(j+1)+' passt nicht zu deiner Zeichnung: '+dif+(dif>1?' Kästchen sind anders':' Kästchen ist anders')+'. Schreib sie neu.'),'non');return;}
+          ctx.octo(L('Ligne '+(j+1)+' juste.','Zeile '+(j+1)+' stimmt.'),'ok');
+          if(full.length===64){S.dessinCode=full;ms.phase='octo';ctx.sauver();setTimeout(ctx.recharger,700);return;}}
+        aff();ctx.sauver();}
+      function efface(){if(ms.code.length%8===0)return;ms.code.pop();aff();}
+      var kb=el('div',{class:'clavier'},[el('button',{text:'0',onclick:function(){tape('0');}}),el('button',{text:'1',onclick:function(){tape('1');}}),el('button',{class:'eff',text:'⌫','aria-label':L('effacer','löschen'),onclick:efface})]);
+      ctx.clavier=function(ev){if(ev.key==='0'||ev.key==='1'){tape(ev.key);ev.preventDefault();}else if(ev.key==='Backspace'){efface();ev.preventDefault();}};
+      box.appendChild(el('div',{class:'duo'},[el('div',{},[el('div',{class:'legende',text:L('Ton dessin','Deine Zeichnung')}),mini.el]),el('div',{},[sa,kb])]));
+      aff();ctx.octo(L('Écris le code de la ligne 1. Rappel : 0 = noir, 1 = blanc.','Schreib den Code von Zeile 1. Zur Erinnerung: 0 = schwarz, 1 = weiss.'));return;}
+    // phase octo : Octo décode avec une autre convention
+    ms.conv=ms.conv||'1noir';
+    var code=S.dessinCode;
+    function image(){var v=[];for(var i=0;i<64;i++){var c=code[i];v.push(ms.conv==='0noir'?(c==='0'?0:1):(c==='1'?0:1));}return v;}
+    var g2=Grille({w:8,h:8,val:new Array(64).fill(1)}),mini2=Grille({w:8,h:8,val:dessin,taille:'28px'});
+    var inter=el('div',{class:'interrupteur'});
+    [['1noir',L('1 = noir','1 = schwarz')],['0noir',L('0 = noir','0 = schwarz')]].forEach(function(o){inter.appendChild(el('button',{'aria-pressed':ms.conv===o[0]?'true':'false',text:o[1],onclick:function(){if(ms.fini)return;ms.conv=o[0];inter.querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-pressed',(i===0?'1noir':'0noir')===ms.conv?'true':'false');});anime();}}));});
+    function anime(){var v=image(),i=0;clearInterval(ms.t);g2.set(new Array(64).fill(1));ms.t=setInterval(function(){g2.maj(i,v[i]);i++;if(i>=64){clearInterval(ms.t);fin();}},25);}
+    function fin(){var v=image(),pareil=v.join('')===dessin.join('');
+      if(pareil){if(ms.fini)return;ms.fini=true;fanfare();ctx.octo(L('Mon dessin est exactement le tien. Nous suivons la même règle.','Meine Zeichnung ist genau wie deine. Wir befolgen dieselbe Regel.'),'ok');setTimeout(ctx.gagner,900);}
+      else ctx.octo(L('J\'ai suivi ton code à la lettre… et j\'obtiens ton image en négatif. Ma règle n\'est pas la tienne. Change ma règle.','Ich habe deinen Code genau befolgt … und erhalte dein Bild umgekehrt. Meine Regel ist nicht deine. Ändere meine Regel.'),'non');}
+    box.appendChild(el('div',{class:'duo'},[el('div',{},[el('div',{class:'legende',text:L('Ton dessin','Deine Zeichnung')}),mini2.el]),el('div',{},[el('div',{class:'legende',text:L('Ce qu\'Octo dessine avec ton code','Was Octo mit deinem Code zeichnet')}),g2.el])]));
+    box.appendChild(el('div',{class:'rangee'},[el('span',{class:'legende',text:L('La règle d\'Octo :','Octos Regel:')}),inter]));
+    box.appendChild(el('p',{class:'legende bits',text:code.match(/.{8}/g).join(' ')}));
+    ctx.octo(L('Je reçois ton code et je dessine…','Ich erhalte deinen Code und zeichne …'));anime();
+  }});
+
+/* ---- salle 3 : couleurs ---- */
+var PAL=[['00',L,'noir','schwarz'],['01',L,'vert','grün'],['10',L,'bleu','blau'],['11',L,'jaune','gelb']];
+var PALC={'00':'#1e2329','01':'#2f9e44','10':'#1c7ed6','11':'#fcc419'};
+mission({salle:3,titre:function(){return L('Deux ampoules par pixel','Zwei Lampen pro Pixel');},
+  consigne:function(){return L('Avec deux ampoules, on a quatre combinaisons, donc quatre couleurs. Chaque pixel s\'écrit maintenant avec <b>deux chiffres</b>. Choisis une couleur, puis peins la grille d\'après le code.',
+    'Mit zwei Lampen gibt es vier Kombinationen, also vier Farben. Jedes Pixel wird jetzt mit <b>zwei Ziffern</b> geschrieben. Wähle eine Farbe und male das Raster nach dem Code aus.');},
+  indices:function(){return [L('Lis le code deux chiffres par deux chiffres : chaque paire est une case.','Lies den Code immer zwei Ziffern miteinander: Jedes Paar ist ein Kästchen.'),
+    L('La ligne 1 commence par 10 10 10 : trois cases bleues, puis 11 11 : deux cases jaunes.','Zeile 1 beginnt mit 10 10 10: drei blaue Kästchen, dann 11 11: zwei gelbe.')];},
+  appris:function(){return L('Avec 2 bits par pixel, on peut coder 4 couleurs. L\'image pèse alors deux fois plus lourd qu\'en noir et blanc : 2 bits par pixel au lieu d\'un.',
+    'Mit 2 Bits pro Pixel kann man 4 Farben codieren. Das Bild ist dann doppelt so gross wie in Schwarzweiss: 2 Bits pro Pixel statt einem.');},
+  rendre:function(box,ctx,ms){
+    var map={B:'10',V:'01',Y:'11',N:'00'},cible=decoder(SAPIN,map);
+    ms.sel=ms.sel||'10';
+    var pal=el('div',{class:'palette'});
+    PAL.forEach(function(p){var b=el('button',{'aria-pressed':ms.sel===p[0]?'true':'false',onclick:function(){ms.sel=p[0];pal.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.k===ms.sel?'true':'false');});}},
+      [el('span',{class:'mini'},[el('i',{class:p[0][0]==='1'?'on':''}),el('i',{class:p[0][1]==='1'?'on':''})]),el('span',{class:'ech',style:'background:'+PALC[p[0]]}),el('span',{class:'bits',text:p[0]}),el('span',{text:L(p[2],p[3])})]);
+      b.dataset.k=p[0];pal.appendChild(b);});
+    var lignes=el('div',{class:'code-lignes bits'}),divs=[];
+    SAPIN.forEach(function(r,j){var t=r.split('').map(function(c){return map[c];}).join(' ');var d=el('div',{style:'font-size:16px'},[el('span',{class:'no',text:String(j+1)}),t]);divs.push(d);lignes.appendChild(d);});
+    var g=Grille({w:8,h:8,val:ms.v||new Array(64).fill('00'),couleurs:true,editable:true,peindre:function(){return ms.sel;},change:function(v){ms.v=v;maj(v);}});
+    function maj(v){var cur=-1;for(var j=0;j<8;j++){var ok=true;for(var x=0;x<8;x++)if(v[j*8+x]!==cible[j*8+x])ok=false;divs[j].classList.toggle('ok',ok);divs[j].classList.remove('cur');if(!ok&&cur<0)cur=j;}
+      if(cur>=0){divs[cur].classList.add('cur');return;}if(ms.fini)return;ms.fini=true;g.el.classList.add('vit');fanfare();ctx.octo(L('Un sapin sous les étoiles ! 64 pixels, 2 bits chacun.','Eine Tanne unter dem Sternenhimmel! 64 Pixel, je 2 Bits.'),'ok');setTimeout(ctx.gagner,1200);}
+    box.appendChild(pal);box.appendChild(el('div',{class:'duo'},[g.el,lignes]));maj(g.get());
+    ctx.octo(L('La grille commence toute noire, c\'est-à-dire 00 partout. Commence par le bleu.','Das Raster ist am Anfang ganz schwarz, also überall 00. Beginne mit Blau.'));
+  }});
+
+function couleursPour(n){var out=[];if(n===2)return ['#1e2329','#ffffff'];if(n===4)return ['#1e2329','#2f9e44','#1c7ed6','#fcc419'];
+  for(var i=0;i<n;i++){var h=Math.round(i*360/n*7.3)%360,l=30+((i*37)%50);out.push('hsl('+h+',70%,'+l+'%)');}return out;}
+mission({salle:3,titre:function(){return L('Combien de couleurs ?','Wie viele Farben?');},
+  consigne:function(){return L('Un peintre commande une palette. Choisis le nombre de <b>bits par pixel</b>, puis fabrique la palette. Il faut assez de couleurs, mais <b>pas un bit de trop</b> : chaque bit en trop alourdit toute l\'image.',
+    'Ein Maler bestellt eine Farbpalette. Wähle die Anzahl <b>Bits pro Pixel</b> und stelle die Palette her. Es braucht genug Farben, aber <b>kein Bit zu viel</b>: Jedes Bit zu viel macht das ganze Bild grösser.');},
+  indices:function(){return [L('1 bit donne 2 couleurs. Chaque bit ajouté double le nombre de couleurs.','1 Bit ergibt 2 Farben. Jedes zusätzliche Bit verdoppelt die Anzahl Farben.'),
+    L('2, 4, 8, 16, 32, 64, 128, 256 : cherche le premier nombre qui suffit.','2, 4, 8, 16, 32, 64, 128, 256: Suche die erste Zahl, die reicht.')];},
+  appris:function(){return L('1 bit donne 2 couleurs, 2 bits 4, 3 bits 8, 4 bits 16… et 8 bits, c\'est-à-dire un <b>octet</b>, donnent 256 couleurs.',
+    '1 Bit ergibt 2 Farben, 2 Bits 4, 3 Bits 8, 4 Bits 16 … und 8 Bits, also ein <b>Byte</b>, ergeben 256 Farben.');},
+  rendre:function(box,ctx,ms){
+    var besoins=[4,6,16,100];ms.k=ms.k||0;
+    var bits=Pas({min:1,max:8,v:ms.b||1,change:function(v){ms.b=v;}});
+    var nu=el('div',{class:'nuancier'}),pe=el('div',{class:'peintre'}),etat=el('p',{class:'legende'});
+    function peintre(){var n=besoins[Math.min(ms.k,3)];pe.innerHTML='';pe.appendChild(el('b',{text:L('« Il me faut '+n+' couleurs. »','«Ich brauche '+n+' Farben.»')}));etat.textContent=L('Commande ','Bestellung ')+(Math.min(ms.k+1,4))+L(' sur 4',' von 4');}
+    var bt=el('button',{class:'btn',text:L('Fabriquer la palette','Palette herstellen'),onclick:function(){
+      if(ms.bloque)return;var b=bits.get(),n=Math.pow(2,b),need=besoins[ms.k];nu.innerHTML='';
+      couleursPour(n).forEach(function(c,i){var e=el('i',{style:'background:'+c+';animation-delay:'+Math.min(i*6,700)+'ms'+(n>64?';width:14px;height:14px':'')});nu.appendChild(e);});
+      if(n<need){S.erreurs[7]++;ctx.octo(L(b+(b>1?' bits donnent ':' bit donne ')+n+' couleurs. Il en manque '+(need-n)+'.',b+' Bit'+(b>1?'s ergeben ':' ergibt ')+n+' Farben. Es fehlen '+(need-n)+'.'),'non');}
+      else if(n/2>=need){S.erreurs[7]++;ctx.octo(L('Assez de couleurs, mais avec un bit de moins, on aurait déjà '+(n/2)+' couleurs. Ne gaspille pas de bits.','Genug Farben, aber mit einem Bit weniger hätte man schon '+(n/2)+' Farben. Verschwende keine Bits.'),'non');}
+      else{ms.bloque=true;bip(1046,.15);ctx.octo(L(b+' bits, '+n+' couleurs : c\'est juste ce qu\'il faut.',b+' Bits, '+n+' Farben: genau richtig.'),'ok');
+        setTimeout(function(){ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=4){ctx.gagner();return;}peintre();nu.innerHTML='';},1400);}}});
+    peintre();
+    box.appendChild(pe);box.appendChild(etat);
+    box.appendChild(el('div',{class:'rangee'},[el('span',{text:L('Bits par pixel','Bits pro Pixel')}),bits.el,bt]));
+    box.appendChild(nu);
+    ctx.octo(L('Choisis un nombre de bits, puis appuie sur « Fabriquer la palette ».','Wähle eine Anzahl Bits und drücke auf «Palette herstellen».'));
+  }});
+
+mission({salle:3,titre:function(){return L('Les trois lumières','Die drei Lichter');},
+  consigne:function(){return L('Ton écran fabrique chaque couleur avec trois petites lumières : <b>rouge</b>, <b>verte</b> et <b>bleue</b>. Règle leur force pour obtenir la couleur demandée.',
+    'Dein Bildschirm macht jede Farbe aus drei kleinen Lichtern: <b>rot</b>, <b>grün</b> und <b>blau</b>. Stelle ihre Stärke so ein, dass die verlangte Farbe entsteht.');},
+  indices:function(){return [L('Les lumières s\'additionnent : rouge et vert ensemble font du jaune.','Lichter addieren sich: Rot und Grün zusammen ergeben Gelb.'),
+    L('Le blanc, c\'est les trois lumières à fond. L\'orange, c\'est beaucoup de rouge et un peu de vert.','Weiss sind alle drei Lichter ganz stark. Orange ist viel Rot und etwas Grün.')];},
+  appris:function(){return L('Chaque lumière a 256 niveaux, de 0 à 255, écrits sur un octet. Un pixel en couleur prend donc <b>3 octets</b>, soit 24 bits.',
+    'Jedes Licht hat 256 Stufen, von 0 bis 255, geschrieben in einem Byte. Ein farbiges Pixel braucht also <b>3 Bytes</b>, das sind 24 Bits.');},
+  rendre:function(box,ctx,ms){
+    var cibles=[{n:L('jaune','gelb'),c:[255,255,0]},{n:L('blanc','weiss'),c:[255,255,255]},{n:L('orange','orange'),c:[255,140,0],tol:[40,40,40]}];ms.k=ms.k||0;
+    var v=ms.rvb||[0,0,0];
+    var scene=el('div',{class:'scene'}),spots=[];
+    [['#ff0000','8%','8%'],['#00ff00','34%','8%'],['#0000ff','21%','36%']].forEach(function(s){var d=el('div',{class:'spot',style:'background:'+s[0]+';left:'+s[1]+';top:'+s[2]});spots.push(d);scene.appendChild(d);});
+    var pix=el('div',{class:'pastille'}),cib=el('div',{class:'pastille'}),nom=el('b',{});
+    var cur=el('div',{class:'curseurs'}),bitsEl=[];
+    [L('Rouge','Rot'),L('Vert','Grün'),L('Bleu','Blau')].forEach(function(lb,i){var r=el('input',{type:'range',min:0,max:255,value:v[i],'aria-label':lb});var b=el('span',{class:'bits'});bitsEl.push(b);
+      r.addEventListener('input',function(){v[i]=+r.value;ms.rvb=v;maj();});cur.appendChild(el('div',{class:'curseur'},[el('label',{text:lb}),r,b]));});
+    function cible(){var c=cibles[Math.min(ms.k,2)];cib.style.background='rgb('+c.c.join(',')+')';nom.textContent=L('Fabrique : ','Mache: ')+c.n;}
+    function maj(){spots.forEach(function(s,i){s.style.opacity=v[i]/255;});pix.style.background='rgb('+v.join(',')+')';
+      bitsEl.forEach(function(b,i){b.textContent=v[i]+' = '+bin(v[i],8);});
+      if(ms.bloque||ms.k>=3)return;var c=cibles[ms.k],t=c.tol||[35,35,35],ok=true;for(var i=0;i<3;i++)if(Math.abs(v[i]-c.c[i])>t[i])ok=false;
+      if(ok){ms.bloque=true;bip(1046,.15);ctx.octo(L('Voilà du '+c.n+' : '+v.join(', ')+'.','Das ist '+c.n+': '+v.join(', ')+'.'),'ok');setTimeout(function(){ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=3){ctx.gagner();return;}cible();},1300);}}
+    cible();
+    box.appendChild(el('div',{class:'cibles'},[nom,cib,el('span',{text:L('ton pixel','dein Pixel')}),pix]));
+    box.appendChild(el('div',{class:'duo'},[scene,cur]));maj();
+    ctx.octo(L('Bouge les trois curseurs. Regarde ce qui se passe là où les lumières se croisent.','Bewege die drei Schieber. Schau, was dort passiert, wo sich die Lichter kreuzen.'));
+  }});
+
+/* ---- salle 4 : lettres ---- */
+mission({salle:4,titre:function(){return L('Les lettres numérotées','Nummerierte Buchstaben');},
+  consigne:function(){return L('On peut donner un numéro à chaque lettre : A = 1, B = 2… Allume les lampes pour écrire le numéro de la lettre demandée. Les lettres forment un mot.',
+    'Man kann jedem Buchstaben eine Nummer geben: A = 1, B = 2 … Schalte die Lampen ein, um die Nummer des verlangten Buchstabens zu schreiben. Die Buchstaben ergeben ein Wort.');},
+  indices:function(){return [L('Trouve d\'abord le numéro de la lettre dans l\'alphabet, puis écris-le avec les lampes comme pour les portes.','Suche zuerst die Nummer des Buchstabens im Alphabet und schreibe sie dann mit den Lampen wie bei den Türen.'),
+    L('O porte le numéro 15 : 8 + 4 + 2 + 1.','O hat die Nummer 15: 8 + 4 + 2 + 1.')];},
+  appris:function(){return L('Une lettre peut devenir un nombre, et un nombre peut s\'écrire en binaire. Mais celui qui lit doit connaître <b>le même tableau</b> de numéros que celui qui écrit.',
+    'Ein Buchstabe kann zu einer Zahl werden, und eine Zahl kann man binär schreiben. Aber wer liest, muss <b>dieselbe Tabelle</b> mit den Nummern kennen wie wer schreibt.');},
+  rendre:function(box,ctx,ms){
+    var mot='OCTO';ms.k=ms.k||0;
+    var al=el('div',{class:'alphabet'});for(var i=0;i<26;i++)al.appendChild(el('div',{},[String.fromCharCode(65+i),el('small',{text:String(i+1)})]));
+    var dem=el('div',{class:'lettre-demandee'}),ruban=el('div',{class:'ruban'});
+    for(var j=0;j<ms.k;j++)ruban.appendChild(tuile(mot[j],bin(mot.charCodeAt(j)-64,5)));
+    function tuile(l,b){return el('div',{class:'t'},[el('b',{text:l}),el('small',{text:b})]);}
+    var aff=el('span',{class:'affiche',text:'= 0'});
+    var lp=Lampes({n:5,poids:[16,8,4,2,1],change:function(){if(ms.bloque||ms.k>=4)return;var v=lp.valeur(),c=mot.charCodeAt(ms.k)-64;aff.textContent='= '+v+(v>=1&&v<=26?' = '+String.fromCharCode(64+v):'');
+      if(v===c){ms.bloque=true;bip(1046,.12);ruban.appendChild(tuile(mot[ms.k],bin(c,5)));ctx.octo(L(mot[ms.k]+' = '+c+' = '+bin(c,5),mot[ms.k]+' = '+c+' = '+bin(c,5)),'ok');
+        setTimeout(function(){ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=4){ctx.octo(L('O, C, T, O : c\'est mon nom !','O, C, T, O: Das ist mein Name!'),'ok');setTimeout(ctx.gagner,900);return;}dem.textContent=mot[ms.k];lp.set([0,0,0,0,0]);aff.textContent='= 0';},1000);}}});
+    dem.textContent=mot[Math.min(ms.k,3)];
+    box.appendChild(al);
+    box.appendChild(el('div',{class:'rangee'},[dem,el('div',{},[lp.el,aff])]));
+    box.appendChild(ruban);
+    ctx.octo(L('Quelle est cette lettre, en nombre ?','Welche Zahl hat dieser Buchstabe?'));
+  }});
+
+function tableAscii(){var t=el('div',{class:'table-ascii'});for(var i=65;i<=90;i++)t.appendChild(el('div',{},[String.fromCharCode(i),el('small',{text:String(i)})]));for(var j=97;j<=122;j++)t.appendChild(el('div',{},[String.fromCharCode(j),el('small',{text:String(j)})]));return t;}
+mission({salle:4,titre:function(){return L('Ton prénom en octets','Dein Vorname in Bytes');},
+  consigne:function(){return L('Les ordinateurs du monde entier utilisent une table commune, le <b>code ASCII</b> : A porte le numéro 65, a le numéro 97. Écris ton prénom, puis fabrique-le lettre par lettre avec 8 lampes, c\'est-à-dire un <b>octet</b> par lettre.',
+    'Computer auf der ganzen Welt verwenden eine gemeinsame Tabelle, den <b>ASCII-Code</b>: A hat die Nummer 65, a die Nummer 97. Schreib deinen Vornamen und baue ihn dann Buchstabe für Buchstabe mit 8 Lampen, also mit einem <b>Byte</b> pro Buchstabe.');},
+  indices:function(){return [L('Cherche ta lettre dans la table : le petit nombre en dessous est son numéro. Attention, majuscule et minuscule n\'ont pas le même numéro.','Suche deinen Buchstaben in der Tabelle: Die kleine Zahl darunter ist seine Nummer. Achtung, Gross- und Kleinbuchstaben haben nicht dieselbe Nummer.'),
+    L('Pour 97 (a) : 64 tient, il reste 33 ; 32 tient, il reste 1 ; 1 tient. On allume 64, 32 et 1 : 01100001.','Für 97 (a): 64 passt, es bleiben 33; 32 passt, es bleibt 1; 1 passt. Man schaltet 64, 32 und 1 ein: 01100001.')];},
+  appris:function(){return L('Chaque lettre de ton prénom prend un octet, c\'est-à-dire 8 bits. Un message de 100 lettres pèse donc environ 100 octets.',
+    'Jeder Buchstabe deines Vornamens braucht ein Byte, also 8 Bits. Eine Nachricht mit 100 Buchstaben ist also etwa 100 Bytes gross.');},
+  rendre:function(box,ctx,ms){
+    if(!S.prenom){
+      var ch=el('input',{class:'champ',type:'text',maxlength:'14',autocomplete:'off','aria-label':L('Ton prénom','Dein Vorname'),placeholder:L('Ton prénom','Dein Vorname')});
+      var bt=el('button',{class:'btn',text:L('Commencer','Beginnen'),onclick:function(){var p=ch.value.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z]/g,'');
+        if(p.length<2){ctx.octo(L('Écris au moins deux lettres.','Schreib mindestens zwei Buchstaben.'),'non');return;}
+        p=p[0].toUpperCase()+p.slice(1).toLowerCase();S.prenom=p;S.prenomCodes=[];ctx.sauver();ctx.recharger();}});
+      ch.addEventListener('keydown',function(e){if(e.key==='Enter')bt.click();});
+      box.appendChild(el('div',{class:'rangee'},[ch,bt]));
+      box.appendChild(el('p',{class:'legende',text:L('Les accents sont enlevés : la table ASCII n\'en contient pas. Tu verras pourquoi dans « Dans ta vie ».','Akzente und Umlaute werden weggelassen: Die ASCII-Tabelle enthält keine. Warum, siehst du bei «In deinem Alltag».')}));
+      ctx.octo(L('Comment t\'appelles-tu ?','Wie heisst du?'));return;}
+    var p=S.prenom,besoin=Math.min(p.length,5),k=S.prenomCodes.length;
+    var dem=el('div',{class:'lettre-demandee'}),ruban=el('div',{class:'ruban'}),aff=el('span',{class:'affiche',text:'= 0'});
+    function tuile(l,b){return el('div',{class:'t'},[el('b',{text:l}),el('small',{text:b})]);}
+    S.prenomCodes.forEach(function(b,i){ruban.appendChild(tuile(p[i],b));});
+    var lp=Lampes({n:8,poids:[128,64,32,16,8,4,2,1],petit:true,change:function(e){if(ms.bloque)return;k=S.prenomCodes.length;if(k>=p.length)return;var v=lp.valeur(),c=p.charCodeAt(k);aff.textContent='= '+v;
+      if(v===c){ms.bloque=true;bip(1046,.12);S.prenomCodes.push(e.join(''));ruban.appendChild(tuile(p[k],e.join('')));ctx.sauver();
+        ctx.octo(p[k]+' = '+c+' = '+e.join(''),'ok');
+        setTimeout(function(){ms.bloque=false;k=S.prenomCodes.length;if(k===besoin){ctx.gagner();}
+          if(k<p.length){dem.textContent=p[k];lp.set([0,0,0,0,0,0,0,0]);aff.textContent='= 0';}},900);}}});
+    dem.textContent=p[Math.min(k,p.length-1)];
+    box.appendChild(el('div',{class:'rangee'},[dem,el('div',{},[lp.el,aff])]));
+    box.appendChild(ruban);
+    var det=el('details',{class:'tab',open:''},[el('summary',{text:L('Table ASCII','ASCII-Tabelle')}),tableAscii()]);box.appendChild(det);
+    box.appendChild(el('p',{class:'legende',text:L('Code au moins les '+besoin+' premières lettres de '+p+'.','Codiere mindestens die ersten '+besoin+' Buchstaben von '+p+'.')}));
+    ctx.octo(L('Cherche le numéro de « '+p[Math.min(k,p.length-1)]+' » dans la table.','Suche die Nummer von «'+p[Math.min(k,p.length-1)]+'» in der Tabelle.'));
+  }});
+
+mission({salle:4,titre:function(){return L('Le ruban mystère','Das geheimnisvolle Band');},
+  consigne:function(){return L('Un message est arrivé, mais les octets sont collés. <b>Coupe</b> d\'abord le ruban en octets en touchant les espaces entre les chiffres. Ensuite, <b>décode</b> chaque octet avec la table.',
+    'Eine Nachricht ist angekommen, aber die Bytes kleben zusammen. <b>Schneide</b> das Band zuerst in Bytes, indem du auf die Lücken zwischen den Ziffern tippst. <b>Decodiere</b> dann jedes Byte mit der Tabelle.');},
+  indices:function(){return [L('Un octet a toujours 8 bits : coupe après le 8e chiffre, puis après le 16e…','Ein Byte hat immer 8 Bits: Schneide nach der 8. Ziffer, dann nach der 16. …'),
+    L('01000010 = 64 + 2 = 66, et 66 est la lettre B dans la table.','01000010 = 64 + 2 = 66, und 66 ist in der Tabelle der Buchstabe B.')];},
+  appris:function(){return L('Pour lire un message binaire, on le coupe en octets de 8 bits, on transforme chaque octet en nombre, puis chaque nombre en lettre avec la table.',
+    'Um eine Binärnachricht zu lesen, schneidet man sie in Bytes zu 8 Bits, verwandelt jedes Byte in eine Zahl und jede Zahl mit der Tabelle in einen Buchstaben.');},
+  rendre:function(box,ctx,ms){
+    var mot='BRAVO',bits=mot.split('').map(function(c){return bin(c.charCodeAt(0),8);}).join('');
+    ms.coupes=ms.coupes||[];ms.phase=ms.phase||'couper';
+    if(ms.phase==='couper'){
+      var fil=el('div',{class:'fil bits'});
+      for(var i=0;i<bits.length;i++){fil.appendChild(el('span',{class:'bit',text:bits[i]}));if(i<bits.length-1)(function(p){var g=el('button',{class:'gap'+(ms.coupes.indexOf(p)>=0?' coupe':''),'aria-label':L('couper après le chiffre ','schneiden nach Ziffer ')+p,onclick:function(){var k=ms.coupes.indexOf(p);if(k>=0)ms.coupes.splice(k,1);else ms.coupes.push(p);g.classList.toggle('coupe');bip(500,.03);verif();}});fil.appendChild(g);})(i+1);}
+      function verif(){var bon=[8,16,24,32],ok=bon.every(function(b){return ms.coupes.indexOf(b)>=0;})&&ms.coupes.length===4;
+        if(ok){fil.querySelectorAll('.gap.coupe').forEach(function(g){g.classList.add('juste');});bip(1046,.15);ctx.octo(L('5 octets de 8 bits. On peut décoder.','5 Bytes mit 8 Bits. Jetzt kann man decodieren.'),'ok');ms.phase='decoder';ms.k=0;ctx.sauver();setTimeout(ctx.recharger,1000);}
+        else if(ms.coupes.length>=4){S.erreurs[11]++;ctx.octo(L('Les morceaux n\'ont pas tous la même longueur. Combien de bits dans un octet ?','Die Stücke sind nicht alle gleich lang. Wie viele Bits hat ein Byte?'),'non');}
+        else ctx.octo(L(ms.coupes.length+(ms.coupes.length>1?' coupures':' coupure')+'. Le ruban compte '+bits.length+' chiffres.',ms.coupes.length+' Schnitt'+(ms.coupes.length>1?'e':'')+'. Das Band hat '+bits.length+' Ziffern.'));}
+      box.appendChild(el('p',{class:'legende',text:L('Le ruban compte ','Das Band hat ')+bits.length+L(' chiffres.',' Ziffern.')}));
+      box.appendChild(fil);ctx.octo(L('Où faut-il couper ?','Wo muss man schneiden?'));return;}
+    ms.k=ms.k||0;
+    var oc=el('div',{class:'octets-decodes'}),cases=[];
+    for(var j=0;j<5;j++){var b=el('b',{text:j<ms.k?mot[j]:''});var c=el('div',{class:'oc'+(j===ms.k?' cur':'')},[el('div',{class:'bits',text:bits.slice(j*8,j*8+8)}),b]);cases.push(c);oc.appendChild(c);}
+    var aide=Lampes({n:8,poids:[128,64,32,16,8,4,2,1],petit:true,lecture:true,etat:bits.slice(Math.min(ms.k,4)*8,Math.min(ms.k,4)*8+8).split('').map(Number)});
+    var kb=el('div',{class:'clavier-lettres'});
+    for(var i=65;i<=90;i++)(function(ch){kb.appendChild(el('button',{text:ch,onclick:function(){if(ms.bloque||ms.k>=5)return;
+      if(ch===mot[ms.k]){ms.bloque=true;cases[ms.k].querySelector('b').textContent=ch;bip(1046,.12);ctx.octo(L(bits.slice(ms.k*8,ms.k*8+8)+' = '+mot.charCodeAt(ms.k)+' = '+ch,bits.slice(ms.k*8,ms.k*8+8)+' = '+mot.charCodeAt(ms.k)+' = '+ch),'ok');
+        setTimeout(function(){cases[ms.k].classList.remove('cur');ms.k++;ms.bloque=false;ctx.sauver();if(ms.k>=5){ctx.octo(L('BRAVO ! C\'est le message.','BRAVO! Das ist die Nachricht.'),'ok');setTimeout(ctx.gagner,900);return;}cases[ms.k].classList.add('cur');aide.set(bits.slice(ms.k*8,ms.k*8+8).split('').map(Number));},800);}
+      else{S.erreurs[11]++;ctx.octo(L(ch+' porte le numéro '+ch.charCodeAt(0)+'. Calcule d\'abord le nombre de l\'octet avec les lampes.',ch+' hat die Nummer '+ch.charCodeAt(0)+'. Berechne zuerst die Zahl des Bytes mit den Lampen.'),'non');}}}));})(String.fromCharCode(i));
+    box.appendChild(oc);
+    box.appendChild(el('p',{class:'legende',text:L('L\'octet en cours, avec la valeur de chaque lampe :','Das aktuelle Byte mit dem Wert jeder Lampe:')}));
+    box.appendChild(aide.el);box.appendChild(el('div',{style:'height:12px'}));box.appendChild(kb);
+    box.appendChild(el('details',{class:'tab'},[el('summary',{text:L('Table ASCII','ASCII-Tabelle')}),tableAscii()]));
+    ctx.octo(L('Quelle lettre cache le premier octet ?','Welcher Buchstabe steckt im ersten Byte?'));
+  }});
+
+/* ---- salle 5 : poids ---- */
+function Calcul(lignes,fini){
+  var box=el('div',{class:'calcul'}),champs=[];
+  lignes.forEach(function(l){var i=el('input',{inputmode:'numeric',autocomplete:'off','aria-label':l[0]});champs.push(i);
+    i.addEventListener('input',function(){var ok=nombre(i.value)===l[1];i.classList.toggle('ok',ok);if(ok)bip(900,.06);if(champs.every(function(c,k){return nombre(c.value)===lignes[k][1];}))fini();});
+    box.appendChild(el('label',{text:l[0]}));box.appendChild(i);});
+  return box;
+}
+mission({salle:5,titre:function(){return L('La balance à bits','Die Bit-Waage');},
+  consigne:function(){return L('Combien pèsent tes images ? Remplis les calculs. Chaque case devient verte quand elle est juste. Rappel : <b>1 octet = 8 bits</b>.',
+    'Wie gross sind deine Bilder? Fülle die Rechnungen aus. Jedes Feld wird grün, wenn es stimmt. Zur Erinnerung: <b>1 Byte = 8 Bits</b>.');},
+  indices:function(){return [L('Bits = nombre de cases × bits par case. Octets = bits ÷ 8.','Bits = Anzahl Kästchen × Bits pro Kästchen. Bytes = Bits ÷ 8.'),
+    L('Pour la photo : 4000 × 3000 = 12 000 000 pixels, × 3 octets = 36 000 000 octets, soit 36 Mo.','Für das Foto: 4000 × 3000 = 12 000 000 Pixel, × 3 Bytes = 36 000 000 Bytes, also 36 MB.')];},
+  appris:function(){return L('Le poids d\'une image se calcule : nombre de pixels × bits par pixel, puis ÷ 8 pour avoir des octets. Une photo de 12 millions de pixels pèse 36 Mo avant d\'être compressée.',
+    'Die Grösse eines Bildes kann man berechnen: Anzahl Pixel × Bits pro Pixel, dann ÷ 8 für Bytes. Ein Foto mit 12 Millionen Pixeln ist vor dem Komprimieren 36 MB gross.');},
+  rendre:function(box,ctx,ms){
+    ms.k=ms.k||0;var dessin=S.dessin||decoder(COEUR,B01);
+    var blocs=[
+      {t:L('Ton dessin en noir et blanc','Deine Zeichnung in Schwarzweiss'),img:Grille({w:8,h:8,val:dessin,taille:'22px'}).el,l:[[L('Nombre de cases','Anzahl Kästchen'),64],[L('Bits par case','Bits pro Kästchen'),1],[L('Total en bits','Total in Bits'),64],[L('Total en octets','Total in Bytes'),8]]},
+      {t:L('Le sapin en 4 couleurs','Die Tanne in 4 Farben'),img:Grille({w:8,h:8,val:decoder(SAPIN,{B:'10',V:'01',Y:'11',N:'00'}),couleurs:true,taille:'22px'}).el,l:[[L('Nombre de cases','Anzahl Kästchen'),64],[L('Bits par case','Bits pro Kästchen'),2],[L('Total en bits','Total in Bits'),128],[L('Total en octets','Total in Bytes'),16]]},
+      {t:L('Une photo de 4000 × 3000 pixels, 3 octets par pixel','Ein Foto mit 4000 × 3000 Pixeln, 3 Bytes pro Pixel'),img:null,l:[[L('Nombre de pixels','Anzahl Pixel'),12000000],[L('Total en octets','Total in Bytes'),36000000],[L('Total en Mo (1 Mo = 1 000 000 octets)','Total in MB (1 MB = 1 000 000 Bytes)'),36]]}];
+    blocs.forEach(function(b,i){if(i>ms.k)return;var d=el('div',{class:'bloc'+(i<ms.k?' fait':'')},[el('h4',{text:b.t})]);
+      var cal=Calcul(b.l,function(){if(i!==ms.k)return;d.classList.add('fait');bip(1046,.15);ms.k++;ctx.sauver();if(ms.k>=3){ctx.octo(L('36 Mo pour une seule photo ! C\'est pour cela qu\'on la compresse.','36 MB für ein einziges Foto! Darum wird es komprimiert.'),'ok');setTimeout(ctx.gagner,900);}else{ctx.octo(L('Juste. Image suivante.','Richtig. Nächstes Bild.'),'ok');setTimeout(ctx.recharger,800);}});
+      if(i<ms.k)cal.querySelectorAll('input').forEach(function(inp,k){inp.value=String(b.l[k][1]);inp.classList.add('ok');inp.disabled=true;});
+      d.appendChild(el('div',{class:'duo'},[b.img,cal]));box.appendChild(d);});
+    ctx.octo(L('Commence par compter les cases de ton dessin.','Zähle zuerst die Kästchen deiner Zeichnung.'));
+  }});
+
+mission({salle:5,titre:function(){return L('Ko, Mo, Go','KB, MB, GB');},
+  consigne:function(){return L('Range chaque fichier dans le bon tiroir. Touche un fichier, puis le tiroir. <b>1 Ko = 1000 octets</b>, <b>1 Mo = 1000 Ko</b>, <b>1 Go = 1000 Mo</b>.',
+    'Lege jede Datei in die richtige Schublade. Tippe auf eine Datei und dann auf die Schublade. <b>1 KB = 1000 Bytes</b>, <b>1 MB = 1000 KB</b>, <b>1 GB = 1000 MB</b>.');},
+  indices:function(){return [L('Un texte prend peu de place, une image beaucoup plus, une vidéo encore plus.','Ein Text braucht wenig Platz, ein Bild viel mehr, ein Video noch mehr.'),
+    L('Un film se compte en gigaoctets, une chanson en mégaoctets, un court message en kilooctets.','Ein Film zählt in Gigabytes, ein Lied in Megabytes, eine kurze Nachricht in Kilobytes.')];},
+  appris:function(){return L('En général, un texte se compte en Ko, une photo ou une chanson en Mo, un film ou un jeu en Go. C\'est un ordre de grandeur : une très grande photo peut peser plus qu\'une courte vidéo.',
+    'Meistens zählt ein Text in KB, ein Foto oder ein Lied in MB, ein Film oder ein Spiel in GB. Das ist eine Grössenordnung: Ein sehr grosses Foto kann mehr wiegen als ein kurzes Video.');},
+  rendre:function(box,ctx,ms){
+    var F=[['msg',L('Un message de trois lignes','Eine Nachricht mit drei Zeilen'),'Ko'],['page',L('Une page de texte','Eine Seite Text'),'Ko'],['icone',L('Une petite icône','Ein kleines Symbol'),'Ko'],['photo',L('Une photo de vacances','Ein Ferienfoto'),'Mo'],['chanson',L('Une chanson','Ein Lied'),'Mo'],['video',L('Une vidéo d\'une minute','Ein Video von einer Minute'),'Mo'],['film',L('Un film entier','Ein ganzer Film'),'Go'],['jeu',L('Un jeu vidéo','Ein Videospiel'),'Go']];
+    ms.ranges=ms.ranges||{};var sel=null;
+    var pile=el('div',{class:'cartes-fichiers'}),tir={};
+    function nomU(u){return LANG==='de'?{Ko:'KB',Mo:'MB',Go:'GB'}[u]:u;}
+    var zone=el('div',{class:'tiroirs'});
+    [['Ko',L('kilooctets','Kilobytes')],['Mo',L('mégaoctets','Megabytes')],['Go',L('gigaoctets','Gigabytes')]].forEach(function(t){var d=el('div',{});tir[t[0]]=d;
+      zone.appendChild(el('button',{class:'tiroir',onclick:function(){poser(t[0]);}},[el('b',{text:nomU(t[0])}),el('small',{text:t[1]}),d]));});
+    melange(F).forEach(function(f){if(ms.ranges[f[0]]){tir[f[2]].appendChild(el('div',{class:'dans',text:f[1]}));return;}
+      var b=el('button',{class:'fichier','aria-pressed':'false',text:f[1],onclick:function(){pile.querySelectorAll('.fichier').forEach(function(x){x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');sel={f:f,b:b};}});pile.appendChild(b);});
+    function poser(u){if(!sel){ctx.octo(L('Touche d\'abord un fichier.','Tippe zuerst auf eine Datei.'));return;}
+      if(sel.f[2]===u){ms.ranges[sel.f[0]]=1;tir[u].appendChild(el('div',{class:'dans',text:sel.f[1]}));sel.b.remove();sel=null;bip(1046,.08);ctx.sauver();
+        var n=Object.keys(ms.ranges).length;ctx.octo(L('Bien rangé. Encore '+(8-n)+'.','Gut eingeordnet. Noch '+(8-n)+'.'),'ok');if(n===8)setTimeout(ctx.gagner,600);}
+      else{S.erreurs[13]++;sel.b.classList.remove('faux');void sel.b.offsetWidth;sel.b.classList.add('faux');ctx.octo(L('Pas dans ce tiroir. '+(u==='Go'?'C\'est beaucoup trop grand pour ce fichier.':(u==='Ko'&&sel.f[2]!=='Ko'?'Ce fichier est bien plus lourd que quelques milliers d\'octets.':'Réfléchis à la place que prend ce fichier.')),'Nicht in diese Schublade. '+(u==='Go'?'Das ist viel zu gross für diese Datei.':(u==='Ko'&&sel.f[2]!=='Ko'?'Diese Datei ist viel grösser als ein paar tausend Bytes.':'Überlege, wie viel Platz diese Datei braucht.'))),'non');}}
+    box.appendChild(pile);box.appendChild(zone);
+    ctx.octo(L('Touche un fichier pour le prendre.','Tippe auf eine Datei, um sie zu nehmen.'));
+  }});
+
+mission({salle:5,titre:function(){return L('Le téléphone plein','Das volle Handy');},
+  consigne:function(){return L('Tu pars en voyage et ton téléphone a <b>16 Go</b> de libre. Tes photos doivent absolument venir. Choisis le reste pour remplir le téléphone le plus possible <b>sans dépasser</b>.',
+    'Du gehst auf Reisen, und dein Handy hat <b>16 GB</b> frei. Deine Fotos müssen unbedingt mit. Wähle den Rest so, dass das Handy möglichst voll wird, <b>ohne überzulaufen</b>.');},
+  indices:function(){return [L('Mets tout dans la même unité, en Go : 900 Mo = 0,9 Go.','Rechne alles in dieselbe Einheit um, in GB: 900 MB = 0,9 GB.'),
+    L('8 × 900 Mo = 7200 Mo = 7,2 Go. 1250 × 4 Mo = 5000 Mo = 5 Go.','8 × 900 MB = 7200 MB = 7,2 GB. 1250 × 4 MB = 5000 MB = 5 GB.')];},
+  appris:function(){return L('Pour comparer des tailles, il faut les mettre dans la même unité : 8 épisodes de 900 Mo font 7200 Mo, soit 7,2 Go.',
+    'Um Grössen zu vergleichen, muss man sie in dieselbe Einheit bringen: 8 Folgen zu 900 MB sind 7200 MB, also 7,2 GB.');},
+  rendre:function(box,ctx,ms){
+    var U=function(s){return LANG==='de'?s.replace(/Mo/g,'MB').replace(/Go/g,'GB'):s;};
+    var O=[{k:'photos',t:U(L('Tes photos : 1250 photos de 4 Mo','Deine Fotos: 1250 Fotos zu 4 Mo')),go:5,obl:true},{k:'serie',t:U(L('Ta série : 8 épisodes de 900 Mo','Deine Serie: 8 Folgen zu 900 Mo')),go:7.2},{k:'musique',t:U(L('100 chansons de 4 Mo','100 Lieder zu 4 Mo')),go:0.4},{k:'jeu',t:U(L('Un jeu de 3 Go','Ein Spiel mit 3 Go')),go:3},{k:'film',t:U(L('Un film de 4 Go','Ein Film mit 4 Go')),go:4}];
+    ms.pris=ms.pris||{photos:1};
+    var rempli=el('div',{class:'rempli'}),etiq=el('div',{class:'etiq'});
+    var app=el('div',{class:'appareil'},[el('div',{class:'jauge'},[rempli,el('div',{class:'ligne16',style:'bottom:'+(16/20*100)+'%'}),etiq])]);
+    var liste=el('div',{class:'objets'});
+    O.forEach(function(o){var b=el('button',{class:'objet','aria-pressed':ms.pris[o.k]?'true':'false',onclick:function(){if(o.obl){ctx.octo(L('Tes photos restent : elles sont obligatoires.','Deine Fotos bleiben: Sie sind Pflicht.'));return;}ms.pris[o.k]=ms.pris[o.k]?0:1;b.setAttribute('aria-pressed',ms.pris[o.k]?'true':'false');bip(700,.04);maj();}},
+      [el('span',{class:'case',text:'✓'}),el('span',{text:o.t+(o.obl?L(' (obligatoire)',' (Pflicht)'):'')})]);liste.appendChild(b);});
+    function maj(){var t=0;O.forEach(function(o){if(ms.pris[o.k])t+=o.go;});t=Math.round(t*10)/10;
+      rempli.style.height=Math.min(100,t/20*100)+'%';rempli.classList.toggle('trop',t>16);etiq.textContent=t>16?L('Plein !','Voll!'):L('16 Go','16 GB');
+      if(ms.fini)return;
+      if(t>16)ctx.octo(L('Le téléphone déborde. Enlève quelque chose.','Das Handy läuft über. Nimm etwas weg.'),'non');
+      else if(t<15.5)ctx.octo(L('Ça rentre, mais il reste beaucoup de place. Peux-tu emporter plus ?','Es passt, aber es bleibt viel Platz. Kannst du mehr mitnehmen?'));
+      else{ms.fini=true;fanfare();ctx.octo(L('15,6 Go sur 16 : le téléphone est presque plein, et rien ne déborde.','15,6 GB von 16: Das Handy ist fast voll, und nichts läuft über.'),'ok');setTimeout(ctx.gagner,900);}ctx.sauver();}
+    box.appendChild(el('div',{class:'tel'},[app,liste]));maj();
+  }});
+
+/* ---- finale ---- */
+mission({salle:6,titre:function(){return L('Le message brisé','Die kaputte Nachricht');},
+  consigne:function(){return L('Voici le message arrivé ce matin : 225 chiffres. C\'est une image carrée. Trouve sa <b>largeur</b>, peins les deux lignes que l\'imprimante a sautées, puis trouve <b>l\'erreur</b> : un seul 0 à la place d\'un 1 bloque le robot dans le labyrinthe.',
+    'Hier ist die Nachricht von heute Morgen: 225 Ziffern. Es ist ein quadratisches Bild. Finde seine <b>Breite</b>, male die zwei Zeilen aus, die der Drucker ausgelassen hat, und finde dann <b>den Fehler</b>: Eine einzige 0 anstelle einer 1 blockiert den Roboter im Labyrinth.');},
+  indices:function(){return [L('Une image carrée a autant de colonnes que de lignes. Quel nombre multiplié par lui-même donne 225 ?','Ein quadratisches Bild hat gleich viele Spalten wie Zeilen. Welche Zahl mal sich selbst ergibt 225?'),
+    L('Le robot entre par la gauche, sur la 2e ligne. Suis le couloir jusqu\'à ce qu\'il soit bouché.','Der Roboter kommt links in der 2. Zeile hinein. Folge dem Gang, bis er versperrt ist.'),
+    L('L\'erreur se trouve sur la 2e ligne, dans le couloir du haut.','Der Fehler liegt in der 2. Zeile, im oberen Gang.')];},
+  appris:function(){return L('Une seule erreur dans un message de 225 chiffres suffit à bloquer le chemin. C\'est pour cela que les machines vérifient les messages qu\'elles reçoivent.',
+    'Ein einziger Fehler in einer Nachricht mit 225 Ziffern genügt, um den Weg zu versperren. Darum überprüfen Maschinen die Nachrichten, die sie empfangen.');},
+  rendre:function(box,ctx,ms){
+    var vals=decoder(LABY,B01);vals[ERR]=0;var msg=vals.join('');
+    ms.phase=ms.phase||'largeur';
+    var bloc=el('div',{class:'message bits'});
+    if(ms.phase==='largeur'){
+      bloc.textContent=msg;
+      var r=el('input',{type:'range',min:5,max:25,step:1,value:ms.w||10,'aria-label':L('Largeur','Breite')}),out=el('output',{});
+      var zone=el('div',{class:'defile'});
+      function dessine(){var w=+r.value;ms.w=w;out.textContent=w+L(' chiffres par ligne',' Ziffern pro Zeile')+', '+Math.ceil(225/w)+L(' lignes',' Zeilen');zone.innerHTML='';
+        var v=vals.slice();while(v.length%w)v.push(1);var g=Grille({w:w,h:v.length/w,val:v,traits:false,taille:'min(14px,calc((100vw - 80px) / '+w+'))'});zone.appendChild(g.el);
+        if(w===15&&!ms.bloque){ms.bloque=true;bip(1046,.15);ctx.octo(L('15 × 15 = 225 ! Une image carrée apparaît : un labyrinthe.','15 × 15 = 225! Ein quadratisches Bild erscheint: ein Labyrinth.'),'ok');setTimeout(function(){ms.phase='peindre';ms.bloque=false;ctx.sauver();ctx.recharger();},1600);}}
+      r.addEventListener('input',dessine);
+      box.appendChild(el('p',{class:'legende',text:'225 '+L('chiffres','Ziffern')}));box.appendChild(bloc);
+      box.appendChild(el('div',{class:'largeur'},[el('label',{text:L('Largeur','Breite')}),r,out]));box.appendChild(zone);dessine();
+      ctx.octo(L('Combien de chiffres par ligne ? Essaie différentes largeurs.','Wie viele Ziffern pro Zeile? Probiere verschiedene Breiten aus.'));return;}
+    var aPeindre=function(i){var r=Math.floor(i/15);return r===1||r===2;};
+    if(ms.phase==='peindre'){
+      var depart=vals.map(function(v,i){return aPeindre(i)?1:v;});
+      var lignes=el('div',{class:'code-lignes bits'}),d1=el('div',{},[el('span',{class:'no',text:'2'}),msg.slice(15,30)]),d2=el('div',{},[el('span',{class:'no',text:'3'}),msg.slice(30,45)]);lignes.appendChild(d1);lignes.appendChild(d2);
+      var g=Grille({w:15,h:15,val:ms.v||depart,editable:true,taille:'min(26px,calc((100vw - 80px) / 15))',vides:aPeindre,verrou:function(i){return !aPeindre(i);},peindre:function(v){return v===0?1:0;},change:function(v){ms.v=v;maj(v);}});
+      function maj(v){var a=true,b=true;for(var x=0;x<15;x++){if(v[15+x]!==vals[15+x])a=false;if(v[30+x]!==vals[30+x])b=false;}d1.classList.toggle('ok',a);d2.classList.toggle('ok',b);d1.classList.toggle('cur',!a);d2.classList.toggle('cur',a&&!b);
+        if(a&&b&&!ms.bloque){ms.bloque=true;bip(1046,.15);ctx.octo(L('L\'image est complète. Mais le robot ne peut pas sortir…','Das Bild ist vollständig. Aber der Roboter kommt nicht hinaus …'),'non');setTimeout(function(){ms.phase='erreur';ms.bloque=false;ctx.sauver();ctx.recharger();},1600);}}
+      box.appendChild(el('p',{class:'legende',text:L('L\'imprimante a sauté les lignes 2 et 3. Peins-les d\'après leur code (0 = noir, 1 = blanc).','Der Drucker hat die Zeilen 2 und 3 ausgelassen. Male sie nach ihrem Code aus (0 = schwarz, 1 = weiss).')}));
+      box.appendChild(el('div',{class:'duo'},[g.el,lignes]));maj(g.get());
+      ctx.octo(L('Peins la ligne 2, puis la ligne 3.','Male Zeile 2 und dann Zeile 3 aus.'));return;}
+    // phases erreur et sortie
+    var cur=vals.slice();if(ms.phase==='sortie')cur[ERR]=1;
+    var g2=Grille({w:15,h:15,val:cur,taille:'min(26px,calc((100vw - 80px) / 15))',clic:function(i){
+      if(ms.phase!=='erreur'||ms.bloque)return;
+      if(i===ERR){ms.bloque=true;g2.maj(ERR,1);bip(1046,.15);var s=bloc.querySelector('.err');if(s){s.textContent='1';}ctx.octo(L('C\'était le 22e chiffre : un 0 au lieu d\'un 1. Le passage est libre !','Es war die 22. Ziffer: eine 0 statt einer 1. Der Weg ist frei!'),'ok');ms.phase='sortie';ctx.sauver();setTimeout(sortie,1000);}
+      else if(cur[i]===0){S.erreurs[15]++;g2.cellule(i).classList.add('cible');setTimeout(function(){g2.cellule(i).classList.remove('cible');},700);ctx.octo(L('Ce mur est bien un mur : le code dit 0 ici aussi. Cherche le mur qui bouche un couloir.','Diese Mauer ist wirklich eine Mauer: Der Code sagt auch hier 0. Suche die Mauer, die einen Gang versperrt.'),'non');}
+      else ctx.octo(L('Ici, c\'est déjà un passage. L\'erreur est un mur en trop.','Hier ist schon ein Weg. Der Fehler ist eine Mauer zu viel.'));}});
+    bloc.innerHTML=msg.slice(0,ERR)+'<span class="err">'+(ms.phase==='sortie'?'1':msg[ERR])+'</span>'+msg.slice(ERR+1);
+    function chemin(){var s=15,t=13*15+14,prev={},q=[s];prev[s]=-1;cur[ERR]=1;while(q.length){var u=q.shift();if(u===t)break;var r=Math.floor(u/15),c=u%15;[[0,1],[1,0],[0,-1],[-1,0]].forEach(function(d){var nr=r+d[0],nc=c+d[1];if(nr<0||nc<0||nr>14||nc>14)return;var v=nr*15+nc;if(cur[v]!==1||v in prev)return;prev[v]=u;q.push(v);});}
+      var p=[],u=t;while(u!==-1&&u!==undefined){p.push(u);u=prev[u];}return p.reverse();}
+    function sortie(){var p=chemin(),k=0;var t=setInterval(function(){if(k>0)g2.cellule(p[k-1]).classList.replace('robot','passe');if(k>=p.length){clearInterval(t);fanfare();ctx.octo(L('Le robot est sorti ! Le message est réparé.','Der Roboter ist draussen! Die Nachricht ist repariert.'),'ok');setTimeout(ctx.gagner,900);return;}g2.cellule(p[k]).classList.add('robot');k++;},90);}
+    box.appendChild(el('div',{class:'duo'},[g2.el,el('div',{style:'max-width:360px'},[el('p',{class:'legende',text:L('Entrée : à gauche, ligne 2. Sortie : à droite, ligne 14.','Eingang: links, Zeile 2. Ausgang: rechts, Zeile 14.')}),bloc])]));
+    if(ms.phase==='sortie'){ctx.octo(L('Le passage est libre.','Der Weg ist frei.'),'ok');setTimeout(sortie,400);}
+    else ctx.octo(L('Touche la case qui ne devrait pas être un mur.','Tippe auf das Kästchen, das keine Mauer sein sollte.'));
+  }});
+
+/* ================= salles ================= */
+var SALLES=[
+  {n:1,titre:function(){return L('Les interrupteurs','Die Schalter');},vie:function(){return L('Ton téléphone contient des milliards de minuscules interrupteurs, les <b>transistors</b>. Chacun laisse passer le courant ou non : 1 ou 0. Tout ce que fait ton téléphone, il le fait avec ces deux états. Le mot <b>bit</b> vient de l\'anglais <i>binary digit</i>, chiffre binaire.',
+    'Dein Handy enthält Milliarden winziger Schalter, die <b>Transistoren</b>. Jeder lässt Strom durch oder nicht: 1 oder 0. Alles, was dein Handy macht, macht es mit diesen zwei Zuständen. Das Wort <b>Bit</b> kommt vom englischen <i>binary digit</i>, Binärziffer.');}},
+  {n:2,titre:function(){return L('Les pixels','Die Pixel');},vie:function(){return L('Mets une goutte d\'eau sur l\'écran d\'une tablette, ou regarde-le à la loupe : tu verras les pixels. Les perles à repasser, les mosaïques et la broderie au point de croix sont aussi des images en pixels. Celui qui recopie un modèle de perles décode une image, exactement comme toi.',
+    'Gib einen Wassertropfen auf den Bildschirm eines Tablets oder schau ihn mit der Lupe an: Du siehst die Pixel. Bügelperlen, Mosaike und Kreuzstich-Stickereien sind auch Bilder aus Pixeln. Wer eine Perlenvorlage nachlegt, decodiert ein Bild, genau wie du.');}},
+  {n:3,titre:function(){return L('Les couleurs','Die Farben');},vie:function(){return L('De très près, chaque pixel de ton écran est fait de trois petits points : un rouge, un vert et un bleu. En les allumant plus ou moins fort, l\'écran fabrique toutes les couleurs. Le jaune d\'une banane sur ton écran, c\'est du rouge et du vert allumés ensemble, sans bleu.',
+    'Ganz aus der Nähe besteht jedes Pixel deines Bildschirms aus drei kleinen Punkten: einem roten, einem grünen und einem blauen. Indem der Bildschirm sie mehr oder weniger stark leuchten lässt, macht er alle Farben. Das Gelb einer Banane auf dem Bildschirm ist Rot und Grün zusammen, ohne Blau.');}},
+  {n:4,titre:function(){return L('Les lettres','Die Buchstaben');},vie:function(){return L('La table ASCII n\'a que 128 caractères, sans accents. Aujourd\'hui, les ordinateurs utilisent <b>Unicode</b>, qui donne un numéro à chaque caractère de toutes les écritures du monde, émojis compris. Un « é » prend alors 2 octets, et un émoji 4. Écris un message ci-dessous et regarde combien il pèse.',
+    'Die ASCII-Tabelle hat nur 128 Zeichen, ohne Akzente oder Umlaute. Heute verwenden Computer <b>Unicode</b>, das jedem Zeichen aller Schriften der Welt eine Nummer gibt, Emojis inbegriffen. Ein «ä» braucht dann 2 Bytes und ein Emoji 4. Schreib unten eine Nachricht und schau, wie gross sie ist.');}},
+  {n:5,titre:function(){return L('Le poids','Die Grösse');},vie:function(){return L('Quand ton téléphone affiche « stockage plein », c\'est qu\'il n\'y a plus de place pour de nouveaux octets. Les messageries compressent souvent les photos avant de les envoyer pour qu\'elles pèsent moins. Et les fichiers rangés « dans le nuage » sont stockés sur des ordinateurs qui consomment de l\'électricité jour et nuit : garder des fichiers inutiles a un coût.',
+    'Wenn dein Handy «Speicher voll» anzeigt, gibt es keinen Platz mehr für neue Bytes. Messenger komprimieren Fotos oft vor dem Senden, damit sie kleiner werden. Und Dateien «in der Cloud» liegen auf Computern, die Tag und Nacht Strom brauchen: Unnötige Dateien aufzubewahren hat einen Preis.');}},
+  {n:6,titre:function(){return L('Le message brisé','Die kaputte Nachricht');},vie:null}
+];
+var DESSINS_SALLE=[
+  '<circle cx="14" cy="30" r="9" fill="#ffcf3f"/><circle cx="32" cy="30" r="9" fill="#2b4558"/><circle cx="50" cy="30" r="9" fill="#ffcf3f"/><text x="32" y="54" font-family="monospace" font-weight="800" font-size="12" fill="#cfe0ea" text-anchor="middle">101</text>',
+  (function(){var s='';var c=['.##..##.','########','.######.','..####..','...##...'];for(var y=0;y<5;y++)for(var x=0;x<8;x++)s+='<rect x="'+(4+x*7)+'" y="'+(12+y*7)+'" width="6.4" height="6.4" fill="'+(c[y][x]==='#'?'#ffcf3f':'#2b4558')+'"/>';return s;})(),
+  '<g style="mix-blend-mode:screen"><circle cx="24" cy="24" r="15" fill="#ff3b3b"/><circle cx="40" cy="24" r="15" fill="#3bff5a"/><circle cx="32" cy="38" r="15" fill="#3b6bff"/></g>',
+  '<text x="32" y="30" font-weight="800" font-size="26" fill="#ffcf3f" text-anchor="middle">A</text><text x="32" y="50" font-family="monospace" font-weight="700" font-size="9" fill="#cfe0ea" text-anchor="middle">01000001</text>',
+  '<rect x="6" y="20" width="36" height="24" rx="6" fill="#2fb8a5"/><rect x="42" y="24" width="16" height="16" rx="2" fill="none" stroke="#cfe0ea" stroke-width="3"/><rect x="47" y="28" width="3" height="3" fill="#cfe0ea"/><rect x="52" y="28" width="3" height="3" fill="#cfe0ea"/><text x="24" y="37" font-family="monospace" font-weight="800" font-size="10" fill="#0f2a3d" text-anchor="middle">16 Go</text>',
+  (function(){var s='',l=['########','..#....#','#.#.##.#','#...#...','########'];for(var y=0;y<5;y++)for(var x=0;x<8;x++)s+='<rect x="'+(4+x*7)+'" y="'+(12+y*7)+'" width="6.4" height="6.4" fill="'+(l[y][x]==='#'?'#cfe0ea':'#173a52')+'"/>';return s+'<circle cx="11" cy="22" r="3" fill="#2fb8a5"/>';})()
+];
+
+/* ================= écrans ================= */
+var ECRAN=null, CLAVIER=null;
+document.addEventListener('keydown',function(e){if(CLAVIER&&!(e.target&&e.target.tagName==='INPUT')&&!(e.target&&e.target.tagName==='TEXTAREA'))CLAVIER(e);});
+function vider(){var a=$('#app');a.innerHTML='';CLAVIER=null;window.scrollTo(0,0);return a;}
+
+function accueil(){
+  ECRAN={f:accueil};var a=vider();
+  var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','octo-grand');octoSVG(svg,'10110101','ok');
+  var reprise=nDone()>0;
+  a.appendChild(el('section',{class:'accueil'},[
+    el('div',{},[
+      el('h1',{html:L('Tout en <span class="z">0</span> et <span class="z">1</span>','Alles aus <span class="z">0</span> und <span class="z">1</span>')}),
+      el('p',{text:L('Je suis Octo, le gardien de cette machine. J\'ai huit bras, et au bout de chacun une petite lampe. Ce matin, un message est arrivé brisé : une image faite de 0 et de 1, avec une erreur cachée dedans.',
+        'Ich bin Octo, der Wächter dieser Maschine. Ich habe acht Arme, und an jedem ist ein kleines Licht. Heute Morgen ist eine kaputte Nachricht angekommen: ein Bild aus 0 und 1, mit einem versteckten Fehler.')}),
+      el('p',{text:L('Pour la réparer, il faut comprendre comment la machine range tout ce qu\'elle connaît : les nombres, les images, les couleurs et les lettres. Traverse les cinq salles avec moi, puis répare le message.',
+        'Um sie zu reparieren, muss man verstehen, wie die Maschine alles speichert, was sie kennt: Zahlen, Bilder, Farben und Buchstaben. Geh mit mir durch die fünf Räume und repariere dann die Nachricht.')}),
+      el('p',{class:'note',text:MODE==='atelier'?L('Ce que tu fais ici est envoyé à ton enseignant·e : les missions réussies, ton dessin et son code, ton prénom en binaire et les indices demandés.','Was du hier machst, wird an deine Lehrperson geschickt: die geschafften Missionen, deine Zeichnung und ihr Code, dein Vorname in Binär und die verlangten Hinweise.')
+        :L('Ta progression reste sur cet appareil. Compte une heure environ pour tout faire, ou une salle à la fois.','Dein Fortschritt bleibt auf diesem Gerät. Rechne mit etwa einer Stunde für alles oder mach einen Raum nach dem anderen.')}),
+      el('div',{class:'actions'},[el('button',{class:'btn',text:reprise?L('Reprendre','Weitermachen'):L('Entrer dans la machine','In die Maschine gehen'),onclick:function(){if(!S.debut){S.debut=Date.now();sauver();}carte();}}),
+        el('button',{class:'btn sec',text:L('Pour l\'enseignant·e','Für die Lehrperson'),onclick:ouvrirProf})])]),
+    svg]));
+}
+
+function carte(){
+  ECRAN={f:carte};var a=vider();
+  a.appendChild(el('div',{class:'carte-titre'},[el('h2',{text:L('La machine','Die Maschine')}),el('p',{text:L('Cinq salles, puis le message brisé. Chaque mission réussie allume une lampe en haut de l\'écran.','Fünf Räume, dann die kaputte Nachricht. Jede geschaffte Mission schaltet oben ein Licht ein.')})]));
+  var g=el('div',{class:'salles'});
+  SALLES.forEach(function(s){
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 64 64');svg.innerHTML=DESSINS_SALLE[s.n-1];
+    var ul=el('ul',{});
+    M.forEach(function(m,i){if(m.salle!==s.n)return;ul.appendChild(el('li',{},[el('button',{onclick:function(){ouvrir(i);}},[el('i',{class:S.done[i]?'on':''}),el('span',{text:(i+1)+'. '+m.titre()})])]));});
+    var d=el('div',{class:'salle'+(s.n===6?' finale':'')},[el('div',{class:'tete'},[svg,el('div',{},[el('div',{class:'num',text:s.n<6?L('Salle ','Raum ')+s.n:L('Dernière épreuve','Letzte Prüfung')}),el('h3',{text:s.titre()})])]),ul,
+      s.vie?el('button',{class:'vie',text:L('Dans ta vie','In deinem Alltag'),onclick:function(){vie(s.n);}}):null]);
+    g.appendChild(d);});
+  a.appendChild(g);
+  a.appendChild(el('div',{class:'actions'},[el('button',{class:'btn sec',text:L('Mon carnet','Mein Heft'),onclick:carnet}),el('button',{class:'btn sec',text:L('Retour au début','Zurück zum Anfang'),onclick:accueil})]));
+}
+
+function ouvrir(i){
+  var m=M[i];ECRAN={f:function(){ouvrir(i);}};var a=vider();if(!S.debut)S.debut=Date.now();
+  var ms=S.ms[i]=S.ms[i]||{};ms.bloque=false;if(ms.t){clearInterval(ms.t);delete ms.t;}if(!S.done[i])ms.fini=false;
+  var bulle=el('div',{class:'bulle'}),osvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  var ind=el('div',{}),zone=el('div',{class:'etabli'});
+  var ctx={
+    octo:function(t,h){bulle.className='bulle'+(h?' '+h:'');bulle.innerHTML=t;octoSVG(osvg,progBits(),h);},
+    sauver:sauver,
+    recharger:function(){ouvrir(i);},
+    gagner:function(){gagner(i,zone);},
+    set clavier(f){CLAVIER=f;}
+  };
+  var hs=m.indices();
+  function montreIndices(){ind.innerHTML='';var n=Math.min(ms.ind||0,hs.length);for(var k=0;k<n;k++)ind.appendChild(el('div',{class:'indice',html:'<b>'+L('Indice ','Hinweis ')+(k+1)+'</b> '+hs[k]}));}
+  var btInd=el('button',{class:'btn sec',text:L('Un indice','Ein Hinweis'),onclick:function(){if((ms.ind||0)>=hs.length){toast(L('Tous les indices sont affichés.','Alle Hinweise sind sichtbar.'));return;}ms.ind=(ms.ind||0)+1;S.indices[i]++;montreIndices();sauver();envoyer();}});
+  var s=SALLES[m.salle-1];
+  a.appendChild(el('section',{class:'mission'},[
+    el('div',{class:'m-tete'},[el('div',{},[el('p',{class:'ou',text:m.salle<6?L('Salle ','Raum ')+m.salle+' : '+s.titre():s.titre()}),el('h2',{text:m.titre()})]),el('span',{class:'num',text:L('Mission ','Mission ')+(i+1)+L(' sur 16',' von 16')})]),
+    el('div',{},[zone]),
+    el('aside',{class:'cote'},[el('div',{class:'octo-bulle'},[osvg,bulle]),ind,el('div',{class:'petits'},[btInd,el('button',{class:'btn sec',text:L('Carte','Karte'),onclick:carte})])])]));
+  zone.appendChild(el('p',{class:'consigne',html:m.consigne()}));
+  var travail=el('div',{});zone.appendChild(travail);
+  octoSVG(osvg,progBits());montreIndices();
+  if(S.done[i]&&ms.revoir!==true){ // mission déjà réussie : on peut la refaire
+    ctx.octo(L('Tu as déjà réussi cette mission. Tu peux la refaire.','Diese Mission hast du schon geschafft. Du kannst sie nochmals machen.'),'ok');
+    travail.appendChild(el('div',{class:'reussite'},[el('h3',{text:L('Mission réussie','Mission geschafft')}),el('p',{html:m.appris()}),el('div',{class:'actions'},[
+      el('button',{class:'btn',text:L('Refaire','Nochmals machen'),onclick:function(){S.ms[i]={revoir:true};if(i===10){S.prenom='';S.prenomCodes=[];}ouvrir(i);}}),boutonSuite(i)])]));
+    return;}
+  m.rendre(travail,ctx,ms);
+}
+function boutonSuite(i){
+  var s=M[i].salle,fin=(i===15);
+  var derniereSalle=M.filter(function(m){return m.salle===s;}).length;
+  var dernier=M.map(function(m,k){return m.salle===s?k:-1;}).filter(function(k){return k>=0;}).pop();
+  if(fin)return el('button',{class:'btn',text:L('Voir mon carnet','Mein Heft ansehen'),onclick:carnet});
+  if(i===dernier&&SALLES[s-1].vie)return el('button',{class:'btn',text:L('Dans ta vie','In deinem Alltag'),onclick:function(){vie(s);}});
+  return el('button',{class:'btn',text:L('Mission suivante','Nächste Mission'),onclick:function(){ouvrir(i+1);}});
+}
+function gagner(i,zone){
+  var neuf=!S.done[i];S.done[i]=true;if(S.ms[i])delete S.ms[i].revoir;
+  if(neuf){barre(i);fanfare();}
+  sauver();envoyer();
+  if(zone.querySelector('.reussite'))return;
+  var r=el('div',{class:'reussite'},[el('h3',{text:L('Mission réussie','Mission geschafft')}),el('p',{html:'<b>'+L('Ce que tu as découvert.','Was du entdeckt hast.')+'</b> '+M[i].appris()}),el('div',{class:'actions'},[boutonSuite(i),el('button',{class:'btn sec',text:L('Carte','Karte'),onclick:carte})])]);
+  zone.appendChild(r);setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+}
+function vie(n){
+  ECRAN={f:function(){vie(n);}};var a=vider();var s=SALLES[n-1];S.vieVue[n]=1;sauver();
+  var c=el('div',{class:'vie-carte'},[el('p',{class:'legende',text:L('Salle ','Raum ')+n+' : '+s.titre()}),el('h2',{text:L('Dans ta vie','In deinem Alltag')}),el('p',{html:s.vie()})]);
+  if(n===4){var ta=el('textarea',{'aria-label':L('Ton message','Deine Nachricht'),placeholder:L('Écris un message ici','Schreib hier eine Nachricht')}),res=el('div',{class:'res'});
+    function pese(){var t=ta.value,o=new TextEncoder().encode(t).length,c2=Array.from(t).length;res.innerHTML=L('<b>'+c2+'</b> caractère'+(c2>1?'s':'')+', <b>'+o+'</b> octet'+(o>1?'s':'')+', soit <b>'+(o*8)+'</b> bits.','<b>'+c2+'</b> Zeichen, <b>'+o+'</b> Byte'+(o>1?'s':'')+', also <b>'+(o*8)+'</b> Bits.');}
+    ta.addEventListener('input',pese);ta.value=L('Salut ! Ça va ? 🙂','Hallo! Wie geht’s? 🙂');pese();c.appendChild(el('div',{class:'pese'},[ta,res]));}
+  var suite=n<5?el('button',{class:'btn',text:L('Salle suivante','Nächster Raum'),onclick:function(){var k=M.findIndex(function(m,j){return m.salle===n+1&&!S.done[j];});ouvrir(k>=0?k:M.findIndex(function(m){return m.salle===n+1;}));}})
+    :el('button',{class:'btn',text:L('Vers le message brisé','Zur kaputten Nachricht'),onclick:function(){ouvrir(15);}});
+  c.appendChild(el('div',{class:'actions'},[suite,el('button',{class:'btn sec',text:L('Carte','Karte'),onclick:carte})]));
+  a.appendChild(c);
+}
+function carnet(){
+  ECRAN={f:carnet};var a=vider();
+  var ind=S.indices.reduce(function(x,y){return x+y;},0);
+  a.appendChild(el('div',{class:'carte-titre'},[el('h2',{text:L('Mon carnet','Mein Heft')}),el('p',{text:nDone()+L(' missions réussies sur 16',' von 16 Missionen geschafft')+(S.done[15]?L(', message réparé.',', Nachricht repariert.'):'.')})]));
+  var g=el('div',{class:'carnet'});
+  var c1=el('div',{class:'vie-carte'},[el('h2',{text:L('Mon image et son code','Mein Bild und sein Code')})]);
+  if(S.dessin){c1.appendChild(Grille({w:8,h:8,val:S.dessin,taille:'26px'}).el);if(S.dessinCode)c1.appendChild(el('p',{class:'bits',style:'font-size:18px',text:S.dessinCode.match(/.{8}/g).join(' ')}));}
+  else c1.appendChild(el('p',{text:L('Pas encore fait : mission 6.','Noch nicht gemacht: Mission 6.')}));
+  var c2=el('div',{class:'vie-carte'},[el('h2',{text:L('Mon prénom en octets','Mein Vorname in Bytes')})]);
+  if(S.prenomCodes.length){var rb=el('div',{class:'ruban'});S.prenomCodes.forEach(function(b,k){rb.appendChild(el('div',{class:'t'},[el('b',{text:S.prenom[k]}),el('small',{text:b})]));});c2.appendChild(rb);}
+  else c2.appendChild(el('p',{text:L('Pas encore fait : mission 11.','Noch nicht gemacht: Mission 11.')}));
+  var c3=el('div',{class:'vie-carte'},[el('h2',{text:L('Mon parcours','Mein Weg')}),el('p',{text:L('Indices demandés : ','Verlangte Hinweise: ')+ind+'. '+L('Temps : ','Zeit: ')+Math.round(minutes())+' min.'}),
+    el('p',{class:'bits',style:'font-size:20px',text:S.done.map(function(d){return d?'1':'0';}).join('').replace(/(.{8})/,'$1 ')}),
+    el('p',{class:'legende',text:L('Tes 16 lampes forment deux octets. Chaque 1 est une mission réussie.','Deine 16 Lichter bilden zwei Bytes. Jede 1 ist eine geschaffte Mission.')})]);
+  g.appendChild(c1);g.appendChild(c2);g.appendChild(c3);a.appendChild(g);
+  a.appendChild(el('div',{class:'actions'},[el('button',{class:'btn',text:L('Carte','Karte'),onclick:carte})]));
+}
+
+/* ================= enseignant·e ================= */
+function ouvrirProf(){var p=$('#panneau');p.innerHTML=prof();$('#prof').hidden=false;var f=$('#fermer');f.onclick=fermerProf;f.focus();var z=$('#raz');if(z)z.onclick=function(){if(!confirm(L('Effacer toute la progression enregistrée sur cet appareil ?','Den ganzen Fortschritt auf diesem Gerät löschen?')))return;MODE='efface';try{localStorage.removeItem(CLE);}catch(e){}location.reload();};}
+function fermerProf(){$('#prof').hidden=true;}
+$('#prof').addEventListener('click',function(e){if(e.target.id==='prof')fermerProf();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#prof').hidden)fermerProf();});
+function prof(){
+  if(LANG==='de')return '<button class="btn sec fermer" id="fermer">Schliessen</button><h2>Für die Lehrperson</h2>'+
+  '<p><b>Alles aus 0 und 1</b> ist ein Simulator für Schülerinnen und Schüler der 3. bis 6. Klasse (5H bis 8H nach HarmoS), angelehnt an die Waadtländer Lehrmittel &lt;DÉ&gt;CODAGE (5-6e, Szenarien 4 und 6; 7-8e, Aktivitäten 2 und 3). Die Kinder handeln selbst: Sie schalten Lampen, malen Pixel, schreiben Codes und decodieren Nachrichten. Der Simulator reagiert auf jede Handlung und zeigt sofort, was stimmt und was nicht.</p>'+
+  '<p><b>Dauer.</b> Etwa 60 bis 90 Minuten für alles, oder ein Raum nach dem anderen, je etwa 20 Minuten. Die Räume bauen aufeinander auf, sind aber alle zugänglich. <b>Konvention:</b> Wie in &lt;DÉ&gt;CODAGE gilt 0 = schwarz, 1 = weiss; Mission 6 zeigt, dass dies eine Konvention ist.</p>'+
+  '<p><b>Lehrplan 21.</b> Medien und Informatik, MI.2.1 Datenstrukturen (u. a. analoge und digitale Darstellung von Daten für Text, Zahl, Bild und Ton; fehlererkennende Codes) und MI.2.3 Informatiksysteme (Grösseneinheiten für Daten). Bitte die kantonale Fassung prüfen.</p>'+
+  '<h3>Raum 1: Die Schalter (Missionen 1 bis 3)</h3><ul><li>Kombinationen von Lampen, Binärzahlen mit den Karten 16, 8, 4, 2, 1 schreiben und lesen.</li><li>Nach &lt;DÉ&gt;CODAGE 7-8e, Aktivität 2 «Codages en folie», und 5-6e, Szenario 6.</li><li>Häufige Fehler: Karten weglassen statt sie umzudrehen; 1001 und 01001 für verschiedene Zahlen halten.</li><li>Unplugged: Binärkarten an der Wandtafel, fünf Kinder stellen eine Zahl dar.</li></ul>'+
+  '<h3>Raum 2: Die Pixel (Missionen 4 bis 6)</h3><ul><li>Pixel und Auflösung, ein Bild nach Code malen, eine eigene Zeichnung codieren, die Konvention.</li><li>Nach &lt;DÉ&gt;CODAGE 5-6e, Szenario 4 (Pixel, Sichtschutz-Spiel, 0 und 1).</li><li>Häufige Fehler: spaltenweise statt zeilenweise codieren, eine Zeile verlieren.</li><li>Unplugged: «Pixel Paravent» zu zweit, hinter einem aufgestellten Ordner.</li></ul>'+
+  '<h3>Raum 3: Die Farben (Missionen 7 bis 9)</h3><ul><li>2 Bits pro Pixel für 4 Farben (00 schwarz, 01 grün, 10 blau, 11 gelb), Anzahl Farben pro Anzahl Bits, additive Farbmischung RGB.</li><li>Nach &lt;DÉ&gt;CODAGE 5-6e, Szenario 6 (Lampen und Stromkreise).</li><li>Ein farbiges Pixel braucht im üblichen RGB-Code 3 Bytes.</li></ul>'+
+  '<h3>Raum 4: Die Buchstaben (Missionen 10 bis 12)</h3><ul><li>Buchstaben nach ihrer Stelle im Alphabet, dann ASCII; ein Band in Bytes schneiden und decodieren.</li><li>Nach &lt;DÉ&gt;CODAGE 7-8e, Aktivität 2. Achtung: Die Klassentabelle (A = 1) ist nicht ASCII (A = 65).</li><li>«In deinem Alltag» zeigt mit Unicode, warum ein «ä» 2 Bytes braucht.</li></ul>'+
+  '<h3>Raum 5: Die Grösse (Missionen 13 bis 15)</h3><ul><li>Bildgrösse berechnen, Dateien in KB, MB, GB ordnen, Speicherplatz planen.</li><li>Nach &lt;DÉ&gt;CODAGE 7-8e, Aktivität 3 «La taille des fichiers». Hier gilt 1 KB = 1000 Bytes.</li><li>Übertragungsraten werden in Bits pro Sekunde angegeben, Dateien in Bytes: Faktor 8.</li></ul>'+
+  '<h3>Letzte Prüfung: Die kaputte Nachricht (Mission 16)</h3><ul><li>225 Ziffern, ein quadratisches Bild von 15 × 15, ein Labyrinth mit einem Fehler (22. Ziffer). Die Kinder malen zwei Zeilen selbst und finden den Fehler ohne Hilfe; Hinweise werden gezählt.</li><li>Nach &lt;DÉ&gt;CODAGE 5-6e, Szenario 4, Sitzung 4 «L\'image mystère».</li></ul>'+
+  '<h3>Was gespeichert wird</h3><p>Auf dieser Seite wird nichts verschickt. Der Fortschritt bleibt im Browser dieses Geräts, damit ein Kind später weitermachen kann. Wenn mehrere Kinder nacheinander dasselbe Gerät benutzen, löschen Sie den Fortschritt vor dem Wechsel.</p><p><button class="btn sec raz" id="raz">Fortschritt auf diesem Gerät löschen</button></p>'+
+  '<h3>Lizenz</h3><p>Simulator von Guillaume Tschupp, Lizenz CC BY-NC-SA 4.0. Angelehnt an &lt;DÉ&gt;CODAGE 5-6e und 7-8e, DEF-DGEO, Kanton Waadt, CC BY-NC-SA 4.0. Mitgestaltet mit Claude Opus 5.5.</p>';
+  return '<button class="btn sec fermer" id="fermer">Fermer</button><h2>Pour l\'enseignant·e</h2>'+
+  '<p><b>Tout en 0 et 1</b> est un simulateur pour les élèves de 5e à 8e HarmoS, inspiré des moyens vaudois &lt;DÉ&gt;CODAGE (5-6e, scénarios 4 et 6 ; 7-8e, activités 2 et 3). Les élèves agissent : ils allument des lampes, peignent des pixels, écrivent des codes et décodent des messages. Le simulateur réagit à chaque geste et dit tout de suite ce qui va ou ne va pas.</p>'+
+  '<p><b>Durée.</b> De 60 à 90 minutes pour l\'ensemble, ou une salle à la fois, en 20 minutes environ. Les salles se suivent mais restent toutes accessibles. <b>Convention.</b> Comme dans &lt;DÉ&gt;CODAGE, 0 = noir et 1 = blanc ; la mission 6 montre que c\'est une convention.</p>'+
+  '<p><b>Plan d\'études romand.</b> EN 22, s\'approprier les concepts de base de la science informatique : encoder et décoder des données avec un système binaire (attente fondamentale du cycle 2). Le PER place le codage binaire d\'une image matricielle en 5e-6e et la conversion d\'un nombre naturel en binaire en 7e-8e. Liens : MSN 22 (nombres), MSN 24 (grandeurs et mesures), MSN 26 (électricité).</p>'+
+  '<h3>Salle 1 : les interrupteurs (missions 1 à 3)</h3><ul><li>Combinaisons d\'ampoules, écrire et lire un nombre en binaire avec les cartes 16, 8, 4, 2, 1.</li><li>D\'après &lt;DÉ&gt;CODAGE 7-8e, activité 2 « Codages en folie », et 5-6e, scénario 6. Les missions 2 et 3 relèvent plutôt de la 7e-8e.</li><li>Erreurs fréquentes : enlever des cartes au lieu de les retourner ; croire que 1001 et 01001 sont deux nombres différents.</li><li>Prolongement débranché : cinq élèves au tableau avec les cartes binaires.</li></ul>'+
+  '<h3>Salle 2 : les pixels (missions 4 à 6)</h3><ul><li>Pixel et définition, peindre une image d\'après son code, coder son propre dessin, la convention.</li><li>D\'après &lt;DÉ&gt;CODAGE 5-6e, scénario 4 (pixels, paravent, 0 et 1).</li><li>Erreurs fréquentes : coder en colonnes au lieu de lignes, perdre sa ligne, inverser la convention.</li><li>Prolongement débranché : « Pixel Paravent » en binômes, derrière un classeur debout.</li></ul>'+
+  '<h3>Salle 3 : les couleurs (missions 7 à 9)</h3><ul><li>2 bits par pixel pour 4 couleurs (00 noir, 01 vert, 10 bleu, 11 jaune), nombre de couleurs selon le nombre de bits, synthèse additive RVB.</li><li>D\'après &lt;DÉ&gt;CODAGE 5-6e, scénario 6 (circuits et ampoules).</li><li>Dans le codage RVB usuel, un pixel en couleur prend 3 octets.</li></ul>'+
+  '<h3>Salle 4 : les lettres (missions 10 à 12)</h3><ul><li>Lettres numérotées selon leur rang, puis code ASCII ; couper un ruban en octets et le décoder.</li><li>D\'après &lt;DÉ&gt;CODAGE 7-8e, activité 2. Point de vigilance : le tableau de classe (A = 1) n\'est pas la table ASCII (A = 65).</li><li>« Dans ta vie » montre avec Unicode pourquoi un « é » prend 2 octets.</li></ul>'+
+  '<h3>Salle 5 : le poids (missions 13 à 15)</h3><ul><li>Calculer le poids d\'une image, ranger des fichiers en Ko, Mo, Go, organiser un espace de stockage.</li><li>D\'après &lt;DÉ&gt;CODAGE 7-8e, activité 3 « La taille des fichiers ». Ici, 1 Ko = 1000 octets.</li><li>Les débits se donnent en bits par seconde et les fichiers en octets : facteur 8.</li></ul>'+
+  '<h3>Dernière épreuve : le message brisé (mission 16)</h3><ul><li>225 chiffres, une image carrée de 15 × 15, un labyrinthe avec une erreur (22e chiffre). Les élèves peignent eux-mêmes deux lignes et trouvent l\'erreur ; les indices sont comptés.</li><li>D\'après &lt;DÉ&gt;CODAGE 5-6e, scénario 4, séance 4 « L\'image mystère ».</li></ul>'+
+  '<h3>Ce qui est enregistré</h3><p>Sur cette page, rien n\'est envoyé. La progression reste dans le navigateur de cet appareil, pour qu\'un·e élève puisse reprendre plus tard. Si plusieurs élèves utilisent le même appareil à tour de rôle, effacez la progression entre deux élèves.</p><p><button class="btn sec raz" id="raz">Effacer la progression sur cet appareil</button></p>'+
+  '<h3>Licence</h3><p>Simulateur de Guillaume Tschupp, sous licence CC BY-NC-SA 4.0. Inspiré de &lt;DÉ&gt;CODAGE 5-6e et 7-8e, DEF-DGEO, canton de Vaud, CC BY-NC-SA 4.0. Co-créé avec Claude Opus 5.5.</p>';
+}
+
+/* ================= langue, son, démarrage ================= */
+function langue(l){LANG=S.lang=(l==='de'?'de':'fr');textesFixes();barre();if(ECRAN)ECRAN.f();else accueil();if(!$('#prof').hidden)ouvrirProf();sauver();}
+document.querySelectorAll('.pill[data-l]').forEach(function(b){b.addEventListener('click',function(){langue(b.dataset.l);});});
+$('#b-son').addEventListener('click',function(){S.son=!S.son;textesFixes();if(S.son)bip(880,.1);sauver();});
+$('#b-prof').addEventListener('click',ouvrirProf);
+$('#b-carte').addEventListener('click',function(){if(S.debut)carte();else accueil();});
+
+function demarrer(lng){LANG=S.lang=lng||S.lang||'fr';textesFixes();barre();accueil();}
+var initRecu=false;
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.atelier!==1)return;
+  if(d.type==='init'){initRecu=true;MODE=d.mode==='libre'?'libre':'atelier';
+    if(d.memoire)restaurer(d.memoire);
+    var lg=(d.reglages&&d.reglages.langue)||S.lang||(d.langue==='de'?'de':'fr');
+    demarrer(lg);}});
+if(window.parent===window){
+  MODE='libre';
+  try{restaurer(JSON.parse(localStorage.getItem(CLE)||'null'));}catch(e){}
+  var q=(location.search.match(/[?&]lang=(fr|de)/)||[])[1];
+  var nav=(navigator.language||'').slice(0,2)==='de'?'de':null;
+  demarrer(q||S.lang||nav||'fr');
+}else{
+  MODE='atelier';demarrer('fr');send('pret',{});
+}
+/* accès pour les tests */
+window.__z={ouvrir:ouvrir,etat:function(){return JSON.parse(JSON.stringify(S));},gagner:function(i){gagner(i,document.querySelector('.etabli')||document.body);},carte:carte,carnet:carnet,vie:vie,langue:langue,M:M};
+})();
+</script>
+</body>
+</html>

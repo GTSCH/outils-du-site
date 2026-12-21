@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thymio et VPL</title>
+<meta name="description" content="Programmer un Thymio virtuel en VPL : six missions pour comprendre la programmation événementielle.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<!-- Co-créé avec Claude Opus 5.5 -->
+<style>
+:root{--acc:#1d6b73;--ink:#1f2933;--mut:#5b6670;--bg:#f4f6f8;--line:#d9dee3;--ev:#f39c12;--evbg:#fff4e0;--ac:#2f80c8;--acbg:#e6f0fa}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;font-weight:600}
+.btn.sec{background:#fff;color:var(--acc);border:2px solid var(--acc);padding:7px 14px}
+.btn:disabled{opacity:.45;cursor:default}
+.ecran{max-width:780px;margin:0 auto;padding:26px 20px;line-height:1.5}
+.ecran h1{font-size:26px;margin:0 0 10px}
+.ecran h2{font-size:19px;margin:18px 0 6px}
+.carte{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.deux{grid-template-columns:1fr}}
+.style{border-radius:10px;padding:14px 16px;background:#fff;border:1px solid var(--line)}
+.style h3{margin:0 0 6px;font-size:17px}
+.style.seq{border-top:5px solid #7a5af8}.style.evt{border-top:5px solid var(--ev)}
+.cit{font-style:italic;color:var(--mut);font-size:14px}
+.ex{font-size:15px;margin:8px 0 0}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1;min-width:220px}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--acc)}
+.dot.cur{outline:3px solid var(--acc);outline-offset:1px}
+.consigne{margin:6px 0 0;line-height:1.45;font-size:15px}
+.consigne p{margin:4px 0}
+main{display:grid;grid-template-columns:minmax(330px,1fr) 500px;min-height:520px}
+@media (max-width:980px){main{grid-template-columns:1fr}.scene{order:-1;border-left:0;border-bottom:1px solid var(--line)}}
+#editeur{padding:12px;display:flex;flex-direction:column;gap:10px}
+.pal{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.pal h3{font-size:13px;margin:0 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile{display:inline-flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:2px;width:76px;font-size:11.5px;line-height:1.2;color:var(--ink);text-align:center}
+.tile svg{width:62px;height:62px;display:block;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tile:hover svg{outline:3px solid var(--acc);outline-offset:1px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+#prog{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;background:#eaeaea;border:3px solid #ccc;border-radius:6px;padding:10px;position:relative}
+.row.sel{border-color:var(--acc)}
+.row.fire{background:#ffffb4;border-color:#eded50}
+.slot{width:78px;height:78px;border:3px dashed #b8b8b8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#777;padding:4px;text-align:center;background:rgba(255,255,255,.55);cursor:pointer;flex:none}
+.slot.plein{border:0;padding:0;background:none}
+.slot.plein svg{width:78px;height:78px;display:block;border-radius:4px}
+.slot.cible{border-color:var(--acc);border-style:solid}
+.fl{font-size:22px;color:#999}
+.lire{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.lire div{display:flex;gap:8px;align-items:center;font-size:14px;max-width:340px}
+.lire svg{width:54px;height:54px;flex:none;border-radius:4px}
+.del{margin-left:auto;border:0;background:none;color:#a33;font-size:20px;padding:2px 6px}
+.ajout{align-self:flex-start}
+.aide{font-size:13px;color:var(--mut)}
+.scene{padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff;border-left:1px solid var(--line)}
+.barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stage{position:relative;width:100%;max-width:480px;aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,44px);gap:4px;align-self:flex-start}
+.pad button{border:2px solid #b9c2ca;border-radius:10px;background:#f7f8fa;font-size:20px;color:#444}
+.pad button:active,.pad button.on{background:#ffe8a8;border-color:var(--ev)}
+.pad .c{border-radius:50%}
+.sous{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.etat{font-size:13px;color:var(--mut);line-height:1.6;min-width:180px}
+.etat b{color:var(--ink)}
+.msg{border-radius:8px;padding:10px 12px;background:#eef2f5;line-height:1.45;min-height:46px;font-size:15px}
+.msg.ok{background:#e3f4ec;color:#0b5e3f}
+.msg.ko{background:#fdeeee;color:#7d1d1d}
+.msg .btn{margin-top:8px;display:block}
+#quizz{padding:16px;max-width:900px}
+.q{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.q p{margin:0 0 8px;font-weight:600}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600;text-align:left}
+.choix button.bon{border-color:#1e8a5a;background:#e3f4ec}
+.choix button.faux{border-color:#c0392b;background:#fdeeee}
+.retour{margin-top:8px;font-size:14px;line-height:1.45}
+.scr{display:inline-flex;flex-direction:column;gap:3px;margin:4px 0 8px}
+.scr span{color:#fff;font-weight:600;font-size:13px;padding:6px 10px;border-radius:6px;display:inline-block}
+.scr .ev{background:#FFBF00;color:#3a2a00;border-radius:16px 16px 6px 6px}
+.scr .co{background:#FFAB19}
+.scr .mo{background:#4C97FF;margin-left:16px}
+.vplmini{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
+.vplmini div{display:flex;gap:6px;align-items:center;background:#eaeaea;border-radius:6px;padding:6px;width:max-content}
+.vplmini svg{width:50px;height:50px;border-radius:3px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal .carte{max-width:720px;max-height:90vh;overflow:auto;margin:0}
+.pied{font-size:12px;color:var(--mut);margin-top:22px}
+main>*{min-width:0}
+.choixvpl{display:inline-flex;border:2px solid var(--acc);border-radius:8px;overflow:hidden;vertical-align:middle}
+.choixvpl button{border:0;background:#fff;color:var(--acc);font-weight:600;padding:6px 12px}
+.choixvpl button[aria-pressed="true"]{background:var(--acc);color:#fff}
+body.v3 .row{background:#fff;border:2px solid #eceff1;border-radius:4px}
+body.v3 .row.sel{border-color:var(--acc)}
+body.v3 .row.fire{background:#ffffb4;border-color:#eded50}
+body.v3 .tile svg{box-shadow:none}
+body.v3 .vplmini div{background:#fff;border:2px solid #eceff1}
+.fl svg{width:30px;height:30px;display:block}
+@media (max-width:640px){.row{gap:6px;padding:8px}.slot,.slot.plein svg{width:64px;height:64px}.fl{font-size:16px}.top h1{min-width:0;flex-basis:100%}}
+
+/* Site guillaumetschupp.com : charte GT */
+:root{--acc:#1D6871;--ink:#15191B;--mut:#58646A;--bg:#F5F6F3;--line:#D9DFDB}
+body{font-family:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;letter-spacing:.01em}
+h1,h2,h3{font-family:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif}
+.gtband{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
+.gtband a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.gtband a:hover{text-decoration:underline}
+.gtband img{width:22px;height:22px;display:block}
+.gtband .gtp{margin-left:auto;font-size:13.6px;color:var(--mut);background:#E2EEEE;border-radius:999px;padding:3px 10px}
+</style>
+</head>
+<body>
+<div class="gtband"><a href="/" aria-label="Accueil de guillaumetschupp.com"><img src="/medias/gt-marque-petite.svg" alt="" width="22" height="22"></a><a href="/outils/simulateurs-programmation">← Les trois simulateurs</a><span class="gtp">Prototype en test, pas un produit fini</span></div>
+
+<!-- ============ ACCUEIL : LE POINT ============ -->
+<section id="accueil" class="ecran">
+  <h1>Thymio et VPL : programmer par événements</h1>
+  <p>Comptez 20 à 25 minutes. Vous allez programmer un Thymio virtuel en VPL, le langage visuel que les moyens Dé>codage utilisent dès la 5H, puis comparer avec Scratch.</p>
+  <div id="lepoint">
+  <h2>Deux façons de programmer</h2>
+  <div class="deux">
+    <div class="style seq">
+      <h3>La programmation séquentielle</h3>
+      <div class="cit">« Les instructions s’exécutent les unes après les autres, sans tenir compte d’éventuels événements. »</div>
+      <p class="ex">C’est le programme Scratch du carré : avancer, tourner, avancer, tourner. C’est aussi le Blue-Bot : on appuie sur GO et il déroule toute la suite, même si on met la main devant lui.</p>
+    </div>
+    <div class="style evt">
+      <h3>La programmation événementielle</h3>
+      <div class="cit">« Le code s’exécute seulement quand un événement a lieu. »</div>
+      <p class="ex">C’est la lampe à détecteur : rien ne se passe tant que personne ne passe devant. En VPL, chaque ligne dit « quand cet événement arrive, alors fais ceci ».</p>
+    </div>
+  </div>
+  <div class="carte">
+    <b>La boucle cachée.</b> En VPL, vous n’écrivez pas de boucle. Le robot relit pourtant toutes vos lignes plusieurs dizaines de fois par seconde et vérifie si un événement a eu lieu. En Scratch, cette boucle doit être écrite avec le bloc « répéter indéfiniment ».
+  </div>
+  <div class="carte">
+    <b>Lire un bloc VPL.</b> Les blocs orangés sont des événements, les blocs bleus des actions. Une ligne se lit : « quand… alors… ».
+    <div class="lire" id="lire"></div>
+  </div>
+  <p class="cit">Citations : Dé>codage 7-8, activité 9, « Programmation séquentielle et événementielle avec le robot Thymio », fiche 4 (DGEO, 2023).</p>
+  </div>
+  <div class="carte">
+    <b>Quelle version de VPL ?</b> Thymio Suite propose deux versions de VPL. Le simulateur affiche VPL 3. Les scénarios de Dé>codage montrent VPL 2.1 : choisissez cette version si c’est celle que vous utiliserez en classe. Les missions sont les mêmes, seuls les blocs changent d’apparence.
+    <p style="margin:10px 0 0"><span class="choixvpl" data-choix><button data-mode="v3" aria-pressed="true">VPL 3</button><button data-mode="v2" aria-pressed="false">VPL 2.1</button></span></p>
+  </div>
+  <div class="carte" id="cartedebut">
+    <b>Comment jouer.</b> Cliquez sur une case du programme, puis sur un événement ou une action pour la remplir. Lancez le programme, puis utilisez les boutons du robot sous la scène. Six missions : quatre au simulateur, deux pour comparer les deux façons de programmer.
+    <p style="margin:12px 0 0"><button class="btn" id="commencer">Commencer</button> <button class="btn sec" id="reprendre" hidden>Reprendre</button></p>
+  </div>
+  <p class="pied">Les pictogrammes VPL 2.1 reproduisent les blocs de Thymio VPL, d’après le code source libre d’Aseba (© les auteurs d’Aseba, licence LGPL-3.0). Les pictogrammes VPL 3 reprennent sans modification les graphismes de VPL 3 (© EPFL, licence CC BY-NC-ND 4.0), pour un usage non commercial. Rien n’est enregistré : en rechargeant la page, vous recommencez au début. Co-créé avec Claude Opus 5.5.</p>
+</section>
+
+<!-- ============ JEU ============ -->
+<div id="jeu" hidden>
+  <header>
+    <div class="top">
+      <h1 id="titre">Mission</h1>
+      <div class="dots" id="dots"></div>
+      <button class="btn sec" id="indice">Un indice</button>
+      <button class="btn sec" id="voirpoint">Le point</button>
+      <span class="choixvpl" data-choix title="Apparence des blocs"><button data-mode="v3" aria-pressed="true">VPL 3</button><button data-mode="v2" aria-pressed="false">VPL 2.1</button></span>
+    </div>
+    <div class="consigne" id="consigne"></div>
+  </header>
+  <main id="mainsim">
+    <section id="editeur">
+      <div class="pal"><h3>Événements · quand…</h3><div class="tiles" id="palE"></div></div>
+      <div class="pal"><h3>Actions · alors…</h3><div class="tiles" id="palA"></div></div>
+      <div class="aide">Cliquez sur une case vide, puis sur un événement ou une action. Cliquez sur une case remplie pour la vider.</div>
+      <div id="prog"></div>
+      <button class="btn sec ajout" id="ajout">+ Ajouter une ligne</button>
+    </section>
+    <section class="scene">
+      <div class="barre">
+        <button class="btn" id="lancer">▶ Lancer le programme</button>
+        <button class="btn sec" id="arreter" disabled>■ Arrêter</button>
+        <button class="btn sec" id="replacer">↺ Replacer</button>
+      </div>
+      <div class="stage" id="stage"><canvas id="cv" width="480" height="360"></canvas></div>
+      <div class="sous">
+        <div>
+          <div class="aide" style="margin-bottom:4px">Boutons du robot</div>
+          <div class="pad" id="pad">
+            <span></span><button data-b="b_av" title="Bouton avant">▲</button><span></span>
+            <button data-b="b_g" title="Bouton gauche">◀</button><button data-b="b_c" class="c" title="Bouton central">●</button><button data-b="b_d" title="Bouton droit">▶</button>
+            <span></span><button data-b="b_ar" title="Bouton arrière">▼</button><span></span>
+          </div>
+        </div>
+        <div class="etat" id="etat"></div>
+      </div>
+      <div class="msg" id="msg">Construisez votre programme, puis lancez-le.</div>
+    </section>
+  </main>
+  <section id="quizz" hidden></section>
+</div>
+
+<!-- ============ FIN ============ -->
+<section id="fin" class="ecran" hidden>
+  <h1>Bravo, les six missions sont réussies</h1>
+  <div class="carte">
+    <b>Ce qu’il faut retenir.</b>
+    <ul>
+      <li>En programmation événementielle, comme en VPL, une action ne part que si un événement a lieu : un bouton, un obstacle, la couleur du sol.</li>
+      <li>En programmation séquentielle, comme le carré en Scratch ou le Blue-Bot, les instructions se suivent sans regarder autour.</li>
+      <li>VPL relit vos lignes en permanence : la boucle existe, mais elle est cachée. En Scratch, il faut l’écrire.</li>
+      <li>Un robot qui doit réagir à son environnement a besoin d’événements. Sans capteurs, il se comporte comme un automate.</li>
+    </ul>
+  </div>
+  <div class="carte">
+    <b>Étape suivante : le même robot dans Thymio Suite.</b>
+    <ol>
+      <li>Installez Thymio Suite, le logiciel gratuit de Thymio (thymio.org).</li>
+      <li>Choisissez <span class="nomvpl">VPL 3</span>, cliquez sur « Lancer un simulateur » et ouvrez une piste.</li>
+      <li>Refaites la mission 3 : avancer quand il n’y a rien devant, tourner quand il y a un obstacle.</li>
+      <li>Puis choisissez Scratch et programmez le même comportement. Il vous faudra « répéter indéfiniment » et « si… alors » : c’est la boucle que VPL cachait.</li>
+    </ol>
+  </div>
+  <p id="bilan" class="aide"></p>
+  <p><button class="btn sec" id="rejouer">Revoir les missions</button></p>
+</section>
+
+<div class="modal" id="modalpoint" hidden><div class="carte" id="modalcontenu"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s);};
+/* ---------- vocabulaire VPL ---------- */
+var EV={
+  b_av:{t:'Bouton avant'}, b_ar:{t:'Bouton arrière'}, b_g:{t:'Bouton gauche'}, b_d:{t:'Bouton droit'}, b_c:{t:'Bouton central'},
+  obs:{t:'Obstacle devant'}, libre:{t:'Rien devant'},
+  noir:{t:'Sol noir'}, blanc:{t:'Sol blanc'}
+};
+var MOT={
+  av:{t:'Avancer',ic:'⬆',v:[1,1]}, ar:{t:'Reculer',ic:'⬇',v:[-1,-1]},
+  tg:{t:'Tourner à gauche',ic:'↺',v:[-.5,.5]}, td:{t:'Tourner à droite',ic:'↻',v:[.5,-.5]},
+  vg:{t:'Virage à gauche',ic:'↰',v:[.25,1]}, vd:{t:'Virage à droite',ic:'↱',v:[1,.25]},
+  st:{t:'S’arrêter',ic:'■',v:[0,0]}
+};
+var COL={rouge:{t:'Rouge',c:'#e53935'},vert:{t:'Vert',c:'#2e9d4f'},bleu:{t:'Bleu',c:'#1e6fd9'},eteint:{t:'Éteint',c:'#ffffff'}};
+var V=70, B=36, R=22;
+
+
+/* ---------- pictogrammes VPL (d'après Aseba, ThymioVPL, LGPL-3.0) ---------- */
+var VC={ev:'#F6871F',ac:'#0096DB',gris:'#dcdcdc',grisT:'#c0c0c0'};
+var DEFS='<defs><radialGradient id="ledg"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#f00" stop-opacity="0"/></radialGradient>'
+ +'<linearGradient id="gR"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient>'
+ +'<linearGradient id="gV"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#0f0"/></linearGradient>'
+ +'<linearGradient id="gB"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#00f"/></linearGradient></defs>';
+function svgB(inner,titre){return '<svg viewBox="0 0 256 256" role="img" aria-label="'+titre+'"><title>'+titre+'</title>'+inner+'</svg>';}
+(function(){var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.innerHTML='<svg width="0" height="0" focusable="false">'+DEFS+'</svg>';document.body.insertBefore(d,document.body.firstChild);})();
+function fondB(c){return '<rect width="256" height="256" rx="5" fill="'+c+'"/>';}
+function corpsT(xs,ys,up,col){var s='<path d="M'+(xs+124)+' '+(ys-46)+'A124 72 0 0 0 '+(xs-124)+' '+(ys-46)+'Z" fill="'+col+'"/><rect x="'+(xs-124)+'" y="'+(ys-52)+'" width="248" height="176" rx="5" fill="'+col+'"/>';
+  if(!up)s+='<rect x="'+(xs-128)+'" y="'+(ys+30)+'" width="18" height="80"/><rect x="'+(xs+110)+'" y="'+(ys+30)+'" width="18" height="80"/>';return s;}
+function btnTri(cx,cy,rot,on){return '<polygon points="0,-21.5 -25,21.5 25,21.5" transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') rotate('+rot+')" fill="'+(on?'#f00':VC.gris)+'" stroke="'+(on?'#000':VC.grisT)+'" stroke-width="5" stroke-linejoin="round"/>';}
+function capt(cx,cy,rot,e){return '<rect x="-16" y="-16" width="32" height="32" transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+') rotate('+rot+')" fill="'+[VC.gris,'#fff','#000'][e]+'" stroke="'+[VC.grisT,'#f00','#000'][e]+'" stroke-width="5" stroke-linejoin="round"/>';}
+function ledP(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="12" fill="url(#ledg)"/>';}
+function blocBoutons(sel){var s=fondB(VC.ev)+corpsT(128,128,true,'#fff');
+  for(var i=0;i<4;i++){var a=i*Math.PI/2;s+=btnTri(128-70*Math.sin(a),128-70*Math.cos(a),-90*i,sel===i);}
+  return s+'<circle cx="128" cy="128" r="25" fill="'+(sel===4?'#f00':VC.gris)+'" stroke="'+(sel===4?'#000':VC.grisT)+'" stroke-width="5"/>';}
+function blocProx(et){var s=fondB(VC.ev)+corpsT(128,128,true,'#fff'),L=[[[15,78]],[[54,43]],[[104,26],[152,26]],[[202,43]],[[241,78]]];
+  for(var i=0;i<5;i++)if(et[i]===1)L[i].forEach(function(p){s+=ledP(p[0],p[1]);});
+  for(i=0;i<5;i++){var off=2-i,a=0.34906585*off;s+=capt(128-150*Math.sin(a),175-150*Math.cos(a),-20*off,et[i]);}
+  return s+capt(64,234,0,0)+capt(192,234,0,0);}
+function blocSol(e){var s=fondB(VC.ev)+corpsT(128,128,false,'#fff');if(e===1)s+=ledP(72,40)+ledP(184,40);return s+capt(98,40,0,e)+capt(158,40,0,e);}
+var MOTEUR_FOND='<polygon points="234.5 39.774 244.78 39.774 222 17.001 199.22 39.774 209.5 39.774 209.5 218.23 199.22 218.23 222 241 244.78 218.23 234.5 218.23" fill="#FCFEFF"/><polygon points="46.5 39.774 56.778 39.774 34 17.001 11.222 39.774 21.5 39.774 21.5 218.23 11.222 218.23 34 241 56.778 218.23 46.5 218.23" fill="#FCFEFF"/><path transform="matrix(10.564 -1.3907 1.3907 10.564 -394 -883.75)" d="m27.76 100.61-0.96374-0.12688-0.59175-0.77119 0.12688-0.96374 0.77119-0.59175 0.96374 0.12688 0.59175 0.77119-0.12688 0.96374z" fill="#dc0c00"/><path transform="matrix(10.564 -1.3907 1.3907 10.564 -206 -883.75)" d="m27.76 100.61-0.96374-0.12688-0.59175-0.77119 0.12688-0.96374 0.77119-0.59175 0.96374 0.12688 0.59175 0.77119-0.12688 0.96374z" fill="#dc0c00"/>';
+function blocMoteurs(g,d){var s=fondB(VC.ac)+MOTEUR_FOND;[g,d].forEach(function(v,i){var y=15+186*(10-v)/20;s+='<rect x="'+(12+i*188)+'" y="'+(y+2).toFixed(1)+'" width="44" height="36" fill="none" stroke="#000" stroke-width="4"/>';});
+  return s+'<g transform="translate(128 128) scale(.2)">'+corpsT(0,-70,false,'#fff')+'</g>';}
+function blocCouleur(r,v,b){var s=fondB(VC.ac)+corpsT(128,128,true,'rgb('+Math.round(r*5.46875+80)+','+Math.round(v*5.46875+80)+','+Math.round(b*5.46875+80)+')');
+  [[r,'gR'],[v,'gV'],[b,'gB']].forEach(function(c,i){var y=60+i*64;s+='<rect x="27" y="'+y+'" width="202" height="48" fill="url(#'+c[1]+')"/><rect x="'+(29+158*c[0]/32).toFixed(1)+'" y="'+(y+2)+'" width="40" height="44" fill="#fff" stroke="#000" stroke-width="4"/>';});
+  return s;}
+var PICT={
+  b_av:function(){return blocBoutons(0);}, b_g:function(){return blocBoutons(1);}, b_ar:function(){return blocBoutons(2);}, b_d:function(){return blocBoutons(3);}, b_c:function(){return blocBoutons(4);},
+  obs:function(){return blocProx([2,2,1,2,2].map(function(x,i){return i===2?1:0;}));}, libre:function(){return blocProx([0,0,2,0,0]);},
+  noir:function(){return blocSol(2);}, blanc:function(){return blocSol(1);},
+  av:function(){return blocMoteurs(7,7);}, ar:function(){return blocMoteurs(-7,-7);}, tg:function(){return blocMoteurs(-4,4);}, td:function(){return blocMoteurs(4,-4);},
+  vg:function(){return blocMoteurs(2,7);}, vd:function(){return blocMoteurs(7,2);}, st:function(){return blocMoteurs(0,0);},
+  rouge:function(){return blocCouleur(32,0,0);}, vert:function(){return blocCouleur(0,32,0);}, bleu:function(){return blocCouleur(0,0,32);}, eteint:function(){return blocCouleur(0,0,0);}
+};
+var V3T={"Ev_Buttons": "<g data-k=\"Ev_Buttons\"><path d=\"M48.05,6.64A56.77,56.77,0,0,0,7.78,23.22,3.91,3.91,0,0,0,6.64,26L6.58,87.38a2,2,0,0,0,2,2l78.79.08a2,2,0,0,0,2-2l.06-61.36a3.94,3.94,0,0,0-1.13-2.8A56.75,56.75,0,0,0,48.05,6.64Z\" style=\"fill:none;stroke:#ffae9e;stroke-miterlimit:10;stroke-width:1.5px\" data-k=\"Bg_Thymio\"/><g data-k=\"ButtonsOff\"><circle cx=\"48\" cy=\"48.05\" r=\"8.75\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_Center\"/><g data-k=\"Btn2_Forward\"><path d=\"M40.21,31.24c-.55,0-.78-.39-.5-.87L47.45,17a.53.53,0,0,1,.68-.33.5.5,0,0,1,.32.33L56.2,30.37a.54.54,0,0,1-.5.87Z\" style=\"fill:#b0bec5\"/><path d=\"M40.21,31.24c-.55,0-.78-.39-.5-.87L47.45,17a.53.53,0,0,1,.68-.33.5.5,0,0,1,.32.33L56.2,30.37a.54.54,0,0,1-.5.87Z\" style=\"fill:none;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\"/></g><g data-k=\"Btn2_Backward\"><path d=\"M40.21,64.85c-.55,0-.78.4-.5.87l7.74,13.41a.53.53,0,0,0,.68.33.5.5,0,0,0,.32-.33L56.2,65.72a.54.54,0,0,0-.5-.87Z\" style=\"fill:#b0bec5\"/><path d=\"M40.21,64.85c-.55,0-.78.4-.5.87l7.74,13.41a.53.53,0,0,0,.68.33.5.5,0,0,0,.32-.33L56.2,65.72a.54.54,0,0,0-.5-.87Z\" style=\"fill:none;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\"/></g><g data-k=\"Btn2_Right\"><path d=\"M64.94,40.41c0-.55.39-.78.87-.5L79,47.5a.51.51,0,0,1,.32.67.55.55,0,0,1-.32.33L65.81,56.1a.54.54,0,0,1-.87-.51Z\" style=\"fill:#b0bec5\"/><path d=\"M64.94,40.41c0-.55.39-.78.87-.5L79,47.5a.51.51,0,0,1,.32.67.55.55,0,0,1-.32.33L65.81,56.1a.54.54,0,0,1-.87-.51Z\" style=\"fill:none;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\"/></g><g data-k=\"Btn2_Left\"><path d=\"M31.06,40.41c0-.55-.39-.78-.87-.5L17,47.5a.51.51,0,0,0-.32.67.55.55,0,0,0,.32.33l13.15,7.59a.54.54,0,0,0,.87-.51Z\" style=\"fill:#b0bec5\"/><path d=\"M31.06,40.41c0-.55-.39-.78-.87-.5L17,47.5a.51.51,0,0,0-.32.67.55.55,0,0,0,.32.33l13.15,7.59a.54.54,0,0,0,.87-.51Z\" style=\"fill:none;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\"/></g></g></g>", "Ev_ProxH_med": "<g data-k=\"Ev_ProxH_med\"><path d=\"M48.05,8.05a54.79,54.79,0,0,0-38.84,16,4,4,0,0,0-1.15,2.83L8,84.64A3.33,3.33,0,0,0,11.33,88L84.61,88a3.34,3.34,0,0,0,3.33-3.33h0L88,27a4,4,0,0,0-1.15-2.83A54.78,54.78,0,0,0,48.05,8.05Z\" style=\"stroke-miterlimit:10;stroke-width:1.5px;stroke:#455a64;fill:#fff\" data-k=\"ThymioTop_Bg\"/><g data-k=\"ProxSensors\"><rect x=\"72.56\" y=\"21.37\" width=\"11.42\" height=\"11.42\" transform=\"translate(7.22 69.63) rotate(-50)\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke:#607d8b;fill:#90a4ae;stroke-width:2px\" data-k=\"Btn3_Prox4\"/><rect x=\"58.41\" y=\"13.25\" width=\"11.59\" height=\"11.59\" transform=\"translate(26.25 74.22) rotate(-72)\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke:#607d8b;fill:#90a4ae;stroke-width:2px\" data-k=\"Btn3_Prox3\"/><rect x=\"42\" y=\"10.05\" width=\"12\" height=\"12\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#607d8b;fill:#90a4ae\" data-k=\"Btn3_Prox2\"/><rect x=\"24\" y=\"74.04\" width=\"12\" height=\"12\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#607d8b;fill:#90a4ae\" data-k=\"Btn3_Prox5\"/><rect x=\"58\" y=\"74.04\" width=\"12\" height=\"12\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#607d8b;fill:#90a4ae\" data-k=\"Btn3_Prox6\"/><rect x=\"25.74\" y=\"13.25\" width=\"11.59\" height=\"11.58\" transform=\"translate(-4.34 10.68) rotate(-18)\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke:#607d8b;fill:#90a4ae;stroke-width:2px\" data-k=\"Btn3_Prox1\"/><rect x=\"11.76\" y=\"21.38\" width=\"11.42\" height=\"11.42\" transform=\"translate(-13.32 17.57) rotate(-40)\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke:#607d8b;fill:#90a4ae;stroke-width:2px\" data-k=\"Btn3_Prox0\"/></g><g data-k=\"Obstacles\"><line x1=\"90.18\" y1=\"21.4\" x2=\"81.17\" y2=\"14.31\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox4\"/><line x1=\"74.13\" y1=\"10.21\" x2=\"62.91\" y2=\"6.3\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox3\"/><line x1=\"41.87\" y1=\"4.37\" x2=\"53.87\" y2=\"4.37\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox2\"/><line x1=\"24\" y1=\"92.04\" x2=\"36.42\" y2=\"92.04\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox5\"/><line x1=\"57.58\" y1=\"92.04\" x2=\"70\" y2=\"92.04\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox6\"/><line x1=\"21.6\" y1=\"10.21\" x2=\"32.83\" y2=\"6.3\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox1\"/><line x1=\"5.92\" y1=\"21.11\" x2=\"14.19\" y2=\"14.61\" style=\"fill:none;stroke-miterlimit:10;stroke-linecap:round;stroke-width:2px;stroke:#6215e6\" data-k=\"Obst_prox0\"/></g></g>", "Ev_ProxGr_med": "<g data-k=\"Ev_ProxGr_med\"><g data-k=\"ThymioTop_wheels\"><path d=\"M48,12.05A49.31,49.31,0,0,0,13.09,26.41a3.56,3.56,0,0,0-1,2.55L12,81a3,3,0,0,0,3,3L80.94,84a3,3,0,0,0,3-3V29a3.6,3.6,0,0,0-1-2.55A49.33,49.33,0,0,0,48,12.05Z\" style=\"fill:#fff\"/><rect x=\"75.01\" y=\"48.1\" width=\"8.99\" height=\"29.98\" rx=\"2\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae;stroke-dasharray:1.99 2.98\"/><rect x=\"12\" y=\"48.1\" width=\"8.99\" height=\"29.98\" rx=\"2\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae;stroke-dasharray:1.99 2.98\"/><path d=\"M48,12.05A49.33,49.33,0,0,0,12.7,26.81a2.17,2.17,0,0,0-.64,1.58L12,81.69A2.27,2.27,0,0,0,14.25,84L81.69,84a2.25,2.25,0,0,0,2.25-2.25L84,28.47a2.27,2.27,0,0,0-.64-1.59A49.33,49.33,0,0,0,48,12.05Z\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke:#455a64\"/></g><g data-k=\"ProxGround\"><rect x=\"53.05\" y=\"18.98\" width=\"12\" height=\"12\" transform=\"translate(24.2 78.8) rotate(-80)\" style=\"stroke-linejoin:round;stroke:#607d8b;fill:#90a4ae;stroke-width:2px\" data-k=\"Btn3_ProxGd1\"/><rect x=\"30.96\" y=\"18.99\" width=\"12\" height=\"12\" transform=\"translate(-3.78 6.8) rotate(-10)\" style=\"stroke-linejoin:round;stroke:#607d8b;fill:#90a4ae;stroke-width:2px\" data-k=\"Btn3_ProxGd0\"/></g></g>", "Ac_Directions": "<g data-k=\"Ac_Directions\"><g data-k=\"Ev_Bg_Thymio-5\"><path d=\"M60.65,60.79H35.3A1.31,1.31,0,0,1,34,59.47V39.75a2,2,0,0,1,.59-1.44A18.79,18.79,0,0,1,48,32.8h0a18.8,18.8,0,0,1,13.39,5.53,2.05,2.05,0,0,1,.6,1.45V59.47a1.28,1.28,0,0,1-.38.93A1.36,1.36,0,0,1,60.65,60.79Z\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke:#80c0ff\"/></g><g data-k=\"DirectionArrows\"><polygon points=\"44.12 25.64 44.12 16 40.4 16 48.12 2.65 55.84 16 52.12 16 52.12 25.64 44.12 25.64\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_FwdDir\"/><path d=\"M60.05,27.34l.46-.68a27.53,27.53,0,0,1,6.87-7.2l-1.95-3.32L80.86,16,73.26,29.4l-1.78-3a20.07,20.07,0,0,0-4.92,5.66l-.65,1.13Z\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_FwdRightDir\"/><path d=\"M65.43,80l1.95-3.31a28.21,28.21,0,0,1-6.87-7.21l-.46-.68,5.86-5.85L66.56,64a20.24,20.24,0,0,0,4.92,5.67l1.78-3,7.6,13.43Z\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_BwdRightDir\"/><polygon points=\"40.4 80.08 44.12 80.08 44.12 70.44 52.12 70.44 52.12 80.08 55.84 80.08 48.12 93.44 40.4 80.08\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_BwdDir\"/><path d=\"M23,66.65l1.78,3A20.07,20.07,0,0,0,29.7,64l.65-1.12,5.85,5.85-.45.68a28.21,28.21,0,0,1-6.87,7.21L30.81,80l-15.43.14Z\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_BwdLeftDir\"/><path d=\"M29.68,32.07a20.07,20.07,0,0,0-4.92-5.66l-1.78,3L15.38,16l15.43.14-1.95,3.36a27.85,27.85,0,0,1,6.87,7.2l.45.68L30.33,33.2Z\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_FwdLeftDir\"/><rect x=\"40.05\" y=\"40.22\" width=\"16\" height=\"16\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_StopDir\"/><path d=\"M30.13,54.6l-13.82-8v4h-.57a4.16,4.16,0,0,1,0-8.32,4.1,4.1,0,0,1,2.75,1l5.26-6a12.15,12.15,0,1,0-8,21.3h.57v4Z\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_LeftDir\"/><path d=\"M65.87,54.6l13.82-8v4h.57a4.16,4.16,0,1,0,0-8.32,4.1,4.1,0,0,0-2.75,1l-5.26-6a12.15,12.15,0,1,1,8,21.3H79.7v4Z\" style=\"fill:#b0bec5;stroke:#78909c;stroke-linecap:round;stroke-linejoin:round;stroke-width:2px\" data-k=\"Btn2_RightDir\"/></g></g>", "ColorPalette": "<g data-k=\"ColorPalette\"><rect x=\"12\" y=\"8.11\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;fill:#00ff50;stroke:#546e7a\" data-k=\"Btn2_Green\"/><rect x=\"29.96\" y=\"8.11\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#546e7a;fill:#1919ff\" data-k=\"Btn2_Blue\"/><rect x=\"47.93\" y=\"8.11\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#546e7a;fill:red\" data-k=\"Btn2_Red\"/><rect x=\"12\" y=\"26.08\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#546e7a;fill:#00e5ff\" data-k=\"Btn2_Yellow\"/><rect x=\"47.93\" y=\"26.08\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#546e7a;fill:#ffea00\" data-k=\"Btn2_Cyan\"/><rect x=\"29.96\" y=\"26.08\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;stroke:#546e7a;fill:#ff00fb\" data-k=\"Btn2_Magenta\"/><rect x=\"65.89\" y=\"8.11\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;fill:#fff;stroke:#546e7a\" data-k=\"Btn2_White_Select\"/><g data-k=\"Btn2_NoColor\"><rect x=\"65.89\" y=\"26.08\" width=\"17.96\" height=\"17.96\" style=\"stroke-linecap:round;stroke-linejoin:round;stroke-width:2px;fill:#90a4ae;stroke:#546e7a\"/><polygon points=\"68.04 43.3 66.63 43.3 66.63 41.88 81.69 26.82 83.1 26.82 83.1 28.23 68.04 43.3\" style=\"fill:#ff3d00\"/></g></g>", "Bg_Thymio_front_color": "<g data-k=\"Bg_Thymio_front_color\"><rect x=\"8\" y=\"53.28\" width=\"80\" height=\"30\" rx=\"2\" style=\"stroke-miterlimit:10;stroke-width:1.5px;stroke:#455a64;fill:#e7ebed\"/><path d=\"M85.88,83.26v5a1.22,1.22,0,0,1-1.18,1.27H77.1a1.24,1.24,0,0,1-1.2-1.26v-5Z\" style=\"stroke-miterlimit:10;stroke-width:1.5px;stroke:#455a64;fill:#e7ebed\"/><path d=\"M20.3,83.28v5a1.27,1.27,0,0,1-1.18,1.3H11.51a1.23,1.23,0,0,1-1.19-1.26v-5Z\" style=\"stroke-miterlimit:10;stroke-width:1.5px;stroke:#455a64;fill:#e7ebed\"/><path d=\"M42.21,83.28c1.9,1.23,2.24,3.61,2.9,4.6a3,3,0,0,0,2.33,1.2h1.18A3,3,0,0,0,51,87.88c.66-1,1-3.37,2.9-4.6Z\" style=\"stroke-miterlimit:10;stroke-width:1.5px;stroke:#455a64;fill:#e7ebed\"/><g><line x1=\"61.95\" y1=\"67.08\" x2=\"69.39\" y2=\"67.08\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae\"/><line x1=\"78.07\" y1=\"67.08\" x2=\"83.99\" y2=\"67.08\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae\"/><line x1=\"34.03\" y1=\"67.08\" x2=\"26.6\" y2=\"67.08\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae\"/><line x1=\"17.92\" y1=\"67.08\" x2=\"11.99\" y2=\"67.08\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae\"/><line x1=\"43.49\" y1=\"67.08\" x2=\"52.34\" y2=\"67.08\" style=\"fill:none;stroke-miterlimit:10;stroke-width:1.5px;stroke-linecap:round;stroke:#90a4ae\"/></g></g>", "Gradient_Top_basic": "<path d=\"M87.21,55.34v11H8.75v-11a1.3,1.3,0,0,1,1.3-1.3H85.93A1.29,1.29,0,0,1,87.21,55.34Z\" style=\"fill:none\" data-k=\"Gradient_Top_basic\"/>", "SelectedColors": "<g data-k=\"SelectedColors\"><rect x=\"65.4\" y=\"7.62\" width=\"18.94\" height=\"18.95\" style=\"fill:none\" data-k=\"Btn2_SelectedWhite\"/><rect x=\"47.41\" y=\"7.59\" width=\"19\" height=\"19\" style=\"fill:none\" data-k=\"Btn2_SelectedRed\"/><rect x=\"29.47\" y=\"7.62\" width=\"18.94\" height=\"18.95\" style=\"fill:none\" data-k=\"Btn2_SelectedBlue\"/><rect x=\"11.48\" y=\"7.59\" width=\"19\" height=\"19\" style=\"fill:none\" data-k=\"Btn2_SelectedGreen\"/><rect x=\"65.37\" y=\"25.56\" width=\"19\" height=\"19\" style=\"fill:none\" data-k=\"Btn2_SelectedNone\"/><rect x=\"47.41\" y=\"25.56\" width=\"19\" height=\"19\" style=\"fill:none\" data-k=\"Btn2_SelectedYel\"/><rect x=\"29.44\" y=\"25.56\" width=\"19\" height=\"19\" style=\"fill:none\" data-k=\"Btn2_SelectedMagenta\"/><rect x=\"11.48\" y=\"25.56\" width=\"19\" height=\"19\" style=\"fill:none\" data-k=\"Btn2_SelectedCyan\"/></g>", "ic_then": "<g data-k=\"ic_then\"><path d=\"M25.12,18.28a.66.66,0,0,0,0,.93h0l3.59,3.59H17a.67.67,0,0,0-.75.58.68.68,0,0,0,.59.75H28.71l-3.59,3.59a.66.66,0,0,0,0,.93h0a.68.68,0,0,0,.95,0L30.79,24a.66.66,0,0,0,0-.93l0,0-4.72-4.72A.69.69,0,0,0,25.12,18.28Z\" style=\"fill:#455a64\" data-k=\"Arrow-3\"/></g>"};
+/* ---------- pictogrammes VPL 3 (graphismes © EPFL, CC BY-NC-ND 4.0) ---------- */
+var V3C={};
+function v3compose(parts,over,type){
+  var key=type+'|'+parts.join(',')+'|'+JSON.stringify(over);if(V3C[key])return V3C[key];
+  var doc=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+parts.map(function(p){return V3T[p];}).join('')+'</svg>','image/svg+xml');
+  Object.keys(over).forEach(function(k){var el=doc.querySelector('[data-k="'+k+'"]');if(!el)return;[el].concat([].slice.call(el.querySelectorAll('*'))).forEach(function(n){n.setAttribute('style',(n.getAttribute('style')||'')+';'+over[k]);});});
+  var inner=[].map.call(doc.documentElement.childNodes,function(n){return new XMLSerializer().serializeToString(n);}).join('').replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,'');
+  var fond=type==='ev'?'<path d="M.75 .75H82.3L95.25 13.7V95.25H.75Z" fill="#fbebe7" stroke="#ffae9e" stroke-width="1.5"/>':'<rect x=".75" y=".75" width="94.5" height="94.5" rx="2" fill="#e5f0ff" stroke="#64b5f6" stroke-width="1.5"/>';
+  return V3C[key]=fond+inner;
+}
+var V3OFF='fill:#90a4ae';
+function v3radio(ids,sel,on){var o={};ids.forEach(function(id){o[id]=id===sel?on:(on.indexOf('rgba')>=0?'fill:transparent':V3OFF);});return o;}
+var V3BTN=['Btn2_Center','Btn2_Forward','Btn2_Backward','Btn2_Right','Btn2_Left'];
+var V3PROX=['Btn3_Prox0','Btn3_Prox1','Btn3_Prox2','Btn3_Prox3','Btn3_Prox4','Btn3_Prox5','Btn3_Prox6'];
+var V3DIR=['Btn2_StopDir','Btn2_FwdDir','Btn2_FwdRightDir','Btn2_RightDir','Btn2_BwdRightDir','Btn2_BwdDir','Btn2_BwdLeftDir','Btn2_LeftDir','Btn2_FwdLeftDir'];
+var V3SEL=['Btn2_SelectedNone','Btn2_SelectedRed','Btn2_SelectedGreen','Btn2_SelectedYel','Btn2_SelectedBlue','Btn2_SelectedMagenta','Btn2_SelectedCyan','Btn2_SelectedWhite'];
+var V3ST=[V3OFF,'fill:#ffffff;stroke:#ff3d00','stroke:#263238;fill:#000000'];
+function v3boutons(id){return v3compose(['Ev_Buttons'],v3radio(V3BTN,id,'fill:#ff6040;stroke:#263238'),'ev');}
+function v3prox(centre){var o={};V3PROX.forEach(function(id,i){o[id]=V3ST[i===2?centre:0];o['Obst_prox'+i]='visibility:'+(i===2&&centre===1?'visible':'hidden');});return v3compose(['Ev_ProxH_med'],o,'ev');}
+function v3sol(e){return v3compose(['Ev_ProxGr_med'],{Btn3_ProxGd0:V3ST[e],Btn3_ProxGd1:V3ST[e]},'ev');}
+function v3move(id){return v3compose(['Ac_Directions'],v3radio(V3DIR,id,'fill:#338bff;stroke:#263238'),'ac');}
+function v3couleur(i){var o=v3radio(V3SEL,V3SEL[i],'fill:rgba(255,255,255,.3);stroke:#263238;stroke-width:2px;stroke-linejoin:round');o.Gradient_Top_basic='fill:'+['transparent','red','#3f0','yellow','blue','magenta','cyan','white'][i];return v3compose(['ColorPalette','Bg_Thymio_front_color','Gradient_Top_basic','SelectedColors'],o,'ac');}
+var PICT3={
+  b_c:function(){return v3boutons('Btn2_Center');}, b_av:function(){return v3boutons('Btn2_Forward');}, b_ar:function(){return v3boutons('Btn2_Backward');}, b_d:function(){return v3boutons('Btn2_Right');}, b_g:function(){return v3boutons('Btn2_Left');},
+  obs:function(){return v3prox(1);}, libre:function(){return v3prox(2);},
+  noir:function(){return v3sol(2);}, blanc:function(){return v3sol(1);},
+  av:function(){return v3move('Btn2_FwdDir');}, ar:function(){return v3move('Btn2_BwdDir');}, tg:function(){return v3move('Btn2_LeftDir');}, td:function(){return v3move('Btn2_RightDir');},
+  vg:function(){return v3move('Btn2_FwdLeftDir');}, vd:function(){return v3move('Btn2_FwdRightDir');}, st:function(){return v3move('Btn2_StopDir');},
+  rouge:function(){return v3couleur(1);}, vert:function(){return v3couleur(2);}, bleu:function(){return v3couleur(4);}, eteint:function(){return v3couleur(0);}
+};
+var MODE='v3';
+function picto(k,titre){if(MODE==='v3')return '<svg viewBox="0 0 96 96" role="img" aria-label="'+titre+'"><title>'+titre+'</title>'+PICT3[k]()+'</svg>';return svgB(PICT[k](),titre);}
+function fleche(){return MODE==='v3'?'<svg viewBox="14 14 20 20" aria-hidden="true">'+V3T.ic_then+'</svg>':'→';}
+
+/* ---------- missions ---------- */
+var BORD=[[0,0,480,8],[0,352,480,8],[0,0,8,360],[472,0,8,360]];
+var MIS=[
+ {titre:'Démarrer et s’arrêter', ev:['b_av','b_ar','b_g','b_d','b_c'], mot:['av','st'], col:true,
+  html:'<p>Programmez deux lignes. <b>Quand on appuie sur le bouton avant, Thymio avance et devient vert. Quand on appuie sur le bouton central, il s’arrête et devient rouge.</b></p><p>Lancez le programme, puis testez avec les boutons du robot, sous la scène.</p>',
+  start:{x:80,y:180,th:0}, murs:BORD.slice(), cube:null,
+  indices:['Première ligne : l’événement « Bouton avant », puis les actions « Avancer » et « Vert ».','Deuxième ligne : « Bouton central », puis « S’arrêter » et « Rouge ».','Après « Lancer le programme », rien ne bouge : c’est normal. Le robot attend un événement. Appuyez sur ▲ sous la scène.']},
+ {titre:'S’arrêter devant un obstacle', ev:['b_av','b_ar','b_g','b_d','b_c','obs'], mot:['av','ar','st'], col:true,
+  html:'<p>Un cube est posé devant Thymio. <b>Faites avancer Thymio avec le bouton avant, et faites-le s’arrêter tout seul quand ses capteurs voient un obstacle.</b></p><p>Vous pouvez déplacer le cube avec la souris ou le doigt.</p>',
+  start:{x:80,y:180,th:0}, murs:BORD.slice(), cube:{x:340,y:158,w:44,h:44},
+  indices:['Gardez la ligne « Bouton avant → Avancer ».','Ajoutez une ligne avec l’événement « Obstacle devant » et l’action « S’arrêter ».','Après l’arrêt, déplacez le cube : Thymio ne repart pas tout seul. Pourquoi ? La mission suivante répond à cette question.']},
+ {titre:'Éviter les obstacles', ev:['b_c','obs','libre'], mot:['av','ar','tg','td','st'], col:true,
+  html:'<p><b>Programmez Thymio pour qu’il se promène 20 secondes sans rien toucher, sans appuyer sur aucun bouton.</b> Deux lignes suffisent.</p><p>Regardez le compteur sous la scène : il montre combien de fois le robot relit votre programme.</p>',
+  start:{x:70,y:180,th:0}, murs:BORD.concat([[190,60,56,56],[300,215,64,64],[150,250,46,46],[360,70,50,50]]), cube:null,
+  indices:['Une ligne pour « Rien devant », le bloc au carré noir : que doit faire Thymio ?','Une ligne pour « Obstacle devant », le carré du milieu bordé de rouge : il ne doit plus avancer, mais tourner.','« Rien devant → Avancer » et « Obstacle devant → Tourner à droite ».']},
+ {titre:'Suivre une ligne noire', ev:['b_c','noir','blanc'], mot:['av','tg','td','vg','vd','st'], col:true,
+  html:'<p><b>Faites faire un tour complet de la piste à Thymio.</b> Ses deux capteurs de sol, à l’avant, voient si le sol est noir ou blanc. Thymio suit le bord extérieur de la ligne, dans le sens des aiguilles d’une montre.</p>',
+  start:{x:200,y:57,th:0}, murs:BORD.slice(), cube:null, piste:true,
+  indices:['Deux lignes : une pour « Sol noir », une pour « Sol blanc ».','Sur le noir, Thymio est trop à l’intérieur : il doit s’écarter vers la gauche. Sur le blanc, il doit revenir vers la droite.','Utilisez des virages, pas des rotations sur place : « Sol noir → Virage à gauche » et « Sol blanc → Virage à droite ».']},
+ {titre:'Dessiner un carré', quiz:'carre'},
+ {titre:'Séquentiel ou événementiel ?', quiz:'classer'}
+];
+
+/* ---------- état ---------- */
+var cur=0, done=[false,false,false,false,false,false], lancements=0, perMis=[0,0,0,0,0,0], debut=0, reqId=0, mode='libre', quizOk={};
+var prog=[], sel={r:0,s:'e'};
+var robot, cube, running=false, raf=0, lastT=0, lectures=0, led='#ffffff', mot=[0,0], col=false, simT=0, dist=0, track={};
+var cv=$('#cv'), ctx=cv.getContext('2d');
+var sol=document.createElement('canvas'); sol.width=480; sol.height=360; var sctx=sol.getContext('2d',{willReadFrequently:true});
+
+function send(type,extra){if(window.parent===window)return;try{var m={atelier:1,type:type};for(var k in extra)m[k]=extra[k];parent.postMessage(m,'*');}catch(e){}}
+function save(){send('memoriser',{valeur:{cur:cur,done:done,lancements:lancements,perMis:perMis,debut:debut,quizOk:quizOk,mode:MODE}});}
+function nDone(){return done.filter(Boolean).length;}
+function minutes(){return debut?Math.round((Date.now()-debut)/6000)/10:0;}
+function sendResult(){var n=nDone();send('resultat',{id:++reqId,resultat:{scores:{missions:n,lancements:lancements,minutes:minutes()},donnees:{lancements_par_mission:perMis,quiz:quizOk,version_vpl:MODE==='v3'?'VPL 3':'VPL 2.1'},resume:n+' missions sur 6, '+lancements+' lancements, '+minutes()+' min'}});}
+function toast(t){var el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){el.hidden=true;},2800);}
+function show(kind,html,suivant){var m=$('#msg');m.className='msg'+(kind?' '+kind:'');m.innerHTML=html;if(suivant){var b=document.createElement('button');b.className='btn';b.textContent=cur<5?'Mission suivante':'Terminer';b.onclick=function(){cur<5?goMission(cur+1):fin();};m.appendChild(b);}}
+
+/* ---------- éditeur ---------- */
+function tile(kind,key){
+  var b=document.createElement('button');b.className='tile '+kind;var t=nom(key);
+  b.innerHTML=picto(key,t)+'<span>'+t+'</span>';b.title=t;
+  b.onclick=function(){poser(kind,key);};
+  return b;
+}
+function renderPal(){
+  var M=MIS[cur];var pe=$('#palE'),pa=$('#palA');pe.innerHTML='';pa.innerHTML='';
+  M.ev.forEach(function(k){pe.appendChild(tile('e',k));});
+  M.mot.forEach(function(k){pa.appendChild(tile('a',k));});
+  if(M.col)Object.keys(COL).forEach(function(k){pa.appendChild(tile('c',k));});
+}
+function poser(kind,key){
+  if(!prog.length)prog.push({e:null,m:null,c:null});
+  var r=prog[sel.r]||prog[0];
+  if(kind==='e'){r.e=key;sel.s='m';}
+  else if(kind==='a'){r.m=key;sel.s='c';}
+  else {r.c=key;}
+  renderProg();save();
+}
+function nom(k){return (EV[k]||MOT[k]||COL[k]).t;}
+function slotHtml(r,i,s){
+  var v=r[s],cls='slot'+(i===sel.r&&s===sel.s?' cible':''),txt;
+  if(!v){txt=s==='e'?'événement':(s==='m'?'moteurs':'couleur');}
+  else {cls+=' plein';txt=picto(v,nom(v));}
+  return '<div class="'+cls+'" data-r="'+i+'" data-s="'+s+'" title="'+(v?nom(v):txt)+'">'+txt+'</div>';
+}
+function renderProg(){
+  var h='';prog.forEach(function(r,i){
+    h+='<div class="row'+(i===sel.r?' sel':'')+'" data-row="'+i+'">'+slotHtml(r,i,'e')+'<span class="fl">'+fleche()+'</span>'+slotHtml(r,i,'m')+slotHtml(r,i,'c')+'<button class="del" title="Supprimer la ligne" data-del="'+i+'">×</button></div>';
+  });
+  $('#prog').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#prog .slot'),function(el){el.onclick=function(ev){ev.stopPropagation();var i=+el.dataset.r,s=el.dataset.s;if(prog[i][s]&&sel.r===i){prog[i][s]=null;}sel={r:i,s:s};renderProg();save();};});
+  [].forEach.call(document.querySelectorAll('#prog .row'),function(el){el.onclick=function(){sel={r:+el.dataset.row,s:'e'};renderProg();};});
+  [].forEach.call(document.querySelectorAll('#prog .del'),function(el){el.onclick=function(ev){ev.stopPropagation();prog.splice(+el.dataset.del,1);if(!prog.length)prog.push({e:null,m:null,c:null});sel={r:Math.min(sel.r,prog.length-1),s:'e'};renderProg();save();};});
+}
+$('#ajout').onclick=function(){prog.push({e:null,m:null,c:null});sel={r:prog.length-1,s:'e'};renderProg();};
+
+/* ---------- scène ---------- */
+function rects(){var M=MIS[cur];if(!M.murs)return [];var l=M.murs.map(function(m){return {x:m[0],y:m[1],w:m[2],h:m[3]};});if(cube)l.push(cube);return l;}
+function dessinePiste(c){c.fillStyle='#fff';c.fillRect(0,0,480,360);var M=MIS[cur];if(!M.piste)return;
+  c.strokeStyle='#111';c.lineWidth=18;c.lineJoin='round';c.beginPath();
+  var x0=90,y0=78,x1=390,y1=282,r=70;
+  c.moveTo(x0+r,y0);c.lineTo(x1-r,y0);c.arcTo(x1,y0,x1,y0+r,r);c.lineTo(x1,y1-r);c.arcTo(x1,y1,x1-r,y1,r);c.lineTo(x0+r,y1);c.arcTo(x0,y1,x0,y1-r,r);c.lineTo(x0,y0+r);c.arcTo(x0,y0,x0+r,y0,r);c.closePath();c.stroke();}
+function solEst(x,y){if(x<0||y<0||x>=480||y>=360)return 'blanc';var d=sctx.getImageData(x|0,y|0,1,1).data;return (d[0]+d[1]+d[2])<300?'noir':'blanc';}
+function rayon(ox,oy,a,max){var best=max,dx=Math.cos(a),dy=Math.sin(a);rects().forEach(function(r){
+  var t0=0,t1=max,ok=true;[[dx,ox,r.x,r.x+r.w],[dy,oy,r.y,r.y+r.h]].forEach(function(z){var d=z[0],o=z[1],lo=z[2],hi=z[3];
+    if(Math.abs(d)<1e-9){if(o<lo||o>hi)ok=false;}else{var ta=(lo-o)/d,tb=(hi-o)/d;if(ta>tb){var q=ta;ta=tb;tb=q;}t0=Math.max(t0,ta);t1=Math.min(t1,tb);}});
+  if(ok&&t0<=t1&&t0<best)best=t0;});return best;}
+var CAPT=[-60,-30,0,30,60].map(function(d){return d*Math.PI/180;}), PORTEE=46;
+function capteurs(){return CAPT.map(function(a){var ang=robot.th+a;var ox=robot.x+R*Math.cos(ang),oy=robot.y+R*Math.sin(ang);return rayon(ox,oy,ang,PORTEE);});}
+function solPts(){var c=Math.cos(robot.th),s=Math.sin(robot.th),f=17,l=6;return [[robot.x+f*c+l*s,robot.y+f*s-l*c],[robot.x+f*c-l*s,robot.y+f*s+l*c]];}
+function solCapt(){var a=solPts().map(function(p){return solEst(p[0],p[1]);});return a[0]===a[1]?a[0]:'mixte';}
+function obstacle(cs){return Math.min(cs[1],cs[2],cs[3])<PORTEE;}
+function rienDevant(cs){return !obstacle(cs);}
+function touche(x,y){return rects().some(function(r){var cx=Math.max(r.x,Math.min(x,r.x+r.w)),cy=Math.max(r.y,Math.min(y,r.y+r.h));return (x-cx)*(x-cx)+(y-cy)*(y-cy)<R*R;});}
+
+function dessine(){
+  ctx.drawImage(sol,0,0);
+  rects().forEach(function(r,i){ctx.fillStyle=(r===cube)?'#c98b2b':'#8a96a3';ctx.fillRect(r.x,r.y,r.w,r.h);});
+  if(cube){ctx.strokeStyle='#8a5a12';ctx.lineWidth=2;ctx.strokeRect(cube.x+1,cube.y+1,cube.w-2,cube.h-2);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('cube',cube.x+cube.w/2,cube.y+cube.h/2+4);}
+  var cs=capteurs();
+  ctx.save();ctx.translate(robot.x,robot.y);ctx.rotate(robot.th+Math.PI/2);ctx.scale(.185,.185);ctx.translate(-128,-131);
+  ctx.fillStyle='#222';ctx.fillRect(-4,158,18,80);ctx.fillRect(242,158,18,80);
+  ctx.fillStyle=led==='#ffffff'?'#fbfbfb':led;ctx.strokeStyle='#666';ctx.lineWidth=7;
+  ctx.beginPath();ctx.moveTo(4,82);ctx.ellipse(128,82,124,72,0,Math.PI,2*Math.PI);ctx.lineTo(252,247);ctx.arcTo(252,252,247,252,5);ctx.lineTo(9,252);ctx.arcTo(4,252,4,247,5);ctx.closePath();ctx.fill();ctx.stroke();
+  for(var i=0;i<5;i++){var off=2-i,a=0.34906585*off;ctx.save();ctx.translate(128-150*Math.sin(a),175-150*Math.cos(a));ctx.rotate(-20*off*Math.PI/180);var on=cs[i]<PORTEE;ctx.fillStyle=on?'#fff':'#333';ctx.strokeStyle=on?'#f00':'#333';ctx.lineWidth=7;ctx.fillRect(-16,-16,32,32);ctx.strokeRect(-16,-16,32,32);ctx.restore();}
+  ctx.restore();
+  if(MIS[cur].piste){solPts().forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],2.2,0,7);ctx.fillStyle='#e53935';ctx.fill();});}
+  if(running){ctx.globalAlpha=.25;ctx.strokeStyle='#e53935';ctx.lineWidth=1;CAPT.forEach(function(a,i){if(cs[i]<PORTEE){var ang=robot.th+a,ox=robot.x+R*Math.cos(ang),oy=robot.y+R*Math.sin(ang);ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+cs[i]*Math.cos(ang),oy+cs[i]*Math.sin(ang));ctx.stroke();}});ctx.globalAlpha=1;}
+  etat();
+}
+function etat(){
+  var cs=capteurs(),o=cs.some(function(d){return d<PORTEE;});
+  var sc=MIS[cur].piste?solCapt():'';
+  $('#etat').innerHTML='Programme : <b>'+(running?'lancé':'arrêté')+'</b><br>Lectures du programme : <b>'+lectures+'</b><br>Capteurs avant : <b>'+(obstacle(cs)?'obstacle au milieu':(o?'obstacle sur le côté':'rien'))+'</b>'+(MIS[cur].piste?'<br>Capteurs de sol : <b>'+(sc==='mixte'?'un noir, un blanc':(sc==='noir'?'noir':'blanc'))+'</b>':'')+'<br>Temps : <b>'+simT.toFixed(1)+' s</b>';
+}
+
+/* ---------- exécution VPL ---------- */
+var boutonsEnAttente=[];
+function appliquer(r){if(r.m){var v=MOT[r.m].v;mot=[v[0]*V,v[1]*V];}if(r.c)led=COL[r.c].c;}
+function flash(i){var el=document.querySelector('#prog .row[data-row="'+i+'"]');if(!el)return;el.classList.add('fire');clearTimeout(el._h);el._h=setTimeout(function(){el.classList.remove('fire');},140);}
+function lirePrograme(){
+  lectures++;
+  var cs=capteurs(),o=cs.some(function(d){return d<PORTEE;}),s=MIS[cur].piste?solCapt():null;
+  var presses=boutonsEnAttente.splice(0);
+  prog.forEach(function(r,i){if(!r.e)return;var vrai=false;
+    if(r.e.indexOf('b_')===0)vrai=presses.indexOf(r.e)>=0;
+    else if(r.e==='obs')vrai=obstacle(cs); else if(r.e==='libre')vrai=rienDevant(cs);
+    else if(r.e==='noir')vrai=s==='noir'; else if(r.e==='blanc')vrai=s==='blanc';
+    if(vrai){appliquer(r);flash(i);}});
+  return presses;
+}
+var DT=1/60, acc=0, lectAcc=0, LECT=1/20;
+function pas(){
+  lectAcc+=DT;var presses=[];if(lectAcc>=LECT){lectAcc-=LECT;presses=lirePrograme();}
+  var vl=mot[0],vr=mot[1],v=(vl+vr)/2,w=(vr-vl)/B;
+  var nth=robot.th-w*DT,nx=robot.x+v*Math.cos(robot.th)*DT,ny=robot.y+v*Math.sin(robot.th)*DT;
+  if(touche(nx,ny)){mot=[0,0];track.collision=true;}
+  else {dist+=Math.hypot(nx-robot.x,ny-robot.y);robot.x=nx;robot.y=ny;}
+  robot.th=nth;simT+=DT;
+  verifier(presses);
+}
+function boucle(t){if(!running)return;if(!lastT)lastT=t;var e=Math.min(.1,(t-lastT)/1000);lastT=t;acc+=e;while(acc>=DT&&running){acc-=DT;pas();}dessine();raf=requestAnimationFrame(boucle);}
+
+function lancer(){
+  if(!prog.some(function(r){return r.e&&(r.m||r.c);})){show('ko','Votre programme est vide. Remplissez au moins une ligne : un événement, puis une action.');return;}
+  if(!debut)debut=Date.now();
+  lancements++;perMis[cur]++;replacer(true);running=true;
+  $('#lancer').disabled=true;$('#arreter').disabled=false;
+  show('','Programme lancé. '+(MIS[cur].ev[0]==='b_av'?'Thymio attend un événement : utilisez les boutons sous la scène.':'Observez Thymio.'));
+  lastT=0;acc=0;raf=requestAnimationFrame(boucle);save();
+}
+function arreter(){running=false;cancelAnimationFrame(raf);mot=[0,0];$('#lancer').disabled=false;$('#arreter').disabled=true;if(MIS[cur].murs&&robot)dessine();}
+function replacer(silence){var M=MIS[cur];arreter();robot={x:M.start.x,y:M.start.y,th:M.start.th};cube=M.cube?{x:M.cube.x,y:M.cube.y,w:M.cube.w,h:M.cube.h}:null;led='#ffffff';mot=[0,0];lectures=0;simT=0;dist=0;track={};boutonsEnAttente=[];lectAcc=0;dessinePiste(sctx);dessine();if(!silence)show('','Thymio est remis au départ.');}
+$('#lancer').onclick=lancer;$('#arreter').onclick=function(){arreter();show('','Programme arrêté.');};$('#replacer').onclick=function(){replacer(false);};
+[].forEach.call(document.querySelectorAll('#pad button'),function(b){b.onclick=function(){if(!running){toast('Lancez d’abord le programme.');return;}boutonsEnAttente.push(b.dataset.b);b.classList.add('on');setTimeout(function(){b.classList.remove('on');},160);};});
+
+/* déplacer le cube */
+(function(){var drag=null;function pt(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*480/r.width,y:(e.clientY-r.top)*360/r.height};}
+  cv.addEventListener('pointerdown',function(e){if(!cube)return;var p=pt(e);if(p.x>=cube.x&&p.x<=cube.x+cube.w&&p.y>=cube.y&&p.y<=cube.y+cube.h){drag={dx:p.x-cube.x,dy:p.y-cube.y};cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pt(e);var nx=Math.max(8,Math.min(472-cube.w,p.x-drag.dx)),ny=Math.max(8,Math.min(352-cube.h,p.y-drag.dy));var old={x:cube.x,y:cube.y};cube.x=nx;cube.y=ny;if(touche(robot.x,robot.y)){cube.x=old.x;cube.y=old.y;}if(!running)dessine();});
+  cv.addEventListener('pointerup',function(){drag=null;});})();
+
+/* ---------- vérification des missions ---------- */
+function reussite(txt){if(!running)return;arreter();var prem=!done[cur];done[cur]=true;renderDots();save();sendResult();show('ok',txt,true);}
+function echec(txt){arreter();show('ko',txt);}
+function verifier(presses){
+  var M=cur,av=mot[0]>0&&mot[1]>0;
+  if(track.collision&&M===3){echec('Thymio est sorti de la piste et a touché le bord. Vérifiez le sens de vos virages : sur le noir, il doit s’écarter vers la gauche.');return;}
+  if(track.collision){echec('Thymio a touché un obstacle. '+(M===0?'Arrêtez-le à temps avec le bouton central.':M===1?'Ajoutez une ligne pour qu’il s’arrête quand ses capteurs voient quelque chose.':(M===2?'Quand il y a un obstacle devant, il ne doit plus avancer : faites-le tourner.':(M===3?'Il est sorti de la piste. Vérifiez le sens de vos virages : sur le noir, il doit s’écarter vers la gauche.':'Réessayez.'))));return;}
+  if(M===0){
+    if(av&&led===COL.vert.c)track.avVert=(track.avVert||0)+Math.hypot(mot[0],mot[1])*DT/1.414;
+    if(presses.indexOf('b_c')>=0)track.central=true;
+    if(track.avVert>40&&track.central&&mot[0]===0&&mot[1]===0&&led===COL.rouge.c)reussite('Réussi. Rien ne se passe tant qu’aucun bouton n’est pressé : chaque ligne attend son événement. C’est la programmation événementielle.');
+  }
+  if(M===1){
+    var cs=capteurs(),o=obstacle(cs);
+    if(dist>40&&o&&mot[0]===0&&mot[1]===0){track.arret=(track.arret||0)+DT;if(track.arret>.6)reussite('Réussi. Thymio s’arrête tout seul : l’événement « Obstacle devant » a déclenché l’arrêt. Si vous enlevez le cube, il ne repart pas, car aucune ligne ne dit quoi faire quand il n’y a rien devant.');}
+    else track.arret=0;
+  }
+  if(M===2){
+    if(simT>3&&dist<5)echec('Thymio ne bouge pas. Quelle ligne dit ce qu’il doit faire quand il n’y a rien devant ?');
+    if(simT>=10&&track.d10===undefined)track.d10=dist;
+    if(simT>=20&&running){if(dist-(track.d10||0)<120){echec('Thymio ne se promène plus : il s’est arrêté devant un obstacle. Pour qu’il continue, il doit tourner quand il voit un obstacle.');return;}}
+    if(simT>=20&&dist>250)reussite('Réussi. Thymio se promène depuis 20 secondes et a relu votre programme '+lectures+' fois. Vous n’avez écrit aucune boucle : VPL la cache et relit vos lignes en permanence.');
+  }
+  if(M===3){
+    var cp=[{x:390,y:180},{x:240,y:282},{x:90,y:180},{x:240,y:78}];
+    track.k=track.k||0;var c=cp[track.k];if(Math.hypot(robot.x-c.x,robot.y-c.y)<55){track.k++;if(track.k===4)reussite('Réussi, un tour complet. Les capteurs de sol passent sans arrêt du noir au blanc, et chaque changement déclenche une de vos deux lignes.');}
+    if(simT>4&&dist<5)echec('Thymio ne bouge pas. Il lui faut une action pour le sol noir et une pour le sol blanc.');
+    if(simT>60)echec('Thymio tourne depuis une minute sans finir le tour. Vérifiez le sens de vos virages : sur le noir, il doit s’écarter vers la gauche.');
+  }
+}
+
+/* ---------- quiz ---------- */
+function quizCarre(){
+  return '<div class="q"><p>Voici deux programmes. Celui de gauche est en Scratch, celui de droite en VPL.</p><div class="deux"><div><div class="scr"><span class="ev">quand ⚑ est cliqué</span><span class="co">répéter 4 fois</span><span class="mo">avancer de 100</span><span class="mo">tourner de 90 degrés</span></div><div class="aide">Thymio dessine un carré.</div></div><div><div class="vplmini"><div>'+picto('libre','Rien devant')+'<span>→</span>'+picto('av','Avancer')+'</div><div>'+picto('obs','Obstacle devant')+'<span>→</span>'+picto('td','Tourner à droite')+'</div></div><div class="aide">Thymio évite les obstacles.</div></div></div></div>'
+  +qq('q1','Le programme du carré est-il séquentiel ou événementiel ?',[['seq','Séquentiel',1],['evt','Événementiel',0]],'Séquentiel : après le drapeau vert, les blocs se suivent sans regarder les capteurs. Dé>codage le note : en VPL, on ne peut pas écrire ce programme directement, car chaque action doit être déclenchée par un événement.')
+  +qq('q2','Pour qu’un robot se promène sans rien toucher, quel style convient ?',[['seq','Séquentiel',0],['evt','Événementiel',1]],'Événementiel : le robot doit réagir à ce que voient ses capteurs, à chaque instant. Une suite fixe d’instructions ne peut pas savoir où seront les obstacles.')
+  +qq('q3','Dans votre programme d’évitement, où était la boucle ?',[['a','Il n’y en avait pas, le programme a été lu une seule fois',0],['b','Elle était cachée : le robot relit les lignes plusieurs dizaines de fois par seconde',1],['c','Dans la ligne « Rien devant »',0]],'Elle était cachée. Le compteur « Lectures du programme » le montrait. En Scratch, il faut écrire cette boucle avec « répéter indéfiniment ».');
+}
+var CLASSER=[['bb','Le Blue-Bot : on entre une suite de flèches, puis on appuie sur GO.',0,'Séquentiel : il déroule sa suite et ne regarde pas autour de lui.'],
+ ['lampe','Une lampe de jardin qui s’allume quand quelqu’un passe.',1,'Événementiel : rien ne se passe tant que le détecteur ne voit personne.'],
+ ['recette','Une recette de crêpes, étape par étape.',0,'Séquentiel : les étapes se suivent dans l’ordre.'],
+ ['jaune','Thymio en mode jaune, qui évite les objets et la main.',1,'Événementiel : il réagit à ses capteurs.'],
+ ['sonnette','Une sonnette de porte.',1,'Événementiel : elle sonne seulement quand on appuie.'],
+ ['scratch','Le programme Scratch du carré.',0,'Séquentiel : avancer, tourner, avancer, tourner, sans tenir compte des capteurs.']];
+function quizClasser(){
+  var h='<div class="q"><p>Classez chaque exemple. Le style séquentiel déroule une suite d’instructions ; le style événementiel attend un événement pour agir.</p></div>';
+  CLASSER.forEach(function(c){h+=qq('c_'+c[0],c[1],[['seq','Séquentiel',c[2]===0?1:0],['evt','Événementiel',c[2]===1?1:0]],c[3]);});
+  return h;
+}
+function qq(id,txt,opts,expl){
+  var h='<div class="q" data-q="'+id+'"><p>'+txt+'</p><div class="choix">';
+  opts.forEach(function(o){h+='<button data-v="'+o[0]+'" data-ok="'+o[2]+'">'+o[1]+'</button>';});
+  return h+'</div><div class="retour" hidden>'+expl+'</div></div>';
+}
+function renderQuiz(){
+  var M=MIS[cur],z=$('#quizz');
+  z.innerHTML=(M.quiz==='carre'?quizCarre():quizClasser())+'<div class="msg" id="qmsg">Répondez à toutes les questions.</div>';
+  [].forEach.call(z.querySelectorAll('.q[data-q]'),function(q){
+    [].forEach.call(q.querySelectorAll('button'),function(b){b.onclick=function(){
+      var ok=b.dataset.ok==='1';[].forEach.call(q.querySelectorAll('button'),function(x){x.classList.remove('bon','faux');});
+      b.classList.add(ok?'bon':'faux');var r=q.querySelector('.retour');r.hidden=false;
+      r.innerHTML=(ok?'<b>Oui.</b> ':'<b>Pas tout à fait.</b> ')+r.innerHTML.replace(/^<b>(Oui\.|Pas tout à fait\.)<\/b> /,'');
+      quizOk[q.dataset.q]=ok;save();checkQuiz();};});
+  });
+}
+function checkQuiz(){
+  var qs=[].slice.call(document.querySelectorAll('#quizz .q[data-q]'));
+  var tous=qs.every(function(q){return quizOk[q.dataset.q]===true;});
+  var m=$('#qmsg');
+  if(tous){if(!done[cur]){done[cur]=true;renderDots();save();sendResult();}m.className='msg ok';m.innerHTML='Toutes les réponses sont justes.';var b=document.createElement('button');b.className='btn';b.textContent=cur<5?'Mission suivante':'Terminer';b.onclick=function(){cur<5?goMission(cur+1):fin();};m.appendChild(b);}
+  else {var rep=qs.filter(function(q){return q.dataset.q in quizOk;}).length;m.className='msg';m.textContent=rep<qs.length?'Répondez à toutes les questions.':'Corrigez les réponses en rouge pour continuer.';}
+}
+
+/* ---------- navigation ---------- */
+function renderDots(){var d=$('#dots');d.innerHTML='';MIS.forEach(function(_,i){var s=document.createElement('span');s.className='dot'+(done[i]?' ok':'')+(i===cur?' cur':'');s.title='Mission '+(i+1);d.appendChild(s);});}
+var hintIdx=0;
+function goMission(i){
+  arreter();cur=i;hintIdx=0;var M=MIS[i];
+  $('#accueil').hidden=true;$('#fin').hidden=true;$('#jeu').hidden=false;
+  $('#titre').textContent='Mission '+(i+1)+' sur 6 · '+M.titre;renderDots();
+  if(M.quiz){$('#mainsim').hidden=true;$('#quizz').hidden=false;$('#indice').hidden=true;$('#consigne').innerHTML=M.quiz==='carre'?'<p>Comparez les deux façons de programmer, puis répondez.</p>':'<p>Dernière étape : reconnaître les deux styles dans des exemples de tous les jours.</p>';renderQuiz();checkQuiz();}
+  else {$('#mainsim').hidden=false;$('#quizz').hidden=true;$('#indice').hidden=false;$('#consigne').innerHTML=M.html;prog=[{e:null,m:null,c:null},{e:null,m:null,c:null}];sel={r:0,s:'e'};renderPal();renderProg();replacer(true);show('','Construisez votre programme, puis lancez-le.');}
+  save();window.scrollTo(0,0);
+}
+function fin(){$('#jeu').hidden=true;$('#fin').hidden=false;$('#bilan').textContent=nDone()+' missions réussies sur 6, '+lancements+' lancements, '+minutes()+' minutes.';sendResult();window.scrollTo(0,0);}
+$('#indice').onclick=function(){var M=MIS[cur];if(!M.indices)return;show('',M.indices[Math.min(hintIdx,M.indices.length-1)]);hintIdx++;};
+$('#voirpoint').onclick=function(){$('#modalcontenu').innerHTML=$('#lepoint').innerHTML+'<p><button class="btn" id="fermerpoint">Fermer</button></p>';$('#modalpoint').hidden=false;$('#fermerpoint').onclick=function(){$('#modalpoint').hidden=true;};};
+$('#commencer').onclick=function(){goMission(0);};
+$('#reprendre').onclick=function(){goMission(Math.min(5,cur));};
+$('#rejouer').onclick=function(){goMission(0);};
+
+window.addEventListener('message',function(e){
+  var d=e.data;if(!d||d.atelier!==1)return;
+  if(d.type==='init'){
+    mode=d.mode||'libre';
+    if(d.theme&&d.theme.principale)document.documentElement.style.setProperty('--acc',d.theme.principale);
+    var m=d.memoire;
+    if(m&&(m.mode==='v2'||m.mode==='v3'))choisirMode(m.mode,true);
+    if(m&&typeof m.cur==='number'){cur=Math.min(5,Math.max(0,m.cur));done=m.done||done;lancements=m.lancements||0;perMis=m.perMis||perMis;debut=m.debut||0;quizOk=m.quizOk||{};
+      if(nDone()>0||cur>0){$('#reprendre').hidden=false;$('#reprendre').textContent='Reprendre à la mission '+(cur+1);}}
+  }
+});
+robot={x:80,y:180,th:0};dessinePiste(sctx);
+function renderLire(){$('#lire').innerHTML='<div>'+picto('obs','Obstacle devant')+'<span>Un carré blanc bordé de rouge : le capteur voit quelque chose.</span></div><div>'+picto('libre','Rien devant')+'<span>Un carré noir : le capteur ne voit rien. Les carrés gris ne sont pas utilisés.</span></div><div>'+picto('av','Avancer')+'<span>'+(MODE==='v3'?'La flèche bleue montre le mouvement choisi : ici, avancer tout droit.':'Les deux curseurs règlent la vitesse des roues gauche et droite.')+'</span></div>';}
+function choisirMode(m,silence){MODE=m;document.body.classList.toggle('v3',m==='v3');
+  [].forEach.call(document.querySelectorAll('.choixvpl button'),function(b){b.setAttribute('aria-pressed',b.dataset.mode===m?'true':'false');});
+  [].forEach.call(document.querySelectorAll('.nomvpl'),function(s){s.textContent=m==='v3'?'VPL 3':'VPL';});
+  renderLire();if(!$('#jeu').hidden){if(MIS[cur].quiz){renderQuiz();checkQuiz();}else{renderPal();renderProg();}}
+  if(!silence){save();toast(m==='v3'?'Blocs de VPL 3':'Blocs de VPL 2.1');}}
+[].forEach.call(document.querySelectorAll('.choixvpl button'),function(b){b.onclick=function(){choisirMode(b.dataset.mode);};});
+choisirMode('v3',true);
+send('pret',{});
+window.__vpl={mode:function(m){choisirMode(m,true);},
+  setProg:function(p){prog=p.map(function(r){return {e:r[0]||null,m:r[1]||null,c:r[2]||null};});renderProg();},
+  lancer:lancer, go:goMission, presser:function(b){boutonsEnAttente.push(b);},
+  avancer:function(sec){var n=Math.round(sec/DT);for(var i=0;i<n&&running;i++)pas();dessine();},
+  stopRaf:function(){cancelAnimationFrame(raf);},
+  etat:function(){return {cur:cur,done:done.slice(),running:running,x:robot.x,y:robot.y,th:robot.th,led:led,dist:dist,simT:simT,lectures:lectures,collision:!!track.collision,k:track.k,msg:$('#msg').textContent};},
+  cube:function(x,y){cube.x=x;cube.y=y;}, quiz:function(id,v){var b=document.querySelector('#quizz .q[data-q="'+id+'"] button[data-v="'+v+'"]');if(b)b.click();}
+};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "Chambre noire",
+  "short_name": "Chambre noire",
+  "description": "Développeur RAW pour le noir et blanc, dans le navigateur.",
+  "lang": "fr",
+  "id": "/outils/chambre-noire",
+  "start_url": "/outils/chambre-noire/app.html",
+  "scope": "/outils/chambre-noire",
+  "display": "standalone",
+  "background_color": "#171716",
+  "theme_color": "#1f1f1e",
+  "icons": [
+    { "src": "/outils/chambre-noire/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/outils/chambre-noire/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/outils/chambre-noire/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    {
+      "action": "/outils/chambre-noire/app.html",
+      "accept": {
+        "image/x-sony-arw": [".arw"],
+        "image/x-adobe-dng": [".dng"],
+        "image/x-canon-cr3": [".cr3"],
+        "image/x-nikon-nef": [".nef"],
+        "image/x-fuji-raf": [".raf"],
+        "image/tiff": [".tif", ".tiff"],
+        "image/jpeg": [".jpg", ".jpeg"]
+      }
+    }
+  ]
+}

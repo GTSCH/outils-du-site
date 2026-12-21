@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bee-Bot et Blue-Bot</title>
+<meta name="description" content="Un simulateur de Bee-Bot et de Blue-Bot à programmer dans le navigateur : six missions.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<!-- Co-créé avec Claude Opus 5.5 -->
+<style>
+:root{--acc:#1d6b73;--ink:#1f2933;--mut:#5b6670;--bg:#f4f6f8;--line:#d9dee3;--go:#2e9d4f;--x:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:8px;padding:9px 16px;background:var(--acc);color:#fff;font-weight:600}
+.btn.sec{background:#fff;color:var(--acc);border:2px solid var(--acc);padding:7px 14px}
+.btn:disabled{opacity:.45;cursor:default}
+.ecran{max-width:800px;margin:0 auto;padding:26px 20px;line-height:1.5}
+.ecran h1{font-size:26px;margin:0 0 10px}
+.ecran h2{font-size:19px;margin:18px 0 6px}
+.carte{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.legende{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:10px}
+@media (max-width:640px){.legende{grid-template-columns:1fr}}
+.legende div{display:flex;gap:10px;align-items:center;font-size:15px}
+.k{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#fff;border:2px solid #b9c2ca;flex:none}
+.k svg{width:28px;height:28px}
+.k.go{background:var(--go);border-color:#1f7a3b;color:#fff;font-weight:800;font-size:14px;border-radius:50%}
+.k.x{color:var(--x)}
+.cit{font-style:italic;color:var(--mut);font-size:14px}
+.pied{font-size:12px;color:var(--mut);margin-top:22px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1;min-width:220px}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--acc)}
+.dot.cur{outline:3px solid var(--acc);outline-offset:1px}
+.consigne{margin:6px 0 0;line-height:1.45;font-size:15px}
+.consigne p{margin:4px 0}
+main{display:grid;grid-template-columns:minmax(300px,1fr) 380px;gap:0}
+main>*{min-width:0}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.zone{padding:14px;display:flex;flex-direction:column;gap:10px}
+.cote{background:#fff;border-left:1px solid var(--line)}
+@media (max-width:900px){.cote{border-left:0;border-top:1px solid var(--line)}}
+.tapis{width:100%;max-width:600px;aspect-ratio:6/5;display:block;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.18);background:#fbf6ea;touch-action:manipulation}
+.tapis.predire{cursor:crosshair}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aide{font-size:13px;color:var(--mut)}
+.clavier{background:#e9edf1;border-radius:22px;padding:14px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px) 54px;gap:8px;justify-content:center;align-self:center}
+.clavier button{border:2px solid #b9c2ca;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;color:#24303a}
+.clavier button svg{width:34px;height:34px}
+.clavier button:active,.clavier button.on{transform:scale(.94);background:#fff3c4}
+.clavier .go{background:var(--go);border-color:#1f7a3b;color:#fff;font-weight:800;font-size:20px;border-radius:50%}
+.clavier .go:active,.clavier .go.on{background:#3cb862}
+.clavier .x{color:var(--x)}
+.clavier:has(button:disabled){opacity:.55}
+.clavier button:disabled{cursor:default}
+.memoire{background:#f7f8fa;border:1px dashed #b9c2ca;border-radius:10px;padding:8px 10px;min-height:46px}
+.memoire .tete{font-size:13px;color:var(--mut);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.cartes{display:flex;flex-wrap:wrap;gap:4px}
+.cartes .c{width:30px;height:30px;border-radius:6px;background:#fff;border:2px solid #c9d1d8;display:flex;align-items:center;justify-content:center}
+.cartes .c svg{width:22px;height:22px}
+.cartes .c.ancien{background:#fdeeee;border-color:#e7a1a1}
+.cartes .c.act{border-color:var(--acc);background:#fff3c4}
+.prog{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.prog .c{width:54px;height:54px;border-radius:10px;background:#fff;border:3px solid #c9d1d8;display:flex;align-items:center;justify-content:center;position:relative}
+.prog .c svg{width:36px;height:36px}
+.prog .c .n{position:absolute;top:1px;left:4px;font-size:10px;color:var(--mut)}
+.prog .c.act{border-color:var(--acc);background:#fff3c4}
+.prog.modif .c{cursor:pointer}
+.prog.modif .c:hover{border-color:var(--acc)}
+.prog .c.change{border-color:#e08a00}
+.interr{display:flex;gap:8px;align-items:center;font-size:14px}
+.msg{border-radius:8px;padding:10px 12px;background:#eef2f5;line-height:1.45;min-height:46px;font-size:15px}
+.msg.ok{background:#e3f4ec;color:#0b5e3f}
+.msg.ko{background:#fdeeee;color:#7d1d1d}
+.msg .btn{margin-top:8px;margin-right:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal .carte{max-width:720px;max-height:90vh;overflow:auto;margin:0}
+textarea{width:100%;min-height:90px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+@media (max-width:640px){.top h1{min-width:0;flex-basis:100%}.clavier{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px) 50px}}
+
+/* Site guillaumetschupp.com : charte GT */
+:root{--acc:#1D6871;--ink:#15191B;--mut:#58646A;--bg:#F5F6F3;--line:#D9DFDB}
+body{font-family:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;letter-spacing:.01em}
+h1,h2,h3{font-family:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif}
+.gtband{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:14px}
+.gtband a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.gtband a:hover{text-decoration:underline}
+.gtband img{width:22px;height:22px;display:block}
+.gtband .gtp{margin-left:auto;font-size:13.6px;color:var(--mut);background:#E2EEEE;border-radius:999px;padding:3px 10px}
+</style>
+</head>
+<body>
+<div class="gtband"><a href="/" aria-label="Accueil de guillaumetschupp.com"><img src="/medias/gt-marque-petite.svg" alt="" width="22" height="22"></a><a href="/outils/simulateurs-programmation">← Les trois simulateurs</a><span class="gtp">Prototype en test, pas un produit fini</span></div>
+
+<!-- ============ ACCUEIL ============ -->
+<section id="accueil" class="ecran">
+  <h1>Bee-Bot et Blue-Bot : programmer pas à pas</h1>
+  <p>Ce simulateur permet de découvrir le Blue-Bot et le Bee-Bot, les robots que les moyens Dé>codage utilisent au cycle 1. Comptez 15 à 20 minutes. Le robot de l’écran fonctionne comme eux : on tape une suite d’instructions sur les touches de son dos, puis on appuie sur GO.</p>
+  <div id="lestouches">
+  <h2>Les touches</h2>
+  <div class="carte">
+    <div class="legende" id="legende"></div>
+  </div>
+  <div class="carte">
+    <b>Ce qu’il faut savoir.</b> Un pas mesure 15 cm, soit une case du tapis. Un pivotement est un quart de tour, sur place. Le robot retient jusqu’à 40 instructions. À chaque GO, il les exécute toutes, dans l’ordre, sans regarder autour de lui : c’est de la programmation séquentielle. Les anciennes instructions restent en mémoire tant qu’on n’a pas appuyé sur la touche d’effacement.
+  </div>
+  <p class="cit">Sources : Dé>codage 1-2, scénario 2, automates (Blue-Bot), p. 6 et 24 (DGEO, 2024).</p>
+  </div>
+  <div class="carte">
+    <b>Comment jouer.</b> Cliquez sur les touches du robot. Au clavier de l’ordinateur, les flèches tapent les instructions, Entrée lance GO et la touche Retour arrière efface la mémoire. Six missions, de la première instruction au parcours avec obstacles.
+    <p style="margin:12px 0 0"><button class="btn" id="commencer">Commencer</button> <button class="btn sec" id="reprendre" hidden>Reprendre</button></p>
+  </div>
+  <p class="pied">Le robot dessiné ici est une illustration originale. Blue-Bot et Bee-Bot sont des marques de TTS Group, et ce simulateur n’y est pas lié. Rien n’est enregistré : en rechargeant la page, vous recommencez au début. Co-créé avec Claude Opus 5.5.</p>
+</section>
+
+<!-- ============ JEU ============ -->
+<div id="jeu" hidden>
+  <header>
+    <div class="top">
+      <h1 id="titre">Mission</h1>
+      <div class="dots" id="dots"></div>
+      <button class="btn sec" id="indice">Un indice</button>
+      <button class="btn sec" id="voirtouches">Les touches</button>
+    </div>
+    <div class="consigne" id="consigne"></div>
+  </header>
+  <main>
+    <section class="zone">
+      <svg class="tapis" id="tapis" viewBox="0 0 480 400" role="img" aria-label="Tapis quadrillé"></svg>
+      <div class="barre">
+        <button class="btn sec" id="reposer">Reposer le robot au départ</button>
+        <button class="btn sec" id="son" aria-pressed="true">Son : oui</button>
+      </div>
+    </section>
+    <section class="zone cote">
+      <div id="panClavier">
+        <div class="clavier" id="clavier">
+          <span></span><button data-k="av" title="Avancer d’un pas"></button><span></span>
+          <button data-k="g" title="Pivoter à gauche"></button><button data-k="go" class="go" title="GO : lancer le programme">GO</button><button data-k="d" title="Pivoter à droite"></button>
+          <span></span><button data-k="ar" title="Reculer d’un pas"></button><span></span>
+          <button data-k="p" title="Pause d’une seconde"></button><span></span><button data-k="x" class="x" title="Effacer la mémoire"></button>
+        </div>
+        <div class="memoire" style="margin-top:10px">
+          <div class="tete"><span id="memtitre">Mémoire du robot</span><label class="interr"><input type="checkbox" id="voirmem"> voir</label></div>
+          <div class="cartes" id="memcartes"></div>
+          <div class="aide" id="memaide">Le vrai robot n’a pas d’écran : on ne voit pas ce qu’il a en mémoire.</div>
+          <div class="aide" id="memleg" hidden>En rose : les instructions déjà exécutées. Le robot les rejouera au prochain GO.</div>
+        </div>
+      </div>
+      <div id="panCartes" hidden>
+        <div class="aide" id="cartesaide">Le programme</div>
+        <div class="prog" id="progcartes"></div>
+        <div class="barre"><button class="btn" id="tester">GO : tester</button></div>
+      </div>
+      <div class="msg" id="msg">Tapez votre programme, puis appuyez sur GO.</div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ FIN ============ -->
+<section id="fin" class="ecran" hidden>
+  <h1 id="fintitre">Bravo, les six missions sont réussies</h1>
+  <div class="carte">
+    <b>Ce qu’il faut retenir.</b>
+    <ul>
+      <li>À chaque GO, le robot exécute toutes les instructions de sa mémoire, dans l’ordre. Il ne regarde pas autour de lui : c’est de la programmation séquentielle.</li>
+      <li>La mémoire se vide seulement avec la touche d’effacement. C’est l’erreur la plus fréquente, chez les élèves comme chez les adultes.</li>
+      <li>Pivoter n’est pas avancer : les touches de rotation font un quart de tour sur place, et la flèche avant fait ensuite avancer le robot dans sa nouvelle direction.</li>
+      <li>Prédire la case d’arrivée avant GO, puis vérifier, c’est formuler une hypothèse et la mettre à l’épreuve.</li>
+    </ul>
+  </div>
+  <div class="carte">
+    <b>En classe avec Dé>codage 1-2.</b>
+    <ol>
+      <li>Jouer au robot sans robot : une ou un élève se déplace sur un quadrillage, les autres lui dictent les instructions.</li>
+      <li>Découvrir les touches, puis enchaîner plusieurs déplacements sur une bande. Les élèves découvrent la touche d’effacement en constatant que la machine semble ne plus obéir.</li>
+      <li>Relever le défi de la ligne d’arrivée : s’arrêter le plus près possible sans la toucher.</li>
+      <li>Programmer avec des cartes-instructions, en trois rôles : une ou un élève prépare les cartes, une ou un autre tape, la troisième ou le troisième suit le trajet avec un pion.</li>
+    </ol>
+    <p class="cit" style="margin:6px 0 0">Sources : Dé>codage 1-2, activité 1, le jeu du robot ; scénario 2, automates (Blue-Bot), p. 6 et 12 (DGEO, 2024).</p>
+  </div>
+  <p id="bilan" class="aide"></p>
+  <p><button class="btn sec" id="rejouer">Revoir les missions</button></p>
+</section>
+
+<div class="modal" id="modaltouches" hidden><div class="carte" id="modalcontenu"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s);};
+var NS='http://www.w3.org/2000/svg';
+var COLS=6, ROWS=5, CASE=80, MAXMEM=40, VIT=1;
+var DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+
+/* ---------- icônes des touches ---------- */
+function ico(k){
+  var p={
+    av:'<path d="M20 33V9M10 18l10-10 10 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    ar:'<path d="M20 7v24M10 22l10 10 10-10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    g:'<path d="M25.5 31.5A11 11 0 1 0 9.7 25.8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M2.6 20.6l8 7.4 2.6-10.6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    d:'<path d="M14.5 31.5A11 11 0 1 1 30.3 25.8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M37.4 20.6l-8 7.4-2.6-10.6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    p:'<rect x="11" y="9" width="6" height="22" rx="2" fill="currentColor"/><rect x="23" y="9" width="6" height="22" rx="2" fill="currentColor"/>',
+    x:'<path d="M11 11l18 18M29 11L11 29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'
+  }[k];
+  return '<svg viewBox="0 0 40 40" aria-hidden="true">'+p+'</svg>';
+}
+var NOMS={av:'Avancer d’un pas',ar:'Reculer d’un pas',g:'Pivoter à gauche',d:'Pivoter à droite',p:'Pause d’une seconde',x:'Effacer la mémoire',go:'Lancer le programme'};
+
+/* ---------- missions ---------- */
+var MIS=[
+ {titre:'Premiers pas', type:'clavier', start:{c:2,r:4,d:0}, cible:{c:2,r:1,k:'fleur'}, deco:[{c:5,r:0,k:'arbre'}],
+  html:'<p><b>Programmez le robot pour qu’il s’arrête sur la fleur, puis appuyez sur GO.</b> Un pas du robot correspond à une case du tapis.</p>',
+  indices:['Comptez les cases entre le robot et la fleur.','Trois fois la flèche avant, puis GO.','Si le robot va trop loin, il a gardé vos essais précédents en mémoire. Appuyez sur la croix pour effacer, reposez le robot au départ et recommencez.'],
+  bravo:'Réussi. Le robot a exécuté vos instructions dans l’ordre, une par une, puis il s’est arrêté.'},
+ {titre:'Pivoter', type:'clavier', start:{c:1,r:4,d:0}, cible:{c:3,r:2,k:'pomme'}, deco:[{c:5,r:4,k:'arbre'}],
+  html:'<p><b>La pomme n’est pas en face du robot. Programmez-le pour qu’il s’arrête dessus.</b> Les deux flèches courbes font pivoter le robot d’un quart de tour, sur place : il ne change pas de case.</p>',
+  indices:['Le robot doit avancer, pivoter, puis avancer encore.','Après un pivotement à droite, le robot regarde vers la droite : la flèche avant le fait alors avancer vers la droite.','Avancer, avancer, pivoter à droite, avancer, avancer, puis GO. Effacez la mémoire avant de taper.'],
+  bravo:'Réussi. Pivoter ne déplace pas le robot : il tourne sur place, puis la flèche avant le fait avancer dans sa nouvelle direction. Dé>codage le signale pour le jeu du robot : les élèves comprennent « tourne » tantôt comme « pivoter », tantôt comme « pivoter et avancer d’une case ». Il faut se mettre d’accord sur le sens.'},
+ {titre:'Le piège de la mémoire', type:'clavier', start:{c:2,r:4,d:0}, cible:{c:2,r:1,k:'maison'}, deco:[], piege:['d','av','av'],
+  html:'<p>Un autre groupe a utilisé ce robot avant vous. <b>Programmez-le pour qu’il aille jusqu’à la maison.</b></p><p>Sur le vrai robot, rien ne montre ce qu’il a en mémoire : la case « voir » reste bloquée jusqu’à votre premier GO.</p>',
+  indices:['Que contient la mémoire d’un robot qui vient de servir à un autre groupe ?','Avant de taper votre programme, il faut vider la mémoire.','Croix, puis trois fois la flèche avant, puis GO.'],
+  bravo:'Réussi. C’est la première chose à enseigner avec ce robot : effacer avant chaque nouveau programme. Dé>codage y consacre un temps entier, pendant lequel la machine « ne semble pas obéir » tant que les élèves n’ont pas découvert cette touche.'},
+ {titre:'Prédire avant GO', type:'predire',
+  items:[{start:{c:0,r:4,d:0},prog:['av','av','d','av','av'],rep:{c:2,r:2}},
+         {start:{c:0,r:3,d:1},prog:['av','av','g','av','av'],rep:{c:2,r:1}},
+         {start:{c:4,r:4,d:0},prog:['g','av','av','d','d','av'],rep:{c:3,r:4}}],
+  html:'<p><b>Lisez le programme, puis cliquez sur la case où le robot va s’arrêter.</b> Vérifiez ensuite avec GO. Trois programmes à lire.</p>',
+  indices:['Suivez le robot du doigt, case par case, en lisant les cartes dans l’ordre.','Les yeux du robot montrent l’avant. Après un pivotement à droite, il regarde à sa droite à lui, qui n’est pas forcément la droite de l’écran.','Deux pivotements à droite de suite font un demi-tour.'],
+  bravo:'Réussi. Prédire avant d’appuyer sur GO, c’est formuler une hypothèse que le robot confirme ou contredit. Dé>codage le demande aux élèves avec les cartes-instructions.'},
+ {titre:'Déboguer', type:'deboguer', start:{c:0,r:4,d:0}, cible:{c:3,r:1,k:'etoile'}, deco:[],
+  prog:['av','av','av','g','av','av','av'],
+  html:'<p><b>Ce programme devait conduire le robot jusqu’à l’étoile, mais une carte est fausse.</b> Testez-le, trouvez la carte fausse, puis cliquez dessus pour la changer.</p>',
+  indices:['Lancez le test et regardez à quel moment le robot quitte le bon chemin.','Le robot doit monter jusqu’à la hauteur de l’étoile, puis partir vers la droite.','La quatrième carte devrait faire pivoter le robot à droite.'],
+  bravo:'Réussi. Tester, repérer où le robot quitte le chemin prévu, puis corriger une seule instruction : c’est la démarche de débogage.'},
+ {titre:'Contourner les rochers', type:'clavier', start:{c:0,r:4,d:0}, cible:{c:1,r:0,k:'drapeau'}, deco:[], rochers:[[0,2],[1,2],[2,2],[3,2]],
+  html:'<p><b>Le robot doit atteindre le drapeau sans toucher les rochers.</b> Préparez le chemin de tête ou sur papier, tapez-le en entier, puis appuyez sur GO.</p>',
+  indices:['Le mur de rochers barre le passage : il faut le contourner par la droite.','Découpez le trajet : jusqu’au bout du mur, puis vers le haut, puis vers le drapeau.','Avancer, pivoter à droite, avancer quatre fois, pivoter à gauche, avancer trois fois, pivoter à gauche, avancer trois fois. Effacez la mémoire avant de taper.'],
+  bravo:'Réussi. Pour un programme aussi long, les élèves posent des cartes-instructions dans l’ordre avant de taper. Dé>codage propose trois rôles : préparer les cartes, taper, suivre le trajet avec un pion.'}
+];
+
+/* ---------- état ---------- */
+var cur=0, done=[false,false,false,false,false,false], debut=0, reqId=0, son=true;
+var st={go:0,effacements:0,tests:0,goParMission:[0,0,0,0,0,0],predictions:0,predTentatives:0,memoireVue:0,piege:null,reflexion:''};
+var mem=[], nouvellesDepuisGo=0, pos={c:2,r:4,d:0}, aff={x:0,y:0,a:0}, running=false, horsTapis=false, efface3=false, voirDebloque=true;
+var predItem=0, predChoix=null, predPremier=true, debugProg=[], hintIdx=0;
+
+function send(type,extra){if(window.parent===window)return;try{var m={atelier:1,type:type};for(var k in extra)m[k]=extra[k];parent.postMessage(m,'*');}catch(e){}}
+function pl(n,s,p){return n+' '+(n<2?s:p);}
+function nDone(){return done.filter(Boolean).length;}
+function minutes(){return debut?Math.round((Date.now()-debut)/6000)/10:0;}
+function save(){send('memoriser',{valeur:{cur:cur,done:done,debut:debut,st:st}});}
+function sendResult(){var n=nDone();send('resultat',{id:++reqId,resultat:{scores:{missions:n,predictions:st.predictions,go:st.go,effacements:st.effacements,minutes:minutes()},donnees:{go_par_mission:st.goParMission,tests_debogage:st.tests,memoire_vue:st.memoireVue,tombe_dans_le_piege:st.piege,reflexion:st.reflexion},resume:pl(n,'mission','missions')+' sur 6, '+pl(st.predictions,'prédiction juste','prédictions justes')+' sur 3, '+st.go+' GO, '+minutes()+' min'}});}
+function toast(t){var el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){el.hidden=true;},2600);}
+function show(kind,html,boutons){var m=$('#msg');m.className='msg'+(kind?' '+kind:'');m.innerHTML=html;(boutons||[]).forEach(function(b){var e=document.createElement('button');e.className='btn'+(b.sec?' sec':'');e.textContent=b.t;e.onclick=b.f;m.appendChild(e);});}
+function suivant(){return {t:cur<5?'Mission suivante':'Terminer',f:function(){cur<5?goMission(cur+1):fin();}};}
+
+/* ---------- son ---------- */
+var actx=null;
+function bip(f,dur,vol){if(!son)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;g.gain.value=vol||.04;o.connect(g);g.connect(actx.destination);var t=actx.currentTime;g.gain.setValueAtTime(vol||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.08));o.start(t);o.stop(t+(dur||.08)+.02);}catch(e){}}
+function melodieFin(){bip(880,.09);setTimeout(function(){bip(1175,.12);},110);}
+
+/* ---------- dessin du tapis ---------- */
+var tapis=$('#tapis');
+function el(n,a,parent){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(parent||tapis).appendChild(e);return e;}
+function cx(c){return c*CASE+CASE/2;} function cy(r){return r*CASE+CASE/2;}
+var DESSINS={
+  fleur:function(x,y,g){el('path',{d:'M'+x+' '+(y+6)+'q2 14 0 26',stroke:'#4a8f3a','stroke-width':4,fill:'none'},g);for(var i=0;i<5;i++){var a=i*2*Math.PI/5-Math.PI/2;el('circle',{cx:x+12*Math.cos(a),cy:y-4+12*Math.sin(a),r:10,fill:'#f06292',stroke:'#c2185b','stroke-width':1.5},g);}el('circle',{cx:x,cy:y-4,r:8,fill:'#ffd54f',stroke:'#e0a800','stroke-width':1.5},g);},
+  pomme:function(x,y,g){el('path',{d:'M'+x+' '+(y-12)+'q-2-8 3-12',stroke:'#6d4c2f','stroke-width':3,fill:'none'},g);el('ellipse',{cx:x+9,cy:y-19,rx:8,ry:4,fill:'#5aa63c',transform:'rotate(-25 '+(x+9)+' '+(y-19)+')'},g);el('path',{d:'M'+x+' '+(y-10)+'c-10-8-26-2-24 12c2 14 14 22 24 16c10 6 22-2 24-16c2-14-14-20-24-12z',fill:'#e53935',stroke:'#a52020','stroke-width':2},g);},
+  maison:function(x,y,g){el('rect',{x:x-20,y:y-6,width:40,height:30,fill:'#ffcc80',stroke:'#8d5524','stroke-width':2},g);el('polygon',{points:(x-27)+','+(y-6)+' '+x+','+(y-30)+' '+(x+27)+','+(y-6),fill:'#c0392b',stroke:'#7d1d1d','stroke-width':2,'stroke-linejoin':'round'},g);el('rect',{x:x-6,y:y+8,width:12,height:16,fill:'#8d5524'},g);el('rect',{x:x+8,y:y,width:8,height:8,fill:'#bbdefb',stroke:'#8d5524'},g);},
+  etoile:function(x,y,g){var p=[];for(var i=0;i<10;i++){var a=i*Math.PI/5-Math.PI/2,r=i%2?11:26;p.push((x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1));}el('polygon',{points:p.join(' '),fill:'#fbc02d',stroke:'#b28704','stroke-width':2,'stroke-linejoin':'round'},g);},
+  drapeau:function(x,y,g){el('line',{x1:x-12,y1:y+26,x2:x-12,y2:y-28,stroke:'#5d4037','stroke-width':4,'stroke-linecap':'round'},g);el('path',{d:'M'+(x-10)+' '+(y-27)+'h28l-8 10 8 10h-28z',fill:'#43a047',stroke:'#2e7031','stroke-width':2,'stroke-linejoin':'round'},g);},
+  arbre:function(x,y,g){el('rect',{x:x-5,y:y+4,width:10,height:22,fill:'#8d5524'},g);el('circle',{cx:x,cy:y-6,r:22,fill:'#81c784',stroke:'#4a8f3a','stroke-width':2},g);},
+  rocher:function(x,y,g){el('path',{d:'M'+(x-28)+' '+(y+20)+'l6-22 14-12 18 2 14 14 4 18z',fill:'#9aa0a6',stroke:'#5f6368','stroke-width':2.5,'stroke-linejoin':'round'},g);el('path',{d:'M'+(x-8)+' '+(y-10)+'l6 12M'+(x+8)+' '+(y+2)+'l8 6',stroke:'#5f6368','stroke-width':2,fill:'none'},g);}
+};
+var robotG=null, marqueG=null, departG=null;
+function dessineTapis(start,cible,deco,rochers){
+  tapis.innerHTML='';
+  el('rect',{x:0,y:0,width:480,height:400,fill:'#fbf6ea'});
+  if(start)departG=el('rect',{x:start.c*CASE+3,y:start.r*CASE+3,width:CASE-6,height:CASE-6,rx:8,fill:'#d7efd9'});
+  for(var c=0;c<=COLS;c++)el('line',{x1:c*CASE,y1:0,x2:c*CASE,y2:400,stroke:'#c9bfa8','stroke-width':2});
+  for(var r=0;r<=ROWS;r++)el('line',{x1:0,y1:r*CASE,x2:480,y2:r*CASE,stroke:'#c9bfa8','stroke-width':2});
+  if(start){var t=el('text',{x:start.c*CASE+CASE/2,y:start.r*CASE+CASE-5,'text-anchor':'middle','font-size':11,fill:'#2e7031','font-family':'system-ui,sans-serif'});t.textContent='départ';}
+  (deco||[]).forEach(function(d){var g=el('g',{});DESSINS[d.k](cx(d.c),cy(d.r),g);});
+  (rochers||[]).forEach(function(d){var g=el('g',{});DESSINS.rocher(cx(d[0]),cy(d[1]),g);});
+  if(cible){var g=el('g',{});DESSINS[cible.k](cx(cible.c),cy(cible.r),g);}
+  marqueG=el('g',{});
+  robotG=el('g',{id:'robot'});dessineRobot(robotG);
+  var m=el('text',{x:472,y:394,'text-anchor':'end','font-size':10,fill:'#a39780','font-family':'system-ui,sans-serif'});m.textContent='1 case = 1 pas = 15 cm';
+}
+function dessineRobot(g){
+  el('rect',{x:-31,y:-16,width:9,height:30,rx:3,fill:'#37474f'},g);el('rect',{x:22,y:-16,width:9,height:30,rx:3,fill:'#37474f'},g);
+  el('rect',{x:-25,y:-27,width:50,height:54,rx:17,fill:'#4fc3d0',stroke:'#1f7f8a','stroke-width':3},g);
+  el('path',{d:'M-16 -27q16-9 32 0',fill:'none',stroke:'#1f7f8a','stroke-width':3,'stroke-linecap':'round'},g);
+  var yeux=el('g',{id:'yeux'},g);
+  el('circle',{cx:-10,cy:-13,r:7,fill:'#fff',stroke:'#1f7f8a','stroke-width':1.5},yeux);el('circle',{cx:10,cy:-13,r:7,fill:'#fff',stroke:'#1f7f8a','stroke-width':1.5},yeux);
+  el('circle',{cx:-10,cy:-15,r:3.4,fill:'#1f2933'},yeux);el('circle',{cx:10,cy:-15,r:3.4,fill:'#1f2933'},yeux);
+  el('circle',{cx:0,cy:9,r:8,fill:'#2e9d4f',stroke:'#1f7a3b','stroke-width':2},g);
+  el('path',{d:'M-7 9h-7M7 9h7M0 2v-5M0 16v5',stroke:'#1f7f8a','stroke-width':2.5,'stroke-linecap':'round'},g);
+  el('circle',{id:'halo',cx:0,cy:0,r:36,fill:'none',stroke:'#f5b700','stroke-width':4,opacity:0},g);
+}
+function placeRobot(){robotG.setAttribute('transform','translate('+aff.x.toFixed(1)+' '+aff.y.toFixed(1)+') rotate('+aff.a.toFixed(1)+')');}
+function poseA(p){pos={c:p.c,r:p.r,d:p.d};aff={x:cx(p.c),y:cy(p.r),a:p.d*90};horsTapis=false;placeRobot();}
+function anime(to,dur,cb){dur*=VIT;var from={x:aff.x,y:aff.y,a:aff.a},t0=null;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;aff={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,a:from.a+(to.a-from.a)*e};placeRobot();if(k<1)requestAnimationFrame(f);else cb();}requestAnimationFrame(f);}
+function cligne(){var y=document.getElementById('yeux');if(!y)return;var n=0;var h=setInterval(function(){y.setAttribute('opacity',n%2?1:.15);if(++n>5){clearInterval(h);y.setAttribute('opacity',1);}},140);}
+
+/* ---------- exécution ---------- */
+function estRocher(c,r){var R=MIS[cur].rochers||[];return R.some(function(q){return q[0]===c&&q[1]===r;});}
+function executer(prog,surligne,fini){
+  running=true;majClavier();var i=0;
+  function etape(){
+    if(i>=prog.length){running=false;majClavier();surligne(-1);melodieFin();cligne();fini({ok:true});return;}
+    var k=prog[i];surligne(i);
+    if(k==='av'||k==='ar'){var s=k==='av'?1:-1,dv=DIRS[pos.d],nc=pos.c+s*dv[0],nr=pos.r+s*dv[1];
+      if(nc<0||nr<0||nc>=COLS||nr>=ROWS){anime({x:aff.x+s*dv[0]*CASE*.5,y:aff.y+s*dv[1]*CASE*.5,a:aff.a},380,function(){horsTapis=true;running=false;majClavier();surligne(-1);bip(220,.25,.05);fini({ok:false,raison:'sorti',etape:i});});return;}
+      if(estRocher(nc,nr)){anime({x:aff.x+s*dv[0]*CASE*.28,y:aff.y+s*dv[1]*CASE*.28,a:aff.a},220,function(){anime({x:cx(pos.c),y:cy(pos.r),a:aff.a},220,function(){running=false;majClavier();surligne(-1);bip(220,.25,.05);fini({ok:false,raison:'rocher',etape:i});});});return;}
+      pos.c=nc;pos.r=nr;anime({x:cx(nc),y:cy(nr),a:aff.a},560,suite);}
+    else if(k==='g'||k==='d'){pos.d=(pos.d+(k==='d'?1:3))%4;anime({x:aff.x,y:aff.y,a:aff.a+(k==='d'?90:-90)},420,suite);}
+    else if(k==='p'){var h=document.getElementById('halo');h.setAttribute('opacity',1);setTimeout(function(){h.setAttribute('opacity',0);suite();},1000*VIT);}
+  }
+  function suite(){i++;setTimeout(etape,110*VIT);}
+  etape();
+}
+
+/* ---------- clavier et mémoire ---------- */
+function majClavier(){[].forEach.call(document.querySelectorAll('#clavier button'),function(b){b.disabled=running;});$('#reposer').disabled=running;$('#tester').disabled=running;}
+function majMemoire(act){
+  var vue=$('#voirmem').checked&&voirDebloque, box=$('#memcartes');
+  $('#voirmem').disabled=!voirDebloque;
+  $('#memtitre').textContent='Mémoire du robot'+(vue?' : '+mem.length+' instruction'+(mem.length>1?'s':'')+' sur '+MAXMEM:'');
+  if(!vue){box.innerHTML='';$('#memaide').hidden=false;$('#memleg').hidden=true;return;}
+  $('#memaide').hidden=true;
+  var nAnc=mem.length-nouvellesDepuisGo;$('#memleg').hidden=!(nAnc>0);
+  box.innerHTML=mem.length?mem.map(function(k,i){return '<span class="c'+(i<nAnc&&nAnc>0?' ancien':'')+(i===act?' act':'')+'" title="'+NOMS[k]+'">'+ico(k)+'</span>';}).join(''):'<span class="aide">vide</span>';
+}
+function touche(k){
+  if(running)return;
+  var b=document.querySelector('#clavier button[data-k="'+k+'"]');if(b){b.classList.add('on');setTimeout(function(){b.classList.remove('on');},140);}
+  if(!debut){debut=Date.now();save();}
+  if(k==='go'){lancerGo();return;}
+  if(k==='x'){mem=[];nouvellesDepuisGo=0;st.effacements++;efface3=true;bip(520,.18);majMemoire();show('','Mémoire effacée. Le robot attend de nouvelles instructions.');save();return;}
+  if(mem.length>=MAXMEM){bip(200,.3,.05);toast('Mémoire pleine : le robot retient 40 instructions au plus.');return;}
+  mem.push(k);nouvellesDepuisGo++;bip(880,.06);majMemoire();
+}
+function lancerGo(){
+  var M=MIS[cur];
+  if(!mem.length){bip(220,.2);show('','La mémoire est vide : tapez des instructions avant GO.');return;}
+  st.go++;st.goParMission[cur]++;
+  var depart={c:pos.c,r:pos.r,d:pos.d},auDepart=!horsTapis&&pos.c===M.start.c&&pos.r===M.start.r&&pos.d===M.start.d;
+  var anciennes=mem.length-nouvellesDepuisGo, sansEffacer=cur===2&&!efface3;
+  if(horsTapis){poseA(depart);}
+  var prog=mem.slice();
+  show('','Le robot exécute '+prog.length+' instruction'+(prog.length>1?'s':'')+'…');
+  executer(prog,function(i){majMemoire(i);},function(res){
+    nouvellesDepuisGo=0;
+    if(cur===2&&!voirDebloque){voirDebloque=true;}
+    majMemoire();
+    bilanClavier(res,{auDepart:auDepart,anciennes:anciennes,sansEffacer:sansEffacer,n:prog.length});
+    save();
+  });
+}
+function bilanClavier(res,ctx){
+  var M=MIS[cur],arrive=res.ok&&pos.c===M.cible.c&&pos.r===M.cible.r;
+  if(arrive&&cur===2&&ctx.sansEffacer){if(st.piege===null)st.piege=true;show('ko','Le robot est arrivé à la maison, mais en exécutant aussi les instructions laissées par l’autre groupe. Effacez d’abord la mémoire, puis tapez seulement votre programme.',[repos()]);return;}
+  if(arrive){if(cur===2&&st.piege===null)st.piege=false;reussir(M.bravo+(cur===5?' Votre programme compte '+ctx.n+' instructions.':''));return;}
+  var t;
+  if(res.raison==='sorti')t='Le robot est sorti du tapis à l’instruction '+(res.etape+1)+'.';
+  else if(res.raison==='rocher')t='Le robot a heurté un rocher à l’instruction '+(res.etape+1)+' et s’est arrêté.';
+  else t='Le robot s’est arrêté, mais pas au bon endroit.';
+  t+=' Son programme comptait '+ctx.n+' instruction'+(ctx.n>1?'s':'')+'.';
+  if(cur===2&&ctx.sansEffacer){if(st.piege===null)st.piege=true;t+=' Les trois premières venaient de l’autre groupe : pivoter à droite, avancer, avancer. Le robot ne les avait pas oubliées. Effacez la mémoire, reposez le robot et recommencez.';}
+  else if(ctx.anciennes>0)t+=(ctx.anciennes===1?' La première venait':' Les '+ctx.anciennes+' premières venaient')+' d’un essai précédent : le robot garde tout en mémoire jusqu’à ce qu’on appuie sur la croix. Cochez « voir » pour le constater.';
+  if(!ctx.auDepart)t+=' Il est parti de l’endroit où il se trouvait : sur un vrai tapis aussi, il faut le reposer au départ à la main.';
+  show('ko',t,[repos()]);
+}
+function repos(){return {t:'Reposer au départ',sec:true,f:function(){poseA(MIS[cur].start);show('','Le robot est au départ. Sa mémoire n’a pas changé.');}};}
+function reussir(txt){var prem=!done[cur];done[cur]=true;renderDots();save();sendResult();show('ok',txt,[suivant()]);}
+
+[].forEach.call(document.querySelectorAll('#clavier button'),function(b){var k=b.dataset.k;if(k!=='go')b.innerHTML=ico(k);b.setAttribute('aria-label',NOMS[k]);b.onclick=function(){touche(k);};});
+document.addEventListener('keydown',function(e){
+  if($('#jeu').hidden||$('#panClavier').hidden||!$('#modaltouches').hidden)return;
+  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
+  var m={ArrowUp:'av',ArrowDown:'ar',ArrowLeft:'g',ArrowRight:'d',Enter:'go',Backspace:'x',Delete:'x',p:'p',P:'p'}[e.key];
+  if(m){e.preventDefault();touche(m);}
+});
+$('#voirmem').onchange=function(){if(this.checked)st.memoireVue++;majMemoire();save();};
+$('#reposer').onclick=function(){if(running)return;var M=MIS[cur];poseA(M.type==='predire'?M.items[predItem].start:M.start);show('','Le robot est au départ.'+(M.type==='clavier'?' Sa mémoire n’a pas changé.':''));};
+$('#son').onclick=function(){son=!son;this.textContent='Son : '+(son?'oui':'non');this.setAttribute('aria-pressed',son);};
+
+/* ---------- cartes (prédire, déboguer) ---------- */
+function rendCartes(prog,act,modif,changees){
+  var b=$('#progcartes');b.className='prog'+(modif?' modif':'');
+  b.innerHTML=prog.map(function(k,i){return '<span class="c'+(i===act?' act':'')+(changees&&changees[i]?' change':'')+'" data-i="'+i+'" title="'+NOMS[k]+'"><span class="n">'+(i+1)+'</span>'+ico(k)+'</span>';}).join('');
+  if(modif)[].forEach.call(b.querySelectorAll('.c'),function(c){c.onclick=function(){if(running)return;var i=+c.dataset.i,o=['av','ar','g','d','p'];debugProg[i]=o[(o.indexOf(debugProg[i])+1)%o.length];rendCartes(debugProg,-1,true,debugProg.map(function(k,j){return k!==MIS[4].prog[j];}));};});
+}
+/* prédire */
+function itemPredire(){
+  var M=MIS[3],it=M.items[predItem];predChoix=null;predPremier=true;
+  dessineTapis(it.start,null,[],[]);poseA(it.start);tapis.classList.add('predire');
+  $('#cartesaide').textContent='Programme '+(predItem+1)+' sur 3. Cliquez sur la case d’arrivée, puis testez.';
+  rendCartes(it.prog,-1,false);$('#tester').textContent='GO : vérifier';$('#tester').disabled=true;
+  show('','Cliquez sur la case où le robot va s’arrêter.');
+}
+function marque(c,r){marqueG.innerHTML='';el('rect',{x:c*CASE+6,y:r*CASE+6,width:CASE-12,height:CASE-12,rx:10,fill:'rgba(29,107,115,.18)',stroke:'#1d6b73','stroke-width':3,'stroke-dasharray':'6 4'},marqueG);var t=el('text',{x:cx(c),y:cy(r)+9,'text-anchor':'middle','font-size':26,'font-weight':700,fill:'#1d6b73','font-family':'system-ui,sans-serif'},marqueG);t.textContent='?';}
+tapis.addEventListener('click',function(e){
+  if(MIS[cur].type!=='predire'||running)return;
+  var r=tapis.getBoundingClientRect(),c=Math.floor((e.clientX-r.left)/r.width*COLS),l=Math.floor((e.clientY-r.top)/r.height*ROWS);
+  if(c<0||l<0||c>=COLS||l>=ROWS)return;
+  predChoix={c:c,r:l};marque(c,l);poseA(MIS[3].items[predItem].start);$('#tester').disabled=false;show('','Votre prédiction est posée. Appuyez sur GO pour vérifier.');
+});
+function testerPredire(){
+  var it=MIS[3].items[predItem];if(!predChoix)return;
+  poseA(it.start);
+  executer(it.prog,function(i){rendCartes(it.prog,i,false);},function(res){
+    var juste=predChoix.c===it.rep.c&&predChoix.r===it.rep.r;
+    st.predTentatives++;
+    if(juste){if(predPremier)st.predictions++;save();
+      if(predItem<2)show('ok','Juste. Le robot s’arrête bien sur votre case.',[{t:'Programme suivant',f:function(){predItem++;itemPredire();}}]);
+      else {reussir(MIS[3].bravo+' Prédictions justes du premier coup : '+st.predictions+' sur 3.');}}
+    else {predPremier=false;save();show('ko','Le robot ne s’arrête pas sur votre case. Reprenez les cartes une par une en suivant le robot du doigt, puis cliquez sur une autre case.',[{t:'Revoir le trajet',sec:true,f:function(){poseA(it.start);testerPredire();}}]);}
+  });
+}
+/* déboguer */
+function testerDebug(){
+  var M=MIS[4];st.tests++;poseA(M.start);
+  executer(debugProg,function(i){rendCartes(debugProg,i,true,debugProg.map(function(k,j){return k!==M.prog[j];}));},function(res){
+    if(res.ok&&pos.c===M.cible.c&&pos.r===M.cible.r){var n=debugProg.filter(function(k,j){return k!==M.prog[j];}).length;reussir(M.bravo+(n===1?' Vous avez changé une seule carte.':' Vous avez changé '+n+' cartes.'));}
+    else {var t=res.raison==='sorti'?'Le robot est sorti du tapis à la carte '+(res.etape+1)+'.':'Le robot s’est arrêté ailleurs que sur l’étoile.';show('ko',t+' Regardez la carte où il a quitté le chemin vers l’étoile, et celles d’avant.');}
+    save();
+  });
+}
+$('#tester').onclick=function(){if(running)return;if(!debut){debut=Date.now();}if(MIS[cur].type==='predire')testerPredire();else testerDebug();};
+
+/* ---------- navigation ---------- */
+function renderDots(){var d=$('#dots');d.innerHTML='';MIS.forEach(function(_,i){var s=document.createElement('span');s.className='dot'+(done[i]?' ok':'')+(i===cur?' cur':'');s.title='Mission '+(i+1);d.appendChild(s);});}
+function goMission(i){
+  cur=i;hintIdx=0;var M=MIS[i];running=false;
+  $('#accueil').hidden=true;$('#fin').hidden=true;$('#jeu').hidden=false;
+  $('#titre').textContent='Mission '+(i+1)+' sur 6 · '+M.titre;renderDots();
+  $('#consigne').innerHTML=M.html;tapis.classList.remove('predire');
+  var clav=M.type==='clavier';$('#panClavier').hidden=!clav;$('#panCartes').hidden=clav;
+  if(clav){dessineTapis(M.start,M.cible,M.deco,M.rochers);poseA(M.start);mem=M.piege?M.piege.slice():[];nouvellesDepuisGo=0;efface3=false;voirDebloque=!M.piege;if(M.piege)$('#voirmem').checked=false;majMemoire();show('','Tapez votre programme, puis appuyez sur GO.');}
+  else if(M.type==='predire'){predItem=0;itemPredire();}
+  else {debugProg=M.prog.slice();dessineTapis(M.start,M.cible,[],[]);poseA(M.start);$('#cartesaide').textContent='Le programme. Cliquez sur une carte pour la changer.';$('#tester').textContent='GO : tester';$('#tester').disabled=false;rendCartes(debugProg,-1,true);show('','Testez le programme, puis corrigez la carte fausse.');}
+  majClavier();save();window.scrollTo(0,0);
+}
+function fin(){$('#jeu').hidden=true;$('#fin').hidden=false;$('#fintitre').textContent=nDone()===6?'Bravo, les six missions sont réussies':'Fin du parcours';$('#bilan').textContent=pl(nDone(),'mission réussie','missions réussies')+' sur 6, '+pl(st.predictions,'prédiction juste','prédictions justes')+' du premier coup sur 3, '+st.go+' GO, '+pl(st.effacements,'effacement','effacements')+', '+pl(minutes(),'minute','minutes')+'.';if(st.reflexion&&$('#reflexion'))$('#reflexion').value=st.reflexion;sendResult();window.scrollTo(0,0);}
+$('#indice').onclick=function(){var M=MIS[cur];show('',M.indices[Math.min(hintIdx,M.indices.length-1)]);hintIdx++;};
+$('#voirtouches').onclick=function(){$('#modalcontenu').innerHTML=$('#lestouches').innerHTML+'<p><button class="btn" id="fermer">Fermer</button></p>';$('#modaltouches').hidden=false;$('#fermer').onclick=function(){$('#modaltouches').hidden=true;};};
+$('#commencer').onclick=function(){goMission(0);};
+$('#reprendre').onclick=function(){goMission(Math.min(5,cur));};
+$('#rejouer').onclick=function(){goMission(0);};
+if($('#envoyer'))$('#envoyer').onclick=function(){st.reflexion=$('#reflexion').value.trim().slice(0,2000);save();sendResult();$('#envoye').textContent=st.reflexion?'Envoyé. Merci.':'Le champ est vide.';};
+
+/* légende des touches */
+$('#legende').innerHTML=[['av','Avance d’un pas, soit une case de 15 cm.'],['ar','Recule d’un pas.'],['g','Pivote d’un quart de tour à gauche, sur place.'],['d','Pivote d’un quart de tour à droite, sur place.'],['go','Lance le programme.'],['x','Efface toute la mémoire.'],['p','Ajoute une pause d’une seconde.']].map(function(l){return '<div><span class="k'+(l[0]==='go'?' go':(l[0]==='x'?' x':''))+'">'+(l[0]==='go'?'GO':ico(l[0]))+'</span><span>'+l[1]+'</span></div>';}).join('');
+
+window.addEventListener('message',function(e){
+  var d=e.data;if(!d||d.atelier!==1)return;
+  if(d.type==='init'){
+    if(d.theme&&d.theme.principale)document.documentElement.style.setProperty('--acc',d.theme.principale);
+    var m=d.memoire;
+    if(m&&typeof m.cur==='number'){cur=Math.min(5,Math.max(0,m.cur));done=m.done||done;debut=m.debut||0;if(m.st)for(var k in m.st)st[k]=m.st[k];
+      if(nDone()>0||cur>0){$('#reprendre').hidden=false;$('#reprendre').textContent='Reprendre à la mission '+(cur+1);}}
+  }
+});
+send('pret',{});
+window.__bb={rapide:function(){VIT=.02;},go:goMission,touche:touche,etat:function(){return {cur:cur,done:done.slice(),pos:pos,mem:mem.slice(),running:running,hors:horsTapis,msg:$('#msg').textContent,st:JSON.parse(JSON.stringify(st))};},
+  predire:function(c,r){predChoix={c:c,r:r};marque(c,r);$('#tester').disabled=false;},tester:function(){$('#tester').click();},
+  debug:function(i,k){debugProg[i]=k;rendCartes(debugProg,-1,true);},predItem:function(){return predItem;}};
+})();
+</script>
+</body>
+</html>

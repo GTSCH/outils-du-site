@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repère lecture · repérage de la dyslexie chez l’adulte</title>
+<!--
+  Repère lecture : prototype de repérage indicatif de la dyslexie chez l’adulte francophone.
+  Questionnaire de parcours de lecture (items originaux) et quatre exercices chronométrés.
+  Tout se calcule dans le navigateur ; aucune réponse n’est envoyée ni enregistrée.
+  Guillaume Tschupp, décembre 2026. Co-créé avec Claude Opus 5.5.
+-->
+<meta name="description" content="Prototype de test en ligne qui cherche des indices de dyslexie chez l’adulte francophone. Sans valeur de diagnostic ; les réponses restent dans le navigateur.">
+<link rel="icon" href="/medias/gt-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/polices/polices.css">
+<style>
+:root{
+  --ink:#15191B; --paper:#F5F6F3; --surface:#FFFFFF; --muted:#58646A; --line:#D9DFDB;
+  --accent:#1D6871; --accent-ink:#FFFFFF; --accent-soft:#E2EEEE; --rust:#B8452E; --rust-soft:#F6E5E0;
+  --f-title:"Schibsted Grotesk","Atkinson Hyperlegible Next",Verdana,Arial,sans-serif;
+  --f-ui:"Atkinson Hyperlegible Next",Verdana,Arial,system-ui,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --ink:#E6EAE8; --paper:#101315; --surface:#161B1E; --muted:#9BA6AB; --line:#283035;
+    --accent:#67B9C2; --accent-ink:#101315; --accent-soft:#16292C; --rust:#EE8467; --rust-soft:#2E1C17; }
+}
+*{box-sizing:border-box}
+html{font-size:17px; -webkit-text-size-adjust:100%}
+html.grand{font-size:20px}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--f-ui);
+  line-height:1.6; letter-spacing:.01em; word-spacing:.04em; min-height:100vh; display:flex; flex-direction:column}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--f-title); line-height:1.25; letter-spacing:0; word-spacing:0; margin:0 0 .6em}
+h1{font-size:2rem; font-weight:600}
+h2{font-size:1.45rem; font-weight:600}
+h3{font-size:1.12rem; font-weight:600}
+p{margin:0 0 1em}
+ul{margin:0 0 1em; padding-left:1.3em}
+li{margin:.25em 0}
+button,input,select{font:inherit; color:inherit; letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+.haut{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 22px; border-bottom:1px solid var(--line); background:var(--surface)}
+.marque{display:inline-flex; color:var(--ink)}
+.marque svg{width:30px; height:30px; display:block}
+.nom{font-family:var(--f-title); font-weight:600; font-size:1.1rem; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.nom a{color:var(--ink); text-decoration:none}
+.pastille{font-family:var(--f-ui); font-weight:400; font-size:.8rem; padding:2px 10px; border-radius:99px; background:var(--accent-soft); color:var(--ink); border:1px solid var(--line)}
+.outils{margin-left:auto; display:flex; gap:8px}
+.petit-btn{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:.88rem}
+.petit-btn[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+
+main{flex:1; width:100%; max-width:760px; margin:0 auto; padding:34px 22px 50px; outline:none}
+main:focus, main:focus-visible{outline:none}
+.chapo{font-size:1.12rem; color:var(--ink)}
+.encadre{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:0 0 1.4em}
+.encadre.avis{border-left:5px solid var(--accent)}
+.encadre.alerte{border-left:5px solid var(--rust)}
+.encadre h3{margin-bottom:.4em}
+.etape{color:var(--muted); font-size:.9rem; margin-bottom:.3em}
+.muted{color:var(--muted)}
+
+.btn{display:inline-block; border:2px solid var(--accent); background:var(--accent); color:var(--accent-ink); border-radius:10px;
+  padding:11px 22px; font-weight:600; cursor:pointer; text-decoration:none; font-size:1rem}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn.second{background:transparent; color:var(--accent)}
+.actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:1.4em}
+.ecouter{border:1px solid var(--line); background:var(--surface); border-radius:8px; padding:5px 12px; cursor:pointer; font-size:.88rem; margin-bottom:1em}
+
+/* formulaires */
+.champ{margin:0 0 1.5em; border:0; padding:0}
+.champ > legend, .champ > label.q{font-weight:600; display:block; margin-bottom:.5em; padding:0}
+.choix{display:flex; flex-wrap:wrap; gap:8px}
+.choix label{display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--surface);
+  border-radius:9px; padding:8px 13px; cursor:pointer; line-height:1.3}
+.choix input{accent-color:var(--accent); width:1.05em; height:1.05em; margin:0}
+.choix label:has(input:checked){border-color:var(--accent); background:var(--accent-soft); font-weight:600}
+.choix.colonne{flex-direction:column; align-items:stretch}
+input[type=number]{width:7em; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface)}
+.manque{outline:2px solid var(--rust); outline-offset:6px; border-radius:6px}
+.erreur{color:var(--rust); font-weight:600}
+.item{padding:14px 0; border-top:1px solid var(--line); margin:0}
+.item:first-of-type{border-top:0}
+.item legend{font-weight:400; margin-bottom:.6em; padding:0}
+.item .num{color:var(--muted); margin-right:.4em}
+
+/* scène des exercices : taille des stimulus fixe, indépendante du réglage « Texte plus grand » */
+.scene{background:var(--surface); border:1px solid var(--line); border-radius:14px; min-height:300px; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; padding:26px 18px; position:relative; user-select:none; -webkit-user-select:none; touch-action:manipulation}
+.stim{font-family:"Atkinson Hyperlegible Next",Verdana,Arial,sans-serif; font-size:40px; font-weight:500; letter-spacing:.02em; word-spacing:normal; line-height:1.2; min-height:48px; text-align:center}
+.stim.phrase{font-size:27px; max-width:24em; line-height:1.45}
+.croix{font-size:40px; color:var(--muted); line-height:1.2; min-height:48px}
+.rond{width:70px; height:70px; border-radius:50%; background:var(--accent)}
+#zone{width:100%; display:flex; flex-direction:column; align-items:center}
+.duo{display:flex; gap:18px; width:100%; justify-content:center; flex-wrap:wrap}
+.opt{font-family:"Atkinson Hyperlegible Next",Verdana,Arial,sans-serif; font-size:32px; font-weight:500; letter-spacing:.02em; word-spacing:normal;
+  min-width:40%; padding:20px 14px 12px; border:2px solid var(--line); border-radius:12px; background:var(--paper); cursor:pointer; line-height:1.2}
+.opt small, .rep small{display:block; font-size:14px; color:var(--muted); font-weight:400; margin-top:8px; letter-spacing:0}
+.reponses{display:flex; gap:14px; margin-top:18px}
+.rep{flex:1; font-size:18px; font-weight:600; padding:16px 10px 10px; border:2px solid var(--accent); border-radius:12px; background:var(--surface); color:var(--ink); cursor:pointer}
+.off{visibility:hidden; pointer-events:none}
+.retour{min-height:1.6em; margin-top:14px; text-align:center; font-weight:600}
+.retour.ok{color:var(--accent)}
+.retour.non{color:var(--rust)}
+.temps{position:absolute; left:0; top:0; height:6px; background:var(--accent); border-radius:14px 0 0 0; width:100%}
+.compteur{color:var(--muted); font-size:.88rem; margin-top:10px; text-align:center}
+@media (pointer:coarse), (hover:none){ .opt small, .rep small{display:none} .opt{padding:18px 14px} .rep{padding:16px 10px} }
+kbd{font-family:var(--f-ui); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; font-size:.9em; background:var(--surface)}
+@media (max-width:520px){
+  .duo{flex-direction:column; align-items:stretch}
+  .opt{min-width:0; width:100%}
+  .stim.phrase{font-size:24px}
+  main{padding:24px 16px 40px}
+}
+
+/* résultat */
+.niveaux{display:flex; gap:6px; margin:0 0 1.2em; flex-wrap:wrap}
+.niveaux span{flex:1; min-width:9em; text-align:center; padding:8px 6px; border:1px solid var(--line); border-radius:8px; font-size:.92rem; color:var(--muted); background:var(--surface)}
+.niveaux span.actif{border:2px solid var(--ink); color:var(--ink); font-weight:700; background:var(--accent-soft)}
+.niveaux span.actif::before{content:"▶ "}
+.dom{display:grid; grid-template-columns:1fr; gap:6px; padding:14px 0; border-top:1px solid var(--line)}
+.dom-t strong{display:block}
+.dom-t span{color:var(--muted); font-size:.92rem}
+.echelle{display:flex; gap:4px}
+.echelle span{flex:1; text-align:center; font-size:.82rem; padding:5px 4px; border-radius:6px; border:1px solid var(--line); color:var(--muted); background:var(--surface); line-height:1.3}
+.echelle span.on{border:2px solid var(--ink); color:var(--ink); font-weight:700}
+.echelle span.on.b0{background:var(--accent-soft)}
+.echelle span.on.b1{background:var(--paper)}
+.echelle span.on.b2{background:var(--rust-soft)}
+table{border-collapse:collapse; width:100%; font-size:.92rem; margin:.6em 0 1em}
+th,td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right; white-space:nowrap}
+details{margin:1em 0}
+summary{cursor:pointer; font-weight:600; color:var(--accent)}
+.notes li{margin:.6em 0}
+
+footer{border-top:1px solid var(--line); padding:18px 22px 26px; font-size:.86rem; color:var(--muted); text-align:center}
+footer p{margin:.3em auto; max-width:56em}
+.cocree{font-size:.8rem; opacity:.85}
+
+@media print{
+  :root{--ink:#000; --paper:#fff; --surface:#fff; --muted:#444; --line:#bbb; --accent:#1D6871; --accent-soft:#eef5f5; --rust-soft:#f8ece8}
+  body{background:#fff}
+  .outils,.no-print,.actions,.ecouter{display:none !important}
+  main{padding:0; max-width:none}
+  details{display:block}
+  details > *{display:block}
+  details > summary{display:none}
+  .encadre,.dom{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="haut">
+  <a class="marque" href="https://guillaumetschupp.com" target="_blank" rel="noopener" title="Guillaume Tschupp, accueil du site" aria-label="Guillaume Tschupp, accueil du site">
+    <svg viewBox="-1 -1 22 22" aria-hidden="true"><path fill="currentColor" d="M0,0h14v2h-14zM0,0h2v14h-2zM0,12h14v2h-14zM6,6h14v2h-14zM12,6h2v14h-2z"/></svg>
+  </a>
+  <div class="nom"><a href="/outils/repere-lecture" target="_blank" rel="noopener">Repère lecture</a> <span class="pastille">Prototype en test</span></div>
+  <div class="outils"><button class="petit-btn" id="grand" type="button" aria-pressed="false">Texte plus grand</button></div>
+</header>
+
+<main id="app" tabindex="-1">
+  <noscript><p>Ce test a besoin de JavaScript pour fonctionner.</p></noscript>
+</main>
+
+<footer>
+  <p>Repère lecture est un prototype de Guillaume Tschupp. Il cherche des indices et ne pose pas de diagnostic.</p>
+  <p>Vos réponses et les calculs restent dans votre navigateur. Ils ne sont ni envoyés ni enregistrés, et disparaissent quand vous fermez la page.</p>
+  <p><a href="/outils/repere-lecture" target="_blank" rel="noopener">Méthode, sources et limites</a> · <a href="https://guillaumetschupp.com" target="_blank" rel="noopener">guillaumetschupp.com</a></p>
+  <p class="cocree">Co-créé avec Claude Opus 5.5</p>
+</footer>
+
+<script>
+'use strict';
+
+/* ------------------------------------------------------------------
+   Repères provisoires. Ils viennent de la littérature (ordres de grandeur
+   des temps de décision chez l’adulte, écarts observés chez les adultes
+   dyslexiques) et n’ont pas encore été vérifiés sur des personnes qui ont
+   passé ce test. À remplacer par des normes dès qu’une étude existera.
+   ------------------------------------------------------------------ */
+const REPERES = {
+  questionnaire: { quelques: 0.30, nombreux: 0.45 },          // score moyen de 0 à 1
+  lex: { ies: [650, 850],  exact: [0.85, 0.75] },              // ms, temps ajusté divisé par l’exactitude
+  pho: { ies: [1600, 2200], exact: [0.85, 0.75] },
+  ort: { ies: [1500, 2000], exact: [0.85, 0.75] },
+  phr: { parMinute: [19, 14], duree: 120 },                     // phrases justes moins erreurs, par minute
+  reglageMax: 500,                                              // au-delà, les temps de décision ne sont pas utilisés
+  voies: { rapport: 0.95, longueur: 150, homoExact: 0.85, cout: 250 } // partie exploratoire, encore plus provisoire
+};
+
+/* ---------------- Matériel des exercices (ordre fixe pour tout le monde) ---------------- */
+const LEX_MOTS = ['maison','jardin','fenêtre','bouteille','chemin','orchestre','voiture','montagne','cuisine','serpent',
+  'parapluie','citron','tambour','escalier','falaise','couverture','brouillard','papillon','marteau','chaussette',
+  'vitrine','grenouille','tonnerre','squelette','chaudron','église','horloge','moustique','brindille','trompette'];
+const LEX_PSEUDO = ['tarlon','brivette','gonchard','frulame','pélorin','clavoche','moutrin','drapise','sorlage','murdine',
+  'plostère','chavrin','vendrole','fistol','bramoche','toupelle','nardille','délourme','sorbiche','glanteau',
+  'pradoire','moniffe','trubelle','capsoir','ferlongue','gobrette','lustrave','pindalon','chomerelle','vascotte'];
+const LEX_EX = [{s:'table',mot:true},{s:'bralin',mot:false},{s:'fenoche',mot:false},{s:'pomme',mot:true}];
+
+// [pseudo-mot qui se prononce comme un vrai mot, pseudo-mot proche, mot de référence]
+const PHO = [['bato','bota','bateau'],['fromaje','fromige','fromage'],['chokola','chokala','chocolat'],['vélau','vilau','vélo'],
+  ['fauto','fauta','photo'],['lapain','lapoin','lapin'],['pharine','pharune','farine'],['ékole','ékile','école'],
+  ['sizo','suzo','ciseaux'],['kamion','kamian','camion'],['jirafe','jorafe','girafe'],['pentalon','pintalon','pantalon'],
+  ['téléfone','télofone','téléphone'],['kouto','kouta','couteau'],['mézon','mozon','maison'],['anfan','anfon','enfant'],
+  ['pijama','pujama','pyjama'],['kanar','kanor','canard'],['lunète','lanète','lunette'],['fourchète','farchète','fourchette'],
+  ['oranje','oronje','orange'],['chemize','chamize','chemise'],['taumate','toumate','tomate'],['pouasson','pousson','poisson'],
+  ['kafé','kofé','café'],['nuaje','nuoje','nuage'],['lavabau','lovabau','lavabo'],['sirk','sark','cirque'],
+  ['farmassi','farmossi','pharmacie'],['kroissan','kraissan','croissant']];
+const PHO_EX = [['pome','pume','pomme'],['chato','chuto','château'],['vaze','voze','vase']];
+
+// [orthographe correcte, orthographe fautive qui se prononce de la même façon]
+const ORT = [['abcès','apcès'],['théâtre','téâtre'],['rythme','rithme'],['gentiment','gentimment'],['philosophie','filosofie'],
+  ['hôpital','ôpital'],['orthographe','ortographe'],['bibliothèque','bibliotèque'],['accueil','acceuil'],['parfois','parfoit'],
+  ['longtemps','longtemp'],['beaucoup','beaucou'],['toujours','toujour'],['aujourd’hui','aujourdui'],['connaissance','conaissance'],
+  ['professeur','proffesseur'],['trottoir','trotoir'],['examen','examin'],['chrysanthème','chrisanthème'],['succès','sucès'],
+  ['symptôme','simptôme'],['chaos','kaos'],['tranquille','tranquile'],['cauchemar','cauchemard'],['dilemme','dilemne'],
+  ['occasion','ocasion'],['appartement','apartement'],['développement','dévelopement'],['fréquemment','fréquament'],['intéressant','intérressant'],
+  ['magasin','magazin'],['silhouette','silouette'],['pyramide','piramide'],['abri','abrit'],['sculpture','sculture'],
+  ['automne','autonne'],['second','segond'],['femme','fame'],['exercice','excercice'],['parallèle','paralèlle']];
+const ORT_EX = [['chat','cha'],['lundi','lundy'],['soleil','solèil']];
+
+// [phrase, vraie ?]
+const PHR = [['La neige est froide.',1],['Les poissons vivent dans l’eau.',1],['Un chat a trois pattes.',0],['On boit le pain au petit déjeuner.',0],
+  ['Le soleil se lève le matin.',1],['Les vaches savent conduire un camion.',0],['On met des chaussures à ses pieds.',1],['La glace fond quand il fait chaud.',1],
+  ['Les arbres poussent dans les nuages.',0],['On dort souvent dans un lit.',1],['Une pomme est un animal.',0],['Le feu est très froid.',0],
+  ['On lit un livre avec les oreilles.',0],['L’hiver vient après l’automne.',1],['Un bébé est plus grand qu’un adulte.',0],['Les chiens peuvent aboyer.',1],
+  ['On écrit avec une cuillère.',0],['L’eau de la mer est salée.',1],['Une semaine compte dix jours.',0],['Le lait est souvent blanc.',1],
+  ['On ouvre une porte avec une clé.',1],['Les poules ont de grandes dents.',0],['Une maison a souvent un toit.',1],['Les éléphants sont plus petits que les souris.',0],
+  ['On prend un parapluie quand il pleut.',1],['Un mois compte environ trente jours.',1],['Une montagne est plus petite qu’un caillou.',0],['Le pain se fabrique avec de la farine.',1],
+  ['On se lave les mains avec du sable.',0],['Une horloge indique l’heure.',1],['Les vélos ont des ailes.',0],['La lune se voit souvent la nuit.',1],
+  ['Les fraises poussent au fond de la mer.',0],['On cuit les pâtes dans l’eau bouillante.',1],['Un train roule sur des rails.',1],['Les tables mangent de l’herbe.',0],
+  ['Les enfants vont souvent à l’école.',1],['Le sucre a un goût salé.',0],['On porte un bonnet sur la tête.',1],['Les nuages sont faits de pierre.',0],
+  ['Une guitare est un instrument de musique.',1],['On range le lait dans le four.',0],['Les abeilles fabriquent du miel.',1],['Le printemps arrive après l’été.',0],
+  ['Un carré a quatre côtés.',1],['Les lapins portent des lunettes.',0],['On respire avec les poumons.',1],['L’eau gèle quand il fait très froid.',1],
+  ['On met les chaussettes sur les mains.',0],['Un téléphone sert à appeler quelqu’un.',1],['Les moutons donnent de la laine.',1],['Les poissons marchent dans la forêt.',0],
+  ['Le ciel est vert quand il fait beau.',0],['Les vaches donnent du lait.',1],['Un couteau sert à couper.',1],['On voit mieux dans le noir complet.',0],
+  ['Les tomates sont souvent rouges.',1],['Une année compte douze mois.',1],['Les cailloux coulent au fond de l’eau.',1],['On fait le plein d’essence à la boulangerie.',0],
+  ['Les fourmis sont plus grandes que les chevaux.',0],['Le dimanche vient après le samedi.',1],['On mange la soupe avec une fourchette.',0],['Les feuilles tombent souvent en automne.',1],
+  ['Un poisson respire sous l’eau.',1],['Les voitures ont souvent quatre roues.',1],['La pluie monte du sol vers le ciel.',0],['On allume la lumière quand il fait sombre.',1],
+  ['Un crayon est plus lourd qu’une voiture.',0],['Les oiseaux construisent des nids.',1],['On se brosse les dents avec du chocolat.',0],['Un médecin soigne les malades.',1],
+  ['Les glaçons sont brûlants.',0],['Le café se boit souvent chaud.',1],['Les escargots courent très vite.',0],['Une bougie éclaire quand on l’allume.',1],
+  ['Le lundi vient avant le mardi.',1],['On achète des chaussures à la piscine.',0],['Les chats aboient comme les chiens.',0],['Les étoiles brillent la nuit.',1]];
+const PHR_EX = [['Le ciel est souvent bleu.',1],['Les chaises savent chanter.',0],['On boit de l’eau quand on a soif.',1]];
+
+// Exercice complémentaire : vrais mots, mots mal écrits qui se prononcent comme un vrai mot (pseudo-homophones), mots inventés
+const PH_MOTS = ['village','journal','carotte','valise','tortue','cuillère','monsieur','album','écharpe','pinceau',
+  'baleine','moulin','fusée','orage','sapin','guitare','jambon','abeille','chorale','technique'];
+const PH_HOMO = [['tablo','tableau'],['chapo','chapeau'],['krayon','crayon'],['trin','train'],['sigare','cigare'],['kartable','cartable'],
+  ['jenou','genou'],['plasse','place'],['sainture','ceinture'],['mairsi','merci'],['rido','rideau'],['nège','neige'],['poubèle','poubelle'],
+  ['bisiclette','bicyclette'],['trézor','trésor'],['kamarade','camarade'],['oizo','oiseau'],['serise','cerise'],['garson','garçon'],['mantau','manteau']];
+const PH_PSEUDO = ['trapion','golune','fridal','mascoir','bervole','lustin','pravel','jondure','satrive','corlan'];
+const PH_EX = [{s:'bougie',type:'mot'},{s:'kado',type:'homo',ref:'cadeau'},{s:'drolife',type:'pseudo'},{s:'ballon',type:'mot'}];
+
+/* ---------------- Questionnaire (items originaux, inspirés des dimensions de l’ARHQ) ---------------- */
+const ACCORD = [['Pas du tout d’accord',0],['Plutôt pas d’accord',1],['Ni l’un ni l’autre',2],['Plutôt d’accord',3],['Tout à fait d’accord',4]];
+const FREQ = [['Jamais',0],['Rarement',1],['Parfois',2],['Souvent',3],['Très souvent',4]];
+const FREQ_INV = FREQ.map(([t,v])=>[t,4-v]);
+const OUINON = [['Oui',4],['Non',0],['Je ne sais plus',null]];
+const SECTIONS = [
+  { titre:'Votre parcours à l’école', intro:'Pensez à vos années d’école, surtout à l’école primaire.', items:[
+    ['e1','À l’école primaire, apprendre à lire m’a demandé beaucoup plus d’efforts qu’à la plupart de mes camarades.',ACCORD],
+    ['e2','Enfant, je lisais à voix haute lentement ou en hésitant beaucoup.',ACCORD],
+    ['e3','À l’école, l’orthographe et les dictées me posaient de grandes difficultés.',ACCORD],
+    ['e4','Enfant, je lisais rarement pour le plaisir.',ACCORD],
+    ['e5','Apprendre une langue étrangère à l’école m’a paru beaucoup plus difficile qu’aux autres élèves.',ACCORD],
+    ['e6','J’ai suivi de la logopédie (orthophonie en France) ou reçu un appui particulier pour la lecture ou l’orthographe.',OUINON],
+    ['e7','J’ai redoublé une année, en partie à cause de la lecture ou de l’écriture.',OUINON]]},
+  { titre:'Votre lecture aujourd’hui', intro:'Pensez à votre vie actuelle, au travail, en formation ou à la maison.', items:[
+    ['a1','Je lis plus lentement que les personnes de mon entourage.',FREQ],
+    ['a2','Je dois relire une phrase plusieurs fois pour en comprendre le sens.',FREQ],
+    ['a3','Je fais des fautes d’orthographe sur des mots courants, même quand je fais attention.',FREQ],
+    ['a4','J’évite de lire à voix haute devant d’autres personnes.',FREQ],
+    ['a5','En lisant, je saute une ligne ou je confonds des mots qui se ressemblent.',FREQ],
+    ['a6','Lire un long texte me fatigue beaucoup.',FREQ],
+    ['a7','J’ai du mal à lire un mot nouveau ou un nom propre que je ne connais pas.',FREQ],
+    ['a8','Il me faut plus de temps que les autres pour un travail écrit ou un examen.',FREQ],
+    ['a9','Lire est pour moi une activité facile et agréable.',FREQ_INV]]},
+  { titre:'Votre famille et vous', intro:'Il reste deux questions.', items:[
+    ['f1','Une personne de ma famille proche (parent, frère, sœur, enfant) a eu de grandes difficultés en lecture ou en orthographe.',[['Oui',4],['Non',0],['Je ne sais pas',null]]],
+    ['f2','Pensez-vous être dyslexique ?',[['Oui',4],['Peut-être',2],['Non',0]]]]}
+];
+
+/* ---------------- Outils ---------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const app = $('#app');
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+const prochaineImage = () => new Promise(r => requestAnimationFrame(() => r()));
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function melanger(liste, seed){ const r = rng(seed), a = liste.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function mediane(a){ if(!a.length) return null; const s=a.slice().sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+const pct = x => Math.round(x*100) + ' %';
+const ms = x => x===null ? 'n.d.' : Math.round(x).toLocaleString('fr-CH') + ' ms';
+
+function plusLongueSerie(a){ let m = 1, c = 1; for(let i=1;i<a.length;i++){ c = a[i]===a[i-1] ? c+1 : 1; if(c > m) m = c; } return m; }
+// Ordre fixe et identique pour tout le monde, sans plus de trois réponses identiques de suite
+function melangerContraint(liste, cle, seed){ for(let s=seed; s<seed+100000; s++){ const a = melanger(liste, s); if(plusLongueSerie(a.map(cle)) <= 3) return a; } return melanger(liste, seed); }
+function cotes(n, seed){ return melangerContraint(Array.from({length:n}, (_,i) => i < Math.floor(n/2)), x => x, seed); }
+const ESSAIS = {
+  lex: melangerContraint(LEX_MOTS.map(s=>({s,mot:true})).concat(LEX_PSEUDO.map(s=>({s,mot:false}))), x => x.mot, 20261204),
+  pho: (()=>{ const g = cotes(PHO.length, 714); return melanger(PHO,3107).map(([cible,leurre,ref],i)=>({cible,leurre,ref,gauche:g[i]})); })(),
+  ort: (()=>{ const g = cotes(ORT.length, 915); return melanger(ORT,5821).map(([juste,faux],i)=>({juste,faux,gauche:g[i]})); })(),
+  ph: melangerContraint(PH_MOTS.map(s=>({s,type:'mot'})).concat(PH_HOMO.map(([s,ref])=>({s,type:'homo',ref}))).concat(PH_PSEUDO.map(s=>({s,type:'pseudo'}))), x => x.type==='mot', 4417),
+};
+const EX = {
+  lex: LEX_EX,
+  pho: PHO_EX.map(([cible,leurre,ref],i)=>({cible,leurre,ref,gauche:i!==1})),
+  ort: ORT_EX.map(([juste,faux],i)=>({juste,faux,gauche:i===1})),
+  ph: PH_EX,
+};
+
+/* ---------------- État ---------------- */
+const S = { profil:null, quest:{}, simple:[], anticipSimple:0, lex:[], pho:[], ort:[], ph:[], complement:false, phr:null, cache:0, interruption:null, saisie:{clavier:0,toucher:0} };
+let chrono = false, essaiCache = false, enCours = false;
+document.addEventListener('visibilitychange', () => { if(document.hidden && chrono){ S.cache++; essaiCache = true; } });
+
+/* ---------------- Texte plus grand (interface et consignes seulement) ---------------- */
+$('#grand').addEventListener('click', e => { const on = document.documentElement.classList.toggle('grand'); e.currentTarget.setAttribute('aria-pressed', on); });
+
+/* ---------------- Lecture des consignes à voix haute (voix locales seulement) ---------------- */
+let voix = null;
+function choisirVoix(){ try{ voix = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang) && v.localService) || null; }catch(e){ voix = null; } }
+function brancherEcoute(){
+  $$('[data-ecouter]').forEach(b => {
+    b.hidden = !voix;
+    b.onclick = () => { const t = document.getElementById(b.dataset.ecouter); if(!t || !voix) return;
+      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.innerText); u.voice = voix; u.lang = voix.lang; u.rate = .95; speechSynthesis.speak(u); };
+  });
+}
+function taire(){ try{ speechSynthesis.cancel(); }catch(e){} }
+if('speechSynthesis' in window){ choisirVoix(); try{ speechSynthesis.addEventListener('voiceschanged', () => { choisirVoix(); brancherEcoute(); }); }catch(e){} }
+
+// Espaces insécables de la typographie française (guillemets, ? ! : ;)
+const typo = h => h.replace(/« /g, '« ').replace(/ (»|\?|!|:|;)/g, ' $1');
+function ecran(html){ taire(); app.innerHTML = typo(html); window.scrollTo(0,0); app.focus({preventScroll:true}); brancherEcoute(); }
+const clic = sel => new Promise(r => $(sel).addEventListener('click', r, {once:true}));
+const boutonEcoute = id => `<button type="button" class="ecouter" data-ecouter="${id}" hidden>Écouter la consigne</button>`;
+
+/* ---------------- Accueil ---------------- */
+async function accueil(){
+  ecran(`
+  <h1>Repère lecture</h1>
+  <p class="chapo">Ce test en ligne dure environ 15 minutes. Il s’adresse aux adultes de langue française et cherche des indices de dyslexie dans votre parcours de lecture et dans votre façon de lire aujourd’hui.</p>
+  <div class="encadre alerte">
+    <p><strong>Ce test ne pose pas de diagnostic.</strong> Seul un bilan chez un·e logopédiste (orthophoniste en France) ou un·e neuropsychologue le permet. Le test peut vous aider à décider si un tel bilan vaut la peine.</p>
+    <p style="margin:0">C’est aussi un prototype. Ses repères viennent de la littérature scientifique, mais ils n’ont pas encore été vérifiés auprès d’adultes qui l’ont passé, et il peut se tromper dans un sens comme dans l’autre. <a href="/outils/repere-lecture" target="_blank" rel="noopener">Lire la méthode et ses limites</a></p>
+  </div>
+  <h2>Ce qui vous attend</h2>
+  <ul>
+    <li>Quelques questions sur vous, qui servent à interpréter le résultat.</li>
+    <li>Dix-huit questions sur votre parcours de lecture, à l’école et aujourd’hui.</li>
+    <li>Quatre courts exercices chronométrés : reconnaître des mots, lire des mots inventés, choisir la bonne orthographe et lire des phrases.</li>
+    <li>Un résultat avec un profil par domaine, que vous pouvez imprimer.</li>
+  </ul>
+  <h2>Pour un résultat utile</h2>
+  <ul>
+    <li>Utilisez si possible un ordinateur avec clavier.</li>
+    <li>Installez-vous au calme et gardez vos lunettes ou vos lentilles si vous en portez.</li>
+    <li>Faites le test d’une traite. Vous pourrez souffler entre les exercices.</li>
+  </ul>
+  <p>Vos réponses et les calculs ne sont ni envoyés ni enregistrés. Ils restent dans votre navigateur et disparaissent quand vous fermez la page.</p>
+  <div class="choix" style="margin-top:1.2em"><label><input type="checkbox" id="compris"> J’ai compris que ce test ne pose pas de diagnostic.</label></div>
+  <div class="actions"><button class="btn" id="go" disabled>Commencer</button></div>`);
+  $('#compris').addEventListener('change', e => { $('#go').disabled = !e.target.checked; });
+  await clic('#go');
+}
+
+/* ---------------- Profil ---------------- */
+function appareilProbable(){
+  try{ if(matchMedia('(pointer:coarse)').matches){ return Math.min(screen.width, screen.height) < 600 ? 'telephone' : 'tablette'; } }catch(e){}
+  return 'ordinateur';
+}
+function radios(nom, options, valeur){ return options.map(([v,t]) => `<label><input type="radio" name="${nom}" value="${v}" ${v===valeur?'checked':''}> ${t}</label>`).join(''); }
+async function profil(){
+  const app0 = appareilProbable();
+  ecran(`
+  <p class="etape">Étape 1 sur 4</p>
+  <h2>Quelques questions sur vous</h2>
+  <p>Ces réponses ne comptent pas dans le score. Elles servent à interpréter vos résultats avec prudence.</p>
+  <form id="f" novalidate>
+    <div class="champ" id="c-age"><label class="q" for="age">Quel âge avez-vous ?</label><input type="number" id="age" min="10" max="110" inputmode="numeric"> ans</div>
+    <fieldset class="champ" id="c-formation"><legend>Quelle est votre formation la plus élevée, terminée ou en cours ?</legend><div class="choix colonne">${radios('formation',[
+      ['obligatoire','Scolarité obligatoire'],['pro','Apprentissage ou formation professionnelle (CFC, CAP, etc.)'],['matu','Maturité, baccalauréat ou équivalent'],['haute','Haute école ou université']])}</div></fieldset>
+    <fieldset class="champ" id="c-ecole"><legend>Dans quelle langue avez-vous appris à lire à l’école ?</legend><div class="choix">${radios('ecole',[
+      ['fr','En français'],['deux','En français et dans une autre langue'],['autre','Dans une autre langue']])}</div></fieldset>
+    <fieldset class="champ" id="c-maison"><legend>Quelle langue parliez-vous à la maison quand vous étiez enfant ?</legend><div class="choix">${radios('maison',[
+      ['fr','Le français'],['deux','Le français et une autre langue'],['autre','Une autre langue']])}</div></fieldset>
+    <fieldset class="champ" id="c-vue"><legend>Voyez-vous bien un texte à l’écran, avec vos lunettes ou lentilles si vous en portez ?</legend><div class="choix">${radios('vue',[
+      ['oui','Oui'],['non','Pas très bien']])}</div></fieldset>
+    <fieldset class="champ" id="c-diag"><legend>Avez-vous déjà reçu un de ces diagnostics ? Plusieurs réponses sont possibles.</legend><div class="choix colonne">
+      <label><input type="checkbox" name="diag" value="dys"> Dyslexie ou dysorthographie</label>
+      <label><input type="checkbox" name="diag" value="tdah"> TDAH (trouble du déficit de l’attention, avec ou sans hyperactivité)</label>
+      <label><input type="checkbox" name="diag" value="autre"> Un autre trouble des apprentissages ou du langage</label>
+      <label><input type="checkbox" name="diag" value="aucun"> Aucun de ces diagnostics</label></div></fieldset>
+    <fieldset class="champ" id="c-hpi"><legend>Un bilan psychologique a-t-il mis en évidence chez vous un haut potentiel intellectuel (HPI) ?</legend><div class="choix">${radios('hpi',[
+      ['oui','Oui'],['non','Non, ou pas de bilan']])}</div></fieldset>
+    <fieldset class="champ" id="c-appareil"><legend>Sur quel appareil faites-vous le test ?</legend><div class="choix">${radios('appareil',[
+      ['ordinateur','Ordinateur avec clavier'],['tablette','Tablette'],['telephone','Téléphone']], app0)}</div></fieldset>
+    <div class="choix champ"><label><input type="checkbox" id="calme"> Je suis dans un endroit calme et je peux faire le test d’une traite.</label></div>
+    <p id="msg" class="erreur" role="alert"></p>
+    <div class="actions"><button class="btn" type="submit">Continuer</button></div>
+  </form>`);
+  $$('input[name=diag]').forEach(c => c.addEventListener('change', () => {
+    if(c.value==='aucun' && c.checked) $$('input[name=diag]').forEach(x => { if(x!==c) x.checked = false; });
+    if(c.value!=='aucun' && c.checked) $('input[name=diag][value=aucun]').checked = false;
+  }));
+  return new Promise(resolve => {
+    $('#f').addEventListener('submit', e => {
+      e.preventDefault();
+      $$('.manque').forEach(x => x.classList.remove('manque'));
+      const val = n => { const x = $(`input[name=${n}]:checked`); return x ? x.value : null; };
+      const p = { age: parseInt($('#age').value,10), formation: val('formation'), ecole: val('ecole'), maison: val('maison'), vue: val('vue'),
+        diag: $$('input[name=diag]:checked').map(x=>x.value), hpi: val('hpi'), appareil: val('appareil'), calme: $('#calme').checked };
+      const manquants = [];
+      if(!(p.age >= 10 && p.age <= 110)) manquants.push('c-age');
+      ['formation','ecole','maison','vue','hpi','appareil'].forEach(k => { if(!p[k]) manquants.push('c-'+k); });
+      if(!p.diag.length) manquants.push('c-diag');
+      if(manquants.length){
+        manquants.forEach(id => $('#'+id).classList.add('manque'));
+        $('#msg').textContent = 'Merci de répondre aux questions encadrées.';
+        $('#'+manquants[0]).scrollIntoView({behavior:'smooth', block:'center'});
+        return;
+      }
+      resolve(p);
+    });
+  });
+}
+
+function mineur(){
+  ecran(`
+  <h2>Ce test est prévu pour les adultes</h2>
+  <p>Les questions et les repères de Repère lecture ont été pensés pour des personnes de 18 ans et plus. Ils ne conviennent pas pour une personne plus jeune.</p>
+  <p>Si vous vous posez des questions sur la lecture ou l’orthographe, parlez-en à une personne de confiance, à votre enseignant·e ou à votre médecin. Un·e logopédiste (orthophoniste en France) peut faire un bilan adapté à votre âge.</p>
+  <div class="actions"><a class="btn second" href="/outils/repere-lecture">Revenir à la présentation</a></div>`);
+}
+
+/* ---------------- Mécanique d’un essai chronométré ---------------- */
+function horodatage(e){ const now = performance.now(), t = e.timeStamp; return (t > 0 && t <= now + 1 && now - t < 1000) ? t : now; }
+// Affiche la scène, puis attend une réponse : touches F/J (ou flèches), espace pour le réglage, ou toucher d’un élément [data-rep].
+function attendreReponse({ espace=false, delai=0, surAvance=null }){
+  return new Promise(resolve => {
+    let t0 = null, fini = false, minuteur = null;
+    const fin = (rep, ts, mode) => {
+      if(fini) return; fini = true; nettoyer();
+      if(rep !== null && mode) S.saisie[mode]++;
+      resolve({ rep, tr: rep===null ? null : ts - t0, horsDelai: rep===null, cache: essaiCache });
+    };
+    const clavier = e => {
+      if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase(); let rep = null;
+      if(espace){ if(k===' ' || k==='spacebar') rep = 'go'; }
+      else if(k==='f' || k==='arrowleft') rep = 'g'; else if(k==='j' || k==='arrowright') rep = 'd';
+      if(!rep) return;
+      e.preventDefault();
+      if(t0 === null){ if(surAvance){ fini = true; nettoyer(); surAvance(); resolve({avance:true}); } return; }
+      fin(rep, horodatage(e), 'clavier');
+    };
+    const toucher = e => {
+      const b = espace ? e.target.closest('.scene') : e.target.closest('[data-rep]');
+      if(!b) return; e.preventDefault();
+      if(t0 === null){ if(surAvance){ fini = true; nettoyer(); surAvance(); resolve({avance:true}); } return; }
+      fin(espace ? 'go' : b.dataset.rep, horodatage(e), 'toucher');
+    };
+    const nettoyer = () => { document.removeEventListener('keydown', clavier, true); document.removeEventListener('pointerdown', toucher, true); if(minuteur) clearTimeout(minuteur); };
+    document.addEventListener('keydown', clavier, true);
+    document.addEventListener('pointerdown', toucher, true);
+    attendreReponse.demarrer = () => {
+      return prochaineImage().then(() => { if(fini) return; t0 = performance.now(); essaiCache = false;
+        if(delai > 0) minuteur = setTimeout(() => fin(null, 0, null), delai); });
+    };
+  });
+}
+
+/* ---------------- Réglage : temps de réaction simple ---------------- */
+async function calibrage(){
+  ecran(`
+  <p class="etape">Étape 2 sur 4</p>
+  <h2>Un réglage de 20 secondes</h2>
+  ${boutonEcoute('cons-cal')}
+  <div id="cons-cal"><p>Ce réglage mesure le temps de réaction de votre appareil et le vôtre, pour mieux comparer les temps des exercices.</p>
+  <p>Un rond va apparaître dans le cadre. Appuyez sur la <kbd>barre d’espace</kbd> dès que vous le voyez. Sur un téléphone ou une tablette, touchez le cadre.</p></div>
+  <div class="actions"><button class="btn" id="go">Lancer le réglage</button></div>`);
+  await clic('#go');
+  ecran(`<div class="scene" id="scene" aria-live="off"><div id="zone"></div></div><p class="retour" id="retour"></p><p class="compteur" id="cpt"></p>`);
+  const delais = [900,1400,1100,1700,1000,1500,1200,1800,950,1300,1600,1050];
+  chrono = true;
+  await attendre(600);
+  for(let i=0; i<delais.length; i++){
+    $('#cpt').textContent = `Essai ${i+1} sur ${delais.length}`;
+    let ok = false, reprises = 0;
+    while(!ok){
+      $('#zone').innerHTML = ''; $('#retour').textContent = ''; $('#retour').className = 'retour';
+      let avance = false;
+      const p = attendreReponse({ espace:true, delai:2500, surAvance: () => { avance = true; } });
+      await attendre(delais[i]);
+      if(avance){ S.anticipSimple++; $('#retour').textContent = 'Trop tôt. Attendez que le rond apparaisse.'; $('#retour').className='retour non'; await p; await attendre(1200); reprises++; if(reprises>2) ok = true; continue; }
+      $('#zone').innerHTML = '<div class="rond"></div>';
+      await attendreReponse.demarrer();
+      const r = await p;
+      if(r.avance){ continue; }
+      $('#zone').innerHTML = '';
+      if(i >= 2 && !r.horsDelai && !r.cache) S.simple.push(r.tr);
+      ok = true;
+    }
+    await attendre(350);
+  }
+  chrono = false;
+}
+
+/* ---------------- Questionnaire ---------------- */
+async function questionnaire(){
+  let n = 0;
+  for(let s=0; s<SECTIONS.length; s++){
+    const sec = SECTIONS[s];
+    ecran(`
+    <p class="etape">Étape 3 sur 4 · questions, partie ${s+1} sur ${SECTIONS.length}</p>
+    <h2>${sec.titre}</h2>
+    <p>${sec.intro} Répondez selon ce qui est vrai pour vous ; aucune réponse n’est bonne ou mauvaise.</p>
+    <form id="f" novalidate>
+      ${sec.items.map(([id,texte,opts]) => { n++; return `<fieldset class="item" id="q-${id}"><legend><span class="num">${n}.</span>${texte}</legend>
+        <div class="choix">${opts.map(([t,v],k) => `<label><input type="radio" name="${id}" value="${k}"> ${t}</label>`).join('')}</div></fieldset>`; }).join('')}
+      <p id="msg" class="erreur" role="alert"></p>
+      <div class="actions"><button class="btn" type="submit">${s < SECTIONS.length-1 ? 'Continuer' : 'Passer aux exercices'}</button></div>
+    </form>`);
+    await new Promise(resolve => {
+      $('#f').addEventListener('submit', e => {
+        e.preventDefault();
+        $$('.manque').forEach(x => x.classList.remove('manque'));
+        const manquants = sec.items.filter(([id]) => !$(`input[name=${id}]:checked`)).map(([id]) => id);
+        if(manquants.length){
+          manquants.forEach(id => $('#q-'+id).classList.add('manque'));
+          $('#msg').textContent = manquants.length === 1 ? 'Il reste une question sans réponse, encadrée ci-dessus.' : `Il reste ${manquants.length} questions sans réponse, encadrées ci-dessus.`;
+          $('#q-'+manquants[0]).scrollIntoView({behavior:'smooth', block:'center'});
+          return;
+        }
+        sec.items.forEach(([id,,opts]) => { const k = +$(`input[name=${id}]:checked`).value; S.quest[id] = { choix: opts[k][0], score: opts[k][1] }; });
+        resolve();
+      });
+    });
+  }
+}
+
+/* ---------------- Exercices à deux réponses ---------------- */
+const TACHES = {
+  lex: {
+    numero:1, titre:'Mot ou pas mot',
+    consigne:`<p>Une suite de lettres va apparaître au centre du cadre.</p>
+      <p>Si c’est un mot français, appuyez sur <kbd>J</kbd> ou touchez « Mot français ». Si ce n’est pas un mot, appuyez sur <kbd>F</kbd> ou touchez « Pas un mot ».</p>
+      <p>Répondez aussi vite que possible, en évitant les erreurs. Quatre essais d’entraînement vous permettent de commencer.</p>`,
+    nombre: 60, delai: 4000,
+    scene: it => `<div class="stim">${it.s}</div>`,
+    boutons: true, gauche:'Pas un mot', droite:'Mot français',
+    juste: (it, rep) => (rep==='d') === it.mot,
+    correction: it => it.mot ? `« ${it.s} » est un mot français.` : `« ${it.s} » n’est pas un mot français.`
+  },
+  pho: {
+    numero:2, titre:'Le mot caché',
+    consigne:`<p>Deux mots inventés vont apparaître côte à côte. Lisez-les dans votre tête.</p>
+      <p>L’un des deux, lu à voix haute, se prononce comme un vrai mot français. Par exemple, « gâto » se prononce comme « gâteau ».</p>
+      <p>Choisissez ce mot avec <kbd>F</kbd> s’il est à gauche, avec <kbd>J</kbd> s’il est à droite, ou touchez-le. Sur un téléphone, les deux mots peuvent être l’un au-dessus de l’autre ; touchez alors celui que vous choisissez.</p>`,
+    nombre: 30, delai: 6000,
+    scene: it => { const [a,b] = it.gauche ? [it.cible,it.leurre] : [it.leurre,it.cible];
+      return `<div class="duo"><button class="opt" data-rep="g">${a}<small>touche F</small></button><button class="opt" data-rep="d">${b}<small>touche J</small></button></div>`; },
+    boutons: false,
+    juste: (it, rep) => (rep==='g') === it.gauche,
+    correction: it => `« ${it.cible} » se prononce comme « ${it.ref} ».`
+  },
+  ort: {
+    numero:3, titre:'La bonne orthographe',
+    consigne:`<p>Deux façons d’écrire le même mot vont apparaître. Une seule est correcte.</p>
+      <p>Choisissez-la avec <kbd>F</kbd> si elle est à gauche, avec <kbd>J</kbd> si elle est à droite, ou touchez-la.</p>
+      <p>Certains mots sont faciles et d’autres beaucoup moins. Tout le monde se trompe sur quelques-uns.</p>`,
+    nombre: 40, delai: 6000,
+    scene: it => { const [a,b] = it.gauche ? [it.juste,it.faux] : [it.faux,it.juste];
+      return `<div class="duo"><button class="opt" data-rep="g">${a}<small>touche F</small></button><button class="opt" data-rep="d">${b}<small>touche J</small></button></div>`; },
+    boutons: false,
+    juste: (it, rep) => (rep==='g') === it.gauche,
+    correction: it => `On écrit « ${it.juste} ».`
+  },
+  ph: {
+    numero:5, titre:'Bien écrit ou pas', facultatif:true,
+    consigne:`<p>Cet exercice complémentaire dure environ deux minutes. Il regarde comment vous reconnaissez la forme écrite des mots.</p>
+      <p>Une suite de lettres va apparaître au centre du cadre. Si c’est un mot français correctement écrit, appuyez sur <kbd>J</kbd> ou touchez « Mot bien écrit ». Sinon, appuyez sur <kbd>F</kbd> ou touchez « Pas un mot bien écrit ».</p>
+      <p>Certaines suites se prononcent comme un vrai mot sans en avoir l’orthographe. Par exemple, « sinéma » se prononce comme « cinéma », mais ce n’est pas un mot bien écrit. Quatre essais d’entraînement vous permettent de commencer.</p>`,
+    nombre: 50, delai: 4000,
+    scene: it => `<div class="stim">${it.s}</div>`,
+    boutons: true, gauche:'Pas un mot bien écrit', droite:'Mot bien écrit',
+    juste: (it, rep) => (rep==='d') === (it.type==='mot'),
+    correction: it => it.type==='mot' ? `« ${it.s} » est un mot bien écrit.` : it.type==='homo' ? `« ${it.s} » se prononce comme « ${it.ref} », mais il est mal écrit.` : `« ${it.s} » n’est pas un mot français.`
+  }
+};
+
+function sceneHtml(t){
+  return `<div class="scene" id="scene"><div id="zone"><div class="croix">+</div></div>
+    ${t.boutons ? `<div class="reponses off" id="reps" style="width:100%"><button class="rep" data-rep="g">${t.gauche}<small>touche F</small></button><button class="rep" data-rep="d">${t.droite}<small>touche J</small></button></div>` : ''}
+  </div><p class="retour" id="retour"></p><p class="compteur" id="cpt"></p>`;
+}
+
+async function unEssai(t, it, entrainement){
+  $('#zone').innerHTML = '<div class="croix">+</div>';
+  if(t.boutons) $('#reps').classList.add('off');
+  await attendre(500);
+  const p = attendreReponse({ delai: entrainement ? 0 : t.delai });
+  await prochaineImage();
+  $('#zone').innerHTML = t.scene(it);
+  if(t.boutons) $('#reps').classList.remove('off');
+  await attendreReponse.demarrer();
+  const r = await p;
+  const juste = r.rep !== null && t.juste(it, r.rep);
+  $('#zone').innerHTML = '';
+  if(t.boutons) $('#reps').classList.add('off');
+  return { tr: r.tr, horsDelai: r.horsDelai, cache: r.cache, juste };
+}
+
+async function tache(cle){
+  const t = TACHES[cle];
+  ecran(`
+  <p class="etape">${t.facultatif ? 'Exercice complémentaire, facultatif' : `Étape 4 sur 4 · exercice ${t.numero} sur 4`}</p>
+  <h2>${t.titre}</h2>
+  ${boutonEcoute('cons')}
+  <div id="cons">${t.consigne}</div>
+  <div class="actions"><button class="btn" id="go">Commencer l’entraînement</button></div>`);
+  await clic('#go');
+
+  // Entraînement, avec correction
+  ecran(sceneHtml(t));
+  for(let i=0; i<EX[cle].length; i++){
+    $('#cpt').textContent = `Entraînement ${i+1} sur ${EX[cle].length}`;
+    const r = await unEssai(t, EX[cle][i], true);
+    const ret = $('#retour');
+    if(r.juste){ ret.textContent = 'Bonne réponse.'; ret.className = 'retour ok'; }
+    else { ret.textContent = t.correction(EX[cle][i]); ret.className = 'retour non'; }
+    await attendre(r.juste ? 900 : 2200);
+    ret.textContent = ''; ret.className = 'retour';
+  }
+  ecran(`
+  <h2>${t.titre}</h2>
+  <p>L’entraînement est terminé. Les ${t.nombre} essais suivants comptent pour le résultat et ne seront plus corrigés.</p>
+  <p>Gardez les doigts sur <kbd>F</kbd> et <kbd>J</kbd> si vous utilisez un clavier.</p>
+  <div class="actions"><button class="btn" id="go">Commencer l’exercice</button></div>`);
+  await clic('#go');
+
+  ecran(sceneHtml(t));
+  chrono = true;
+  const liste = ESSAIS[cle];
+  for(let i=0; i<liste.length; i++){
+    $('#cpt').textContent = `${i+1} sur ${liste.length}`;
+    const r = await unEssai(t, liste[i], false);
+    S[cle].push(r);
+    if(r.horsDelai){ $('#retour').textContent = 'Essayez de répondre un peu plus vite.'; $('#retour').className = 'retour'; await attendre(900); $('#retour').textContent = ''; }
+    else await attendre(250);
+  }
+  chrono = false;
+  if(!t.facultatif) await pause(t.numero);
+}
+
+async function pause(numero){
+  ecran(`
+  <h2>Vous avez terminé l’exercice ${numero} sur 4</h2>
+  <p>Prenez une pause si vous en avez besoin, puis passez à l’exercice suivant.</p>
+  <div class="actions"><button class="btn" id="go">Exercice suivant</button></div>`);
+  await clic('#go');
+}
+
+/* ---------------- Exercice 4 : phrases vraies ou fausses, 2 minutes ---------------- */
+async function phrases(){
+  const t = { boutons:true, gauche:'Faux', droite:'Vrai' };
+  ecran(`
+  <p class="etape">Étape 4 sur 4 · exercice 4 sur 4</p>
+  <h2>Vrai ou faux</h2>
+  ${boutonEcoute('cons')}
+  <div id="cons"><p>Des phrases très simples vont apparaître l’une après l’autre. Lisez chaque phrase et dites si elle est vraie ou fausse.</p>
+  <p>Appuyez sur <kbd>J</kbd> ou touchez « Vrai » si elle est vraie, sur <kbd>F</kbd> ou touchez « Faux » si elle est fausse.</p>
+  <p>L’exercice dure deux minutes. Lisez aussi vite que vous le pouvez, en comprenant ce que vous lisez. Personne n’est censé lire toutes les phrases.</p></div>
+  <div class="actions"><button class="btn" id="go">Commencer l’entraînement</button></div>`);
+  await clic('#go');
+
+  const sc = () => `<div class="scene" id="scene"><div class="temps" id="barre"></div><div id="zone"></div>
+    <div class="reponses off" id="reps" style="width:100%"><button class="rep" data-rep="g">Faux<small>touche F</small></button><button class="rep" data-rep="d">Vrai<small>touche J</small></button></div></div>
+    <p class="retour" id="retour"></p><p class="compteur" id="cpt"></p>`;
+
+  ecran(sc()); $('#barre').style.display = 'none';
+  for(let i=0; i<PHR_EX.length; i++){
+    $('#cpt').textContent = `Entraînement ${i+1} sur ${PHR_EX.length}`;
+    const [ph, vrai] = PHR_EX[i];
+    const p = attendreReponse({});
+    await prochaineImage();
+    $('#zone').innerHTML = `<div class="stim phrase">${ph}</div>`; $('#reps').classList.remove('off');
+    await attendreReponse.demarrer();
+    const r = await p;
+    const juste = (r.rep==='d') === !!vrai;
+    $('#reps').classList.add('off'); $('#zone').innerHTML = '';
+    const ret = $('#retour');
+    ret.textContent = juste ? 'Bonne réponse.' : (vrai ? 'Cette phrase est vraie.' : 'Cette phrase est fausse.');
+    ret.className = 'retour ' + (juste ? 'ok' : 'non');
+    await attendre(juste ? 900 : 2000); ret.textContent = ''; ret.className = 'retour';
+  }
+  ecran(`
+  <h2>Vrai ou faux</h2>
+  <p>L’entraînement est terminé. Les deux minutes de l’exercice commencent quand vous cliquez sur le bouton. Les réponses ne seront plus corrigées.</p>
+  <div class="actions"><button class="btn" id="go">Commencer les deux minutes</button></div>`);
+  await clic('#go');
+
+  ecran(sc());
+  const duree = REPERES.phr.duree * 1000;
+  const res = { justes:0, erreurs:0, lues:0, trs:[], cache:false, duree:0 };
+  chrono = true; essaiCache = false;
+  const debut = performance.now();
+  const barre = $('#barre');
+  const anim = setInterval(() => { const reste = Math.max(0, 1 - (performance.now()-debut)/duree); barre.style.width = (reste*100) + '%'; }, 200);
+  for(let i=0; i<PHR.length; i++){
+    const reste = duree - (performance.now() - debut);
+    if(reste <= 0) break;
+    $('#cpt').textContent = `Phrase ${i+1}`;
+    const [ph, vrai] = PHR[i];
+    const p = attendreReponse({ delai: reste });
+    await prochaineImage();
+    $('#zone').innerHTML = `<div class="stim phrase">${ph}</div>`; $('#reps').classList.remove('off');
+    await attendreReponse.demarrer();
+    const r = await p;
+    $('#zone').innerHTML = ''; $('#reps').classList.add('off');
+    if(r.horsDelai) break;
+    res.lues++;
+    if((r.rep==='d') === !!vrai) res.justes++; else res.erreurs++;
+    res.trs.push(r.tr);
+    if(r.cache) res.cache = true;
+    await attendre(150);
+  }
+  clearInterval(anim);
+  res.duree = Math.min(duree, performance.now() - debut) / 1000;
+  chrono = false;
+  S.phr = res;
+}
+
+/* ---------------- Exercice complémentaire, facultatif ---------------- */
+async function proposerComplement(){
+  ecran(`
+  <h2>Un exercice complémentaire, si vous le souhaitez</h2>
+  <p>Les quatre exercices du test sont terminés. Un cinquième exercice, facultatif, dure environ deux minutes. Il aide à voir si votre lecture s’appuie plutôt sur le déchiffrage ou plutôt sur la mémoire de la forme écrite des mots.</p>
+  <p>Il ne change pas le niveau d’indices du résultat. Il complète une partie exploratoire, à la fin du résultat.</p>
+  <div class="actions"><button class="btn" id="oui">Faire l’exercice complémentaire</button><button class="btn second" id="non">Passer au résultat</button></div>`);
+  return new Promise(r => { $('#oui').addEventListener('click', () => r(true), {once:true}); $('#non').addEventListener('click', () => r(false), {once:true}); });
+}
+
+/* ---------------- Dernière question ---------------- */
+async function fin(){
+  ecran(`
+  <h2>Une dernière question</h2>
+  <form id="f" novalidate>
+  <fieldset class="champ" id="c-int"><legend>Avez-vous été interrompu·e ou dérangé·e pendant les exercices ?</legend><div class="choix">${radios('int',[
+    ['non','Non'],['peu','Oui, un peu'],['beaucoup','Oui, souvent']])}</div></fieldset>
+  <p id="msg" class="erreur" role="alert"></p>
+  <div class="actions"><button class="btn" type="submit">Voir mon résultat</button></div></form>`);
+  await new Promise(resolve => $('#f').addEventListener('submit', e => {
+    e.preventDefault(); const x = $('input[name=int]:checked');
+    if(!x){ $('#c-int').classList.add('manque'); $('#msg').textContent = 'Merci de choisir une réponse.'; return; }
+    S.interruption = x.value; resolve();
+  }));
+}
+
+/* ---------------- Calcul ---------------- */
+function bilanChoix(liste, tr0){
+  const valides = liste.filter(x => !x.cache);
+  const n = valides.length;
+  const justes = valides.filter(x => x.juste);
+  const exact = n ? justes.length / n : 0;
+  const trs = justes.map(x => x.tr).filter(t => t >= 200 && t <= 8000);
+  const anticip = valides.filter(x => x.tr !== null && x.tr < 200).length;
+  const med = mediane(trs);
+  const ajuste = med === null ? null : Math.max(med - tr0, 150);
+  const ies = (ajuste === null || exact === 0) ? null : ajuste / exact;
+  return { n, exact, med, ajuste, ies, anticip, horsDelai: valides.filter(x => x.horsDelai).length, exclus: liste.length - n };
+}
+const bandeTemps = (v, [a,b]) => v === null ? 2 : v <= a ? 0 : v <= b ? 1 : 2;
+const bandeExact = (v, [a,b]) => v >= a ? 0 : v >= b ? 1 : 2;
+
+function calculer(){
+  const simplesValides = S.simple.filter(t => t >= 100 && t <= 1500);
+  const tr0 = simplesValides.length >= 5 ? mediane(simplesValides) : 300;
+  const reglageFiable = simplesValides.length >= 5;
+
+  // Questionnaire
+  const scores = Object.values(S.quest).map(x => x.score).filter(v => v !== null);
+  const q = scores.length ? scores.reduce((a,b)=>a+b,0) / (scores.length * 4) : 0;
+  const bandeQ = q >= REPERES.questionnaire.nombreux ? 2 : q >= REPERES.questionnaire.quelques ? 1 : 0;
+
+  const lex = bilanChoix(S.lex, tr0), pho = bilanChoix(S.pho, tr0), ort = bilanChoix(S.ort, tr0);
+  // Un réglage trop lent (souvent au toucher) ou manqué ferait paraître les décisions plus rapides qu’elles ne le sont :
+  // dans ce cas, seules les bonnes réponses comptent pour ces trois exercices.
+  const tempsFiables = reglageFiable && tr0 <= REPERES.reglageMax;
+  lex.bande = tempsFiables ? Math.max(bandeTemps(lex.ies, REPERES.lex.ies), bandeExact(lex.exact, REPERES.lex.exact)) : bandeExact(lex.exact, REPERES.lex.exact);
+  pho.bande = tempsFiables ? Math.max(bandeTemps(pho.ies, REPERES.pho.ies), bandeExact(pho.exact, REPERES.pho.exact)) : bandeExact(pho.exact, REPERES.pho.exact);
+  ort.bande = tempsFiables ? Math.max(bandeExact(ort.exact, REPERES.ort.exact), Math.min(1, bandeTemps(ort.ies, REPERES.ort.ies))) : bandeExact(ort.exact, REPERES.ort.exact);
+
+  const ph = S.phr;
+  const minutes = Math.max(ph.duree, 1) / 60;
+  ph.parMinute = (ph.justes - ph.erreurs) / minutes;
+  ph.tauxErreur = ph.lues ? ph.erreurs / ph.lues : 0;
+  ph.bande = ph.parMinute >= REPERES.phr.parMinute[0] ? 0 : ph.parMinute >= REPERES.phr.parMinute[1] ? 1 : 2;
+
+  const points = lex.bande + pho.bande + ort.bande + ph.bande;
+  let bandeP = points >= 4 ? 2 : points >= 2 ? 1 : 0;
+  const langueAutre = S.profil.ecole !== 'fr';
+  const bandePretenue = langueAutre ? Math.min(bandeP, 1) : bandeP;
+  const somme = bandeQ + bandePretenue;
+  const niveau = somme >= 3 ? 2 : somme === 2 ? 1 : 0;
+
+  // Partie exploratoire : deux façons de lire. Temps bruts de la même personne, donc indépendants du réglage.
+  const lexJ = S.lex.map((r,i) => Object.assign({}, r, { it: ESSAIS.lex[i] })).filter(x => !x.cache && x.juste && x.tr >= 200 && x.tr <= 8000);
+  const medMots = mediane(lexJ.filter(x => x.it.mot).map(x => x.tr));
+  const medInv = mediane(lexJ.filter(x => !x.it.mot).map(x => x.tr));
+  const rapport = (medMots && medInv) ? medMots / medInv : null;
+  const courts = lexJ.filter(x => x.it.mot && x.it.s.length <= 7).map(x => x.tr);
+  const longs = lexJ.filter(x => x.it.mot && x.it.s.length >= 9).map(x => x.tr);
+  const longueur = (courts.length >= 5 && longs.length >= 5) ? mediane(longs) - mediane(courts) : null;
+  let homo = null;
+  if(S.ph.length){
+    const items = S.ph.map((r,i) => Object.assign({}, r, { it: ESSAIS.ph[i] })).filter(x => !x.cache);
+    const groupe = t => items.filter(x => x.it.type === t);
+    const exact = g => g.length ? g.filter(x => x.juste).length / g.length : 0;
+    const medJ = g => mediane(g.filter(x => x.juste && x.tr >= 200 && x.tr <= 8000).map(x => x.tr));
+    homo = { exact: exact(groupe('homo')), pseudoExact: exact(groupe('pseudo')), motsExact: exact(groupe('mot')),
+      med: medJ(groupe('homo')), pseudoMed: medJ(groupe('pseudo')), motsMed: medJ(groupe('mot')),
+      acceptes: groupe('homo').filter(x => !x.juste && !x.horsDelai).map(x => x.it.s) };
+    homo.cout = (homo.med && homo.pseudoMed) ? homo.med - homo.pseudoMed : null;
+  }
+  const V = REPERES.voies;
+  const signesLex = [
+    rapport !== null && rapport >= V.rapport,
+    longueur !== null && longueur >= V.longueur,
+    !!homo && (homo.exact < V.homoExact || (homo.cout !== null && homo.cout >= V.cout)),
+    ort.bande >= 1 ];
+  const nLex = signesLex.filter(Boolean).length;
+  const phonoFragile = pho.bande >= 1;
+  const voie = phonoFragile ? (nLex >= 2 ? 'mixte' : 'phono') : (nLex >= 2 ? 'lexicale' : 'aucune');
+  const voies = { medMots, medInv, rapport, longueur, homo, signesLex, nLex, voie };
+
+  return { tr0, reglageFiable, tempsFiables, q, bandeQ, lex, pho, ort, ph, points, bandeP, langueAutre, niveau, voies };
+}
+
+/* ---------------- Résultat ---------------- */
+const NIVEAUX = ['Peu d’indices','Quelques indices','Nombreux indices'];
+const BANDES_Q = ['Peu de difficultés rapportées','Quelques difficultés rapportées','Nombreuses difficultés rapportées'];
+const BANDES_P = ['Proche des repères','Un peu en retrait','Nettement en retrait'];
+
+function ligneDomaine(titre, desc, bande, libelles){
+  return `<div class="dom"><div class="dom-t"><strong>${titre}</strong><span>${desc}</span></div>
+    <div class="echelle" role="img" aria-label="${titre} : ${libelles[bande]}">${libelles.map((l,i) => `<span class="${i===bande ? 'on b'+i : ''}">${l}</span>`).join('')}</div></div>`;
+}
+
+function sectionVoies(R){
+  const V = R.voies;
+  const texte = {
+    lexicale: 'Vos résultats laissent penser que votre lecture s’appuie surtout sur le déchiffrage. Vous lisez bien les mots inventés, mais la mémoire de la forme écrite des mots paraît moins solide. Ce profil se rapproche de ce que les spécialistes appellent une dyslexie de surface. Il se rencontre aussi chez des personnes qui lisent peu ou dont l’orthographe a été peu travaillée.',
+    phono: 'C’est surtout le passage des lettres aux sons qui paraît en retrait, alors que la mémoire de la forme des mots semble tenir. Ce profil, dit phonologique, est le plus fréquent chez les personnes dyslexiques.',
+    mixte: 'Le passage des lettres aux sons et la mémoire de la forme des mots paraissent tous deux en retrait. On parle alors de profil mixte, fréquent chez l’adulte.',
+    aucune: 'Aucune des deux façons de lire ne se distingue nettement dans vos résultats.'
+  }[V.voie];
+  const items = [];
+  if(V.medMots !== null && V.medInv !== null) items.push(`Dans « Mot ou pas mot », vous avez reconnu les vrais mots en ${ms(V.medMots)} et rejeté les mots inventés en ${ms(V.medInv)}. `
+    + (V.rapport >= REPERES.voies.rapport ? 'Les vrais mots ne vous ont presque pas fait gagner de temps, ce qui peut indiquer que vous les déchiffrez eux aussi.' : 'Les vrais mots ont été reconnus plus vite, comme chez la plupart des lecteurs et lectrices.'));
+  if(V.longueur !== null) items.push(V.longueur < 30
+    ? 'Les vrais mots de 9 ou 10 lettres ne vous ont presque pas demandé plus de temps que ceux de 6 ou 7 lettres.'
+    : `Les vrais mots de 9 ou 10 lettres vous ont demandé ${ms(V.longueur)} de plus que ceux de 6 ou 7 lettres. `
+      + (V.longueur >= REPERES.voies.longueur ? 'Cet écart est marqué et peut indiquer une lecture lettre par lettre.' : 'Cet écart reste modéré.'));
+  if(V.homo) items.push(`Dans « Bien écrit ou pas », vous avez rejeté ${pct(V.homo.exact)} des mots mal écrits qui se prononcent comme de vrais mots, comme « trin » pour « train », et ${pct(V.homo.pseudoExact)} des autres mots inventés. `
+    + (V.homo.acceptes.length ? `Vous avez accepté comme bien écrits ${V.homo.acceptes.map(m => `« ${m} »`).join(', ')}. ` : '')
+    + (V.signesLex[2] ? 'Une personne qui lit surtout en déchiffrant a justement du mal à rejeter ces mots.' : 'Ces mots ne vous ont pas posé de difficulté particulière.'));
+  else items.push('Vous n’avez pas fait l’exercice complémentaire, qui aurait permis de préciser ce point.');
+  items.push(R.ort.bande >= 1 ? 'Le choix de la bonne orthographe, qui demande de se souvenir de la forme des mots, est en retrait.' : 'Le choix de la bonne orthographe est proche des repères.');
+  return `<h2 style="margin-top:1.4em">Vers quelle façon de lire penchez-vous ?</h2>
+  <p class="muted">Cette partie est exploratoire. Elle ne compte pas dans le niveau d’indices, et ses repères sont encore plus provisoires que ceux du reste du test.</p>
+  <p>${texte}</p>
+  <ul class="notes">${items.map(i => `<li>${i}</li>`).join('')}</ul>
+  <p>Seul un bilan logopédique, avec la lecture à voix haute de mots irréguliers comme « monsieur » ou « second », peut confirmer ce type de profil. Chez l’adulte, les profils purs sont rares.</p>`;
+}
+
+function resultat(){
+  const R = calculer();
+  const P = S.profil;
+  const date = new Date().toLocaleDateString('fr-CH', { day:'numeric', month:'long', year:'numeric' });
+
+  const messages = [
+    { titre:'Peu d’indices de dyslexie dans vos réponses et vos résultats',
+      texte:`<p>Vos résultats ressemblent à ceux de la plupart des lecteurs et lectrices adultes, selon les repères provisoires de ce test.</p>
+      <p>Certaines personnes dyslexiques qui ont beaucoup compensé obtiennent pourtant ce résultat. Si la lecture ou l’orthographe vous gênent vraiment dans vos études ou votre travail, parlez-en à un·e professionnel·le.</p>` },
+    { titre:'Quelques indices, qui ne vont pas tous dans le même sens',
+      texte:`<p>Votre parcours ou vos résultats montrent quelques indices que l’on rencontre chez les personnes dyslexiques, mais une partie seulement.</p>
+      <p>La fatigue, le stress, l’attention, un appareil lent ou le fait d’avoir appris à lire dans une autre langue peuvent aussi jouer. Si la lecture ou l’orthographe vous gênent au quotidien, un bilan peut clarifier la situation.</p>` },
+    { titre:'Plusieurs indices fréquents chez les personnes dyslexiques',
+      texte:`<p>Ce que vous dites de votre parcours et vos résultats aux exercices vont dans le même sens. Ce test ne pose pas de diagnostic, et une partie des personnes qui obtiennent ce résultat ne sont pas dyslexiques.</p>
+      <p>Un bilan chez un·e logopédiste (orthophoniste en France) ou un·e neuropsychologue permettra de comprendre ce qui se passe. Un rapport de bilan récent est souvent demandé pour obtenir des aménagements, par exemple du temps supplémentaire aux examens.</p>` }
+  ];
+  const m = messages[R.niveau];
+
+  // Points d’attention
+  const notes = [];
+  if(P.diag.includes('dys')) notes.push('Vous indiquez avoir déjà reçu un diagnostic de dyslexie ou de dysorthographie. Ce test ne le confirme pas et ne l’annule pas. Il montre seulement où en est votre lecture aujourd’hui, avec des repères encore provisoires.');
+  if(R.langueAutre) notes.push('Vous avez appris à lire dans une autre langue que le français, ou dans deux langues. Les exercices mesurent la lecture en français et peuvent alors être plus lents sans qu’il y ait de dyslexie. Le calcul du résultat en tient compte, mais il reste moins fiable. Un bilan dans la langue de votre scolarité serait plus parlant.');
+  else if(P.maison !== 'fr') notes.push('Vous parliez une autre langue que le français à la maison quand vous étiez enfant. Cela peut ralentir un peu la lecture et l’orthographe en français, sans lien avec la dyslexie.');
+  if(P.appareil !== 'ordinateur') notes.push('Vous avez fait le test sur un téléphone ou une tablette. Les repères ont été pensés pour un ordinateur avec clavier, et les temps de réponse au toucher varient d’un appareil à l’autre.');
+  if(P.vue === 'non') notes.push('Vous indiquez ne pas très bien voir le texte à l’écran. Un trouble de la vue non corrigé peut ralentir la lecture ; un contrôle de la vue est utile avant tout bilan.');
+  if(P.diag.includes('tdah')) notes.push('Vous indiquez un diagnostic de TDAH. L’attention pèse sur les exercices chronométrés, et le TDAH et la dyslexie vont souvent ensemble. Seul un bilan permet de faire la part des deux.');
+  if(S.cache > 0 || S.interruption !== 'non' || !P.calme) notes.push('Le test n’a pas pu se dérouler tout à fait au calme ou d’une traite (interruption, autre onglet ouvert pendant un exercice). Les temps de réponse peuvent en être faussés. Refaire le test au calme donnera un résultat plus juste.');
+  const nChoix = R.lex.n + R.pho.n + R.ort.n;
+  if((R.lex.anticip + R.pho.anticip + R.ort.anticip) > 0.1 * nChoix || R.ph.tauxErreur > 0.2) notes.push('Plusieurs réponses ont été données très vite ou semblent données au hasard. Le résultat des exercices est alors peu fiable.');
+  if(!R.tempsFiables) notes.push((R.reglageFiable
+    ? `Le réglage du début a mesuré un temps de réaction de ${ms(R.tr0)}, plus lent que d’habitude. Cela arrive souvent avec un écran tactile ou après un moment d’inattention.`
+    : 'Le réglage du début n’a pas donné assez de mesures valables.')
+    + ' Pour ne pas fausser le résultat, les temps de « Mot ou pas mot », « Le mot caché » et « La bonne orthographe » n’ont pas été utilisés, et seules les bonnes réponses comptent pour ces trois exercices. Refaire le test sur un ordinateur avec clavier, au calme, donnera un résultat plus complet.');
+  if(R.ort.bande >= 1 && R.lex.bande === 0 && R.pho.bande === 0 && R.ph.bande === 0) notes.push('Vos résultats en orthographe sont en retrait alors que vos autres exercices de lecture sont proches des repères. Ce profil se voit aussi chez des personnes sans dyslexie, par exemple quand l’orthographe a peu été travaillée pendant la formation, ou dans une dysorthographie. Un bilan peut faire la différence.');
+  if(P.hpi === 'oui'){
+    if(R.bandeQ > R.bandeP) notes.push('Vous indiquez un haut potentiel intellectuel, et votre parcours montre plus de difficultés que vos résultats aux exercices. Ce décalage se rencontre chez des personnes à haut potentiel qui compensent une dyslexie en s’appuyant sur le sens des mots et sur le contexte. Le test vous compare aux adultes en général et non à votre propre niveau, si bien qu’un résultat dans la moyenne peut cacher une vraie difficulté. Un bilan avec un·e professionnel·le qui connaît la double exceptionnalité permettrait d’y voir clair.');
+    else notes.push('Vous indiquez un haut potentiel intellectuel. Le test vous compare aux adultes en général et non à votre propre niveau. Si la lecture ou l’orthographe vous demandent beaucoup plus d’efforts que vos autres activités intellectuelles, parlez-en à un·e professionnel·le, même avec un résultat dans la moyenne.');
+  } else if(R.niveau === 0 && R.bandeQ === 2) notes.push('Vous rapportez beaucoup de difficultés dans votre parcours, alors que les exercices se sont bien passés. Les adultes qui ont beaucoup compensé lisent parfois vite des textes simples tout en gardant des difficultés dans les lectures longues ou exigeantes.');
+  if(R.pho.bande > Math.max(R.lex.bande, R.ph.bande)) notes.push('Votre résultat à « Le mot caché » est plus en retrait que vos résultats sur les vrais mots et sur les phrases. Dans cet exercice, le sens des mots ne peut pas aider. C’est donc un indice utile chez les personnes qui compensent une difficulté de lecture en s’appuyant sur le sens.');
+
+  const tableau = `
+    <table>
+      <thead><tr><th>Exercice</th><th class="n">Bonnes réponses</th><th class="n">Temps médian</th><th class="n">Indice de temps</th></tr></thead>
+      <tbody>
+        <tr><td>Mot ou pas mot (60)</td><td class="n">${pct(R.lex.exact)}</td><td class="n">${ms(R.lex.med)}</td><td class="n">${R.tempsFiables ? ms(R.lex.ies) : 'non utilisé'}</td></tr>
+        <tr><td>Le mot caché (30)</td><td class="n">${pct(R.pho.exact)}</td><td class="n">${ms(R.pho.med)}</td><td class="n">${R.tempsFiables ? ms(R.pho.ies) : 'non utilisé'}</td></tr>
+        <tr><td>La bonne orthographe (40)</td><td class="n">${pct(R.ort.exact)}</td><td class="n">${ms(R.ort.med)}</td><td class="n">${R.tempsFiables ? ms(R.ort.ies) : 'non utilisé'}</td></tr>
+        <tr><td>Vrai ou faux (2 min)</td><td class="n">${R.ph.justes} justes, ${R.ph.erreurs} erreurs</td><td class="n">${ms(mediane(R.ph.trs))}</td><td class="n">${R.ph.parMinute.toFixed(1).replace('.',',')} phrases par minute</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Temps de réaction simple mesuré au réglage : ${ms(R.tr0)}. L’indice de temps retire ce temps de réaction au temps médian des bonnes réponses, puis divise le résultat par la proportion de bonnes réponses : plus il est bas, plus la lecture est rapide et exacte. Le score du questionnaire est de ${R.q.toFixed(2).replace('.',',')} sur 1, et les exercices totalisent ${R.points} points sur 8.</p>`;
+
+  ecran(`
+  <p class="etape">Résultat du ${date}</p>
+  <h1>Votre résultat</h1>
+  <div class="niveaux" aria-label="Niveau d’indices : ${NIVEAUX[R.niveau]}">${NIVEAUX.map((n,i) => `<span class="${i===R.niveau?'actif':''}">${n}</span>`).join('')}</div>
+  <div class="encadre ${R.niveau===2 ? 'alerte' : 'avis'}">
+    <h2>${m.titre}</h2>
+    ${m.texte}
+  </div>
+
+  <h2>Votre profil par domaine</h2>
+  <p>Chaque ligne situe une partie du test par rapport aux repères provisoires.</p>
+  ${ligneDomaine('Parcours de lecture', 'Ce que vous dites de votre lecture, à l’école et aujourd’hui.', R.bandeQ, BANDES_Q)}
+  ${ligneDomaine('Reconnaître les mots', 'Décider vite si une suite de lettres est un mot français.', R.lex.bande, BANDES_P)}
+  ${ligneDomaine('Lire des mots inventés', 'Passer des lettres aux sons, sans s’appuyer sur un mot connu.', R.pho.bande, BANDES_P)}
+  ${ligneDomaine('Orthographe des mots', 'Reconnaître la bonne façon d’écrire un mot.', R.ort.bande, BANDES_P)}
+  ${ligneDomaine('Lire des phrases', 'Lire et comprendre des phrases simples en temps limité.', R.ph.bande, BANDES_P)}
+
+  ${notes.length ? `<h2 style="margin-top:1.4em">Points d’attention</h2><ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : ''}
+
+  ${sectionVoies(R)}
+
+  <details><summary>Voir les chiffres</summary>${tableau}</details>
+
+  <h2>Comment lire ce résultat</h2>
+  <p>Les repères de ce test sont provisoires. Ils viennent de la littérature scientifique et n’ont pas encore été vérifiés sur des adultes qui ont passé Repère lecture. Le test classe donc certaines personnes à tort, dans un sens comme dans l’autre. Même un test bien validé se trompe souvent quand on l’utilise auprès du grand public.</p>
+  <p>L’orthographe et la vitesse de lecture dépendent aussi de la formation suivie, de l’habitude de lire et de la langue de l’école. La dyslexie se rencontre à tous les niveaux de formation et d’intelligence.</p>
+
+  <h2>Où s’adresser</h2>
+  <ul>
+    <li>En Suisse romande : l’<a href="https://www.adsr.ch" target="_blank" rel="noopener">Association Dyslexie Suisse Romande (ADSR)</a> informe et oriente ; l’<a href="https://www.arld.ch" target="_blank" rel="noopener">Association romande des logopédistes diplômés (ARLD)</a> permet de trouver un·e logopédiste.</li>
+    <li>En France : la <a href="https://www.ffdys.com" target="_blank" rel="noopener">Fédération française des Dys</a> et la <a href="https://www.fno.fr" target="_blank" rel="noopener">Fédération nationale des orthophonistes</a>.</li>
+    <li>En Belgique : l’<a href="https://www.uplf.be" target="_blank" rel="noopener">Union professionnelle des logopèdes francophones</a>.</li>
+    <li>Votre médecin peut aussi vous orienter, en particulier si vous vous posez des questions sur l’attention.</li>
+  </ul>
+  <p class="muted">Ce résumé n’a pas de valeur de diagnostic. Vous pouvez l’imprimer ou l’enregistrer en PDF pour le montrer à un·e professionnel·le.</p>
+
+  <div class="actions">
+    <button class="btn" id="imprimer">Imprimer ou enregistrer en PDF</button>
+    <button class="btn second" id="refaire">Refaire le test</button>
+  </div>`);
+  $('#imprimer').addEventListener('click', () => { $$('details').forEach(d => d.open = true); window.print(); });
+  $('#refaire').addEventListener('click', () => { if(confirm('Recommencer depuis le début ? Ce résultat sera effacé.')){ enCours = false; location.reload(); } });
+  window.__resultat = R; // utile pour les tests automatiques ; rien n’est envoyé
+}
+
+/* ---------------- Déroulement ---------------- */
+window.addEventListener('beforeprint', () => $$('details').forEach(d => d.open = true));
+window.addEventListener('beforeunload', e => { if(enCours){ e.preventDefault(); e.returnValue = ''; } });
+(async function deroule(){
+  await accueil();
+  enCours = true;
+  S.profil = await profil();
+  if(S.profil.age < 18){ enCours = false; mineur(); return; }
+  await calibrage();
+  await questionnaire();
+  await tache('lex');
+  await tache('pho');
+  await tache('ort');
+  await phrases();
+  S.complement = await proposerComplement();
+  if(S.complement) await tache('ph');
+  await fin();
+  resultat();
+})();
+</script>
+</body>
+</html>
